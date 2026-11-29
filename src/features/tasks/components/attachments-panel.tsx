@@ -220,7 +220,7 @@ export function AttachmentsPanel({
                   </p>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1 opacity-0 transition group-hover:opacity-100">
+                <div className="flex shrink-0 items-center gap-1">
                   <button
                     className="inline-flex size-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                     onClick={() =>

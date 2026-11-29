@@ -6,7 +6,12 @@ import type {
 
 export type TaskScope = "PERSONAL" | "TEAM" | "SHARED";
 export type TaskVisibility = "PRIVATE" | "TEAM" | "SHARED" | "PUBLIC";
-export type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE" | "CANCELLED";
+export type TaskStatus =
+  | "TODO"
+  | "IN_PROGRESS"
+  | "IN_REVIEW"
+  | "DONE"
+  | "CANCELLED";
 export type TaskPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
 export type TeamMemberRole = "OWNER" | "EDITOR" | "VIEWER";
 export type TaskAssignmentTarget = "USER" | "TEAM";

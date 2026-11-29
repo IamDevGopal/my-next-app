@@ -37,6 +37,7 @@ export function TaskStatusBadge({ status }: { status: TaskStatus }) {
   const styles: Record<TaskStatus, string> = {
     TODO: "bg-slate-100 text-slate-700",
     IN_PROGRESS: "bg-sky-50 text-sky-700",
+    IN_REVIEW: "bg-violet-50 text-violet-700",
     DONE: "bg-primary-soft text-primary",
     CANCELLED: "bg-rose-50 text-rose-700",
   };

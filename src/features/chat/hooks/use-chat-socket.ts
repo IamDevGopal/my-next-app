@@ -103,11 +103,13 @@ export function useChatSocket({
     socket.on("request:status", (event: RequestStatusEvent) => {
       if (current()) handlersRef.current?.onRequestStatus?.(event);
     });
-    socket.on("team:access_revoked", (event: { teamId: string }) => {
+    const revokeTeamAccess = (event: { teamId: string }) => {
       if (!current()) return;
       rooms.current.delete("team:" + event.teamId);
       handlersRef.current?.onAccessRevoked?.(event);
-    });
+    };
+    socket.on("team:access_revoked", revokeTeamAccess);
+    socket.on("team:membership_revoked", revokeTeamAccess);
     socket.on("error", (error: { message: string }) => {
       if (current()) handlersRef.current?.onError?.(error);
     });

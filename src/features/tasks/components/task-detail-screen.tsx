@@ -20,6 +20,7 @@ import { CommentsPanel } from "./comments-panel";
 import { TaskResourcesPanel } from "./task-resources-panel";
 import { TaskAssignmentsDialog } from "./task-assignments-dialog";
 import { TaskEditorDialog } from "./task-editor-dialog";
+import { statusOptions } from "../constants/task-options.constants";
 
 export function TaskDetailScreen({ taskId }: { taskId: string }) {
   const { accessToken, currentUser, sessionVersion, getRequestToken } =
@@ -27,9 +28,18 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
   const location = useWorkspaceLocation();
   const { update: updateLocation } = location;
   const requestedSection = location.params?.get("section");
-  const section = requestedSection === "discussion" || requestedSection === "files" ? requestedSection : "tools";
+  const section =
+    requestedSection === "discussion" || requestedSection === "files"
+      ? requestedSection
+      : "tools";
   useEffect(() => {
-    const openComment = () => { if (window.location.hash.startsWith("#comment-") && section !== "discussion") updateLocation({ section: "discussion" }, true, true); };
+    const openComment = () => {
+      if (
+        window.location.hash.startsWith("#comment-") &&
+        section !== "discussion"
+      )
+        updateLocation({ section: "discussion" }, true, true);
+    };
     openComment();
     window.addEventListener("hashchange", openComment);
     return () => window.removeEventListener("hashchange", openComment);
@@ -208,13 +218,11 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
                     )
                   }
                 >
-                  {(["TODO", "IN_PROGRESS", "DONE", "CANCELLED"] as const).map(
-                    (value) => (
-                      <option key={value} value={value}>
-                        {value.toLowerCase().replaceAll("_", " ")}
-                      </option>
-                    ),
-                  )}
+                  {statusOptions.map((value) => (
+                    <option key={value} value={value}>
+                      {value.toLowerCase().replaceAll("_", " ")}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label className="text-sm">
@@ -284,31 +292,65 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
               ) : null}
             </div>
           </section>
-          <section className="workspace-panel overflow-hidden"><WorkspaceTabs label="Task collaboration sections" active={section} items={[{ value: "tools", label: "Task tools", icon: ListChecks, href: location.href({ section: null }) }, { value: "discussion", label: "Discussion", icon: MessageSquare, count: task.commentsCount, href: location.href({ section: "discussion" }) }, { value: "files", label: "Attachments", icon: Paperclip, count: task.attachmentsCount, href: location.href({ section: "files" }) }]} /><div className="p-4 sm:p-6">
-          {section === "tools" ? <TaskResourcesPanel
-              key={currentUser.id + ":" + task.id}
-              accessToken={accessToken}
-              currentUserId={currentUser.id}
-              task={task}
-              onUpdated={reloadTask}
-            /> : null}
-          {section === "discussion" ? <CommentsPanel
-            key={"comments:" + currentUser.id + ":" + task.id}
-            accessToken={accessToken}
-            currentUserId={currentUser.id}
-            taskId={task.id}
-            permissions={task.permissions}
-            teamRole={task.currentUserTeamRole}
-            onUpdated={() => void reloadTask()}
-          /> : null}
-          {section === "files" ? <AttachmentsPanel
-            key={"files:" + currentUser.id + ":" + task.id}
-            accessToken={accessToken}
-            taskId={task.id}
-            permissions={task.permissions}
-            onUpdated={() => void reloadTask()}
-          /> : null}
-          </div></section>
+          <section className="workspace-panel overflow-hidden">
+            <WorkspaceTabs
+              label="Task collaboration sections"
+              active={section}
+              items={[
+                {
+                  value: "tools",
+                  label: "Task tools",
+                  icon: ListChecks,
+                  href: location.href({ section: null }),
+                },
+                {
+                  value: "discussion",
+                  label: "Discussion",
+                  icon: MessageSquare,
+                  count: task.commentsCount,
+                  href: location.href({ section: "discussion" }),
+                },
+                {
+                  value: "files",
+                  label: "Attachments",
+                  icon: Paperclip,
+                  count: task.attachmentsCount,
+                  href: location.href({ section: "files" }),
+                },
+              ]}
+            />
+            <div className="p-4 sm:p-6">
+              {section === "tools" ? (
+                <TaskResourcesPanel
+                  key={currentUser.id + ":" + task.id}
+                  accessToken={accessToken}
+                  currentUserId={currentUser.id}
+                  task={task}
+                  onUpdated={reloadTask}
+                />
+              ) : null}
+              {section === "discussion" ? (
+                <CommentsPanel
+                  key={"comments:" + currentUser.id + ":" + task.id}
+                  accessToken={accessToken}
+                  currentUserId={currentUser.id}
+                  taskId={task.id}
+                  permissions={task.permissions}
+                  teamRole={task.currentUserTeamRole}
+                  onUpdated={() => void reloadTask()}
+                />
+              ) : null}
+              {section === "files" ? (
+                <AttachmentsPanel
+                  key={"files:" + currentUser.id + ":" + task.id}
+                  accessToken={accessToken}
+                  taskId={task.id}
+                  permissions={task.permissions}
+                  onUpdated={() => void reloadTask()}
+                />
+              ) : null}
+            </div>
+          </section>
           <TaskEditorDialog
             accessToken={accessToken}
             isOpen={editOpen}
