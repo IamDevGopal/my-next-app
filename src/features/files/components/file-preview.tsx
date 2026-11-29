@@ -27,7 +27,7 @@ export function FilePreview({ file, accessToken, onClose }: FilePreviewProps) {
     async function loadPreview() {
       try {
         const blob = await requestApiBlob(
-          `/api/v1/files/${file.id}/download`,
+          `/files/${file.id}/download`,
           accessToken,
           60_000,
           controller.signal,

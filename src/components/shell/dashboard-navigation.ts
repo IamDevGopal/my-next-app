@@ -1,0 +1,68 @@
+import {
+  FileText,
+  ListTodo,
+  MessageSquare,
+  Search,
+  ShieldCheck,
+  UserRound,
+  UsersRound,
+} from "lucide-react";
+
+export const dashboardNavigation = [
+  {
+    href: "/dashboard/teams",
+    label: "Teams",
+    group: "Collaboration",
+    description: "Create teams, manage members, invites, and join requests.",
+    icon: UsersRound,
+    primary: true,
+  },
+  {
+    href: "/dashboard/tasks",
+    label: "Tasks",
+    group: "Execution",
+    description: "Track personal work, review team tasks, and update progress.",
+    icon: ListTodo,
+    primary: true,
+  },
+  {
+    href: "/dashboard/people",
+    label: "People",
+    group: "Network",
+    description: "Search users before inviting them into teams.",
+    icon: Search,
+    primary: true,
+  },
+  {
+    href: "/dashboard/chat",
+    label: "Chat",
+    group: "Communication",
+    description: "Direct messages, chat requests, and team conversations.",
+    icon: MessageSquare,
+    primary: true,
+  },
+  {
+    href: "/dashboard/files",
+    label: "Files",
+    group: "Resources",
+    description: "Browse and manage your existing attachments.",
+    icon: FileText,
+    primary: true,
+  },
+  {
+    href: "/dashboard/settings/profile",
+    label: "Profile",
+    group: "Account",
+    description: "View and update your identity, contact, and public profile.",
+    icon: UserRound,
+    primary: false,
+  },
+  {
+    href: "/dashboard/settings/security",
+    label: "Security",
+    group: "Account",
+    description: "Manage your password and signed-in devices.",
+    icon: ShieldCheck,
+    primary: false,
+  },
+] as const;

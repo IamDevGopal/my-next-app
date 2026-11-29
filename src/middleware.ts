@@ -27,7 +27,7 @@ export function middleware(request: NextRequest): NextResponse {
      * Preserve the intended destination for the sign-in flow.
      */
     if (pathname && pathname !== "/") {
-      loginUrl.searchParams.set("next", pathname);
+      loginUrl.searchParams.set("next", pathname + request.nextUrl.search);
     }
     return NextResponse.redirect(loginUrl);
   }

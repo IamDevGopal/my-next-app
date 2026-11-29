@@ -1,15 +1,10 @@
-"use client";
-
-import { useParams } from "next/navigation";
 import { TaskDetailScreen } from "@/features/tasks/components/task-detail-screen";
 
-export default function TaskDetailPage() {
-  const params = useParams<{ taskId: string }>();
-
-  if (!params) {
-    return null;
-  }
-
-  const { taskId } = params;
+export default async function TaskDetailPage({
+  params,
+}: {
+  params: Promise<{ taskId: string }>;
+}) {
+  const { taskId } = await params;
   return <TaskDetailScreen key={taskId} taskId={taskId} />;
 }

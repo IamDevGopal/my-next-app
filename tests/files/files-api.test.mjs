@@ -44,11 +44,11 @@ test("Files reads use the auth-aware API client and bounded list parameters", as
 
   assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
     {
-      path: "/api/v1/files?page=2&limit=20",
+      path: "/files?page=2&limit=20",
       options: { accessToken: "access-token" },
     },
     {
-      path: "/api/v1/files/file-id",
+      path: "/files/file-id",
       options: { accessToken: "access-token" },
     },
   ]);
@@ -64,7 +64,7 @@ test("Files deletion uses the authenticated DELETE contract", async () => {
   await api.deleteFile("access-token", "file-id");
 
   assert.deepEqual(JSON.parse(JSON.stringify(call)), {
-    path: "/api/v1/files/file-id",
+    path: "/files/file-id",
     options: { method: "DELETE", accessToken: "access-token" },
   });
 });

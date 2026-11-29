@@ -12,20 +12,19 @@ export function listFiles(
 
   const query = searchParams.toString();
 
-  return apiRequest<FileListResponse>(
-    `/api/v1/files${query ? `?${query}` : ""}`,
-    { accessToken },
-  );
+  return apiRequest<FileListResponse>(`/files${query ? `?${query}` : ""}`, {
+    accessToken,
+  });
 }
 
 export function getFile(accessToken: string, fileId: string) {
-  return apiRequest<FileRecord>(`/api/v1/files/${fileId}`, {
+  return apiRequest<FileRecord>(`/files/${fileId}`, {
     accessToken,
   });
 }
 
 export function deleteFile(accessToken: string, fileId: string) {
-  return apiRequest<void>(`/api/v1/files/${fileId}`, {
+  return apiRequest<void>(`/files/${fileId}`, {
     method: "DELETE",
     accessToken,
   });

@@ -108,30 +108,11 @@ export function ChatWorkspace({
         </div>
       </div>
 
-      {/* Content */}
-      {activeView === "chat" && selectedChat ? (
-        // Message Window View (mobile: full width, desktop: inside grid)
-        <div className="lg:hidden">
-          <MessageWindow
-            accessToken={accessToken}
-            chatId={selectedChat.id}
-            currentUserId={currentUserId}
-            participantName={selectedChat.participant.name}
-            participantAvatar={selectedChat.participant.avatarUrl}
-            participantId={selectedChat.participant.id}
-            isUserOnline={isUserOnline}
-            onBack={handleBack}
-            onError={setMessage}
-          />
-        </div>
-      ) : null}
-
-      {/* Desktop: Grid layout */}
-      <div
-        className={`${activeView === "chat" ? "hidden lg:grid" : "grid"} min-w-0 gap-0 lg:grid-cols-[minmax(0,1fr)_2fr]`}
-      >
-        {/* Left Sidebar */}
-        <aside className="min-w-0 space-y-4 border-r border-slate-200 p-3 sm:p-4">
+      {/* Responsive layout shares one message screen and its effects. */}
+      <div className="grid min-w-0 gap-0 lg:grid-cols-[minmax(0,1fr)_2fr]">
+        <aside
+          className={`${activeView === "chat" && selectedChat ? "hidden lg:block" : "block"} min-w-0 space-y-4 border-r border-slate-200 p-3 sm:p-4`}
+        >
           <DirectChatList
             chats={chats}
             hasMore={pageInfo?.hasNextPage ?? false}
@@ -148,10 +129,12 @@ export function ChatWorkspace({
           <UserBlocksPanel accessToken={accessToken} onError={setMessage} />
         </aside>
 
-        {/* Right Content */}
-        <div className="min-w-0">
+        <div
+          className={`${activeView === "chat" && selectedChat ? "block" : "hidden lg:block"} min-w-0`}
+        >
           {activeView === "chat" && selectedChat ? (
             <MessageWindow
+              key={selectedChat.id}
               accessToken={accessToken}
               chatId={selectedChat.id}
               currentUserId={currentUserId}

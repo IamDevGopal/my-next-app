@@ -1,14 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  getAccessToken,
-  getAuthSessionVersion,
-  subscribeToAuthTokenChanges,
-} from "@/features/auth/utils/auth-storage";
-import { getCurrentUser } from "@/features/users/api/users.api";
+import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
+import { useSession } from "@/features/auth/providers/session-provider";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 import {
   archiveTask,
@@ -24,11 +19,8 @@ import { TaskAssignmentsDialog } from "./task-assignments-dialog";
 import { TaskEditorDialog } from "./task-editor-dialog";
 
 export function TaskDetailScreen({ taskId }: { taskId: string }) {
-  const router = useRouter();
-  const [session, setSession] = useState<{
-    accessToken: string;
-    userId: string;
-  } | null>(null);
+  const { accessToken, currentUser, sessionVersion, getRequestToken } =
+    useSession();
   const [task, setTask] = useState<TaskData | null>(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
@@ -39,33 +31,16 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
   const [confirmArchive, setConfirmArchive] = useState(false);
   const requestSequence = useRef(0);
 
-  useEffect(
-    () =>
-      subscribeToAuthTokenChanges(() => {
-        setSession(null);
-        setBusy(false);
-        setConfirmArchive(false);
-        setTask(null);
-        setAttempt((value) => value + 1);
-      }),
-    [],
-  );
-
   useEffect(() => {
     const request = ++requestSequence.current;
     let current = true;
-    const token = getAccessToken();
-    const version = getAuthSessionVersion();
+    const token = getRequestToken();
+    const version = sessionVersion;
     setLoading(true);
     setMessage(null);
     setTask(null);
-    setSession(null);
     setEditOpen(false);
     setAssignmentsOpen(false);
-    if (!token) {
-      router.replace("/login");
-      return;
-    }
     if (
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
         taskId,
@@ -75,42 +50,43 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
       setLoading(false);
       return;
     }
-    void Promise.all([getCurrentUser(token), getTask(token, taskId)])
-      .then(([userResponse, taskResponse]) => {
+    void getTask(token, taskId)
+      .then((taskResponse) => {
         if (
           !current ||
           request !== requestSequence.current ||
           version !== getAuthSessionVersion()
         )
           return;
-        setSession({
-          accessToken: getAccessToken() ?? token,
-          userId: userResponse.data.user.id,
-        });
         setTask(taskResponse.data.task);
       })
       .catch((error) => {
-        if (current && request === requestSequence.current)
+        if (
+          current &&
+          request === requestSequence.current &&
+          version === getAuthSessionVersion()
+        )
           setMessage(getErrorMessage(error));
       })
       .finally(() => {
-        if (current && request === requestSequence.current) setLoading(false);
+        if (
+          current &&
+          request === requestSequence.current &&
+          version === getAuthSessionVersion()
+        )
+          setLoading(false);
       });
     return () => {
       current = false;
       requestSequence.current += 1;
     };
-  }, [taskId, attempt, router]);
+  }, [taskId, attempt, sessionVersion, getRequestToken]);
 
   const reloadTask = useCallback(async () => {
-    if (!session) return;
     const request = ++requestSequence.current;
     const version = getAuthSessionVersion();
     try {
-      const response = await getTask(
-        getAccessToken() ?? session.accessToken,
-        taskId,
-      );
+      const response = await getTask(getRequestToken(), taskId);
       if (
         request !== requestSequence.current ||
         version !== getAuthSessionVersion()
@@ -126,7 +102,7 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
       setTask(null);
       setMessage(getErrorMessage(error));
     }
-  }, [session, taskId]);
+  }, [getRequestToken, taskId]);
 
   async function change(action: () => Promise<unknown>) {
     if (busy) return;
@@ -147,13 +123,13 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
   }
 
   return (
-    <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+    <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           className="text-sm font-semibold text-emerald-800 underline"
-          href="/dashboard"
+          href="/dashboard/tasks"
         >
-          Back to dashboard
+          Back to tasks
         </Link>
         <button
           type="button"
@@ -173,7 +149,7 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
         </p>
       ) : null}
       {loading ? <p role="status">Loading task...</p> : null}
-      {session && task ? (
+      {task ? (
         <>
           <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
             <h1 className="break-words text-2xl font-semibold text-slate-950">
@@ -213,7 +189,7 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
                   disabled={!task.permissions.canUpdate || busy}
                   onChange={(event) =>
                     void change(() =>
-                      updateTaskStatus(session.accessToken, task.id, {
+                      updateTaskStatus(accessToken, task.id, {
                         status: event.target.value as TaskStatus,
                       }),
                     )
@@ -236,7 +212,7 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
                   disabled={!task.permissions.canUpdate || busy}
                   onChange={(event) =>
                     void change(() =>
-                      updateTask(session.accessToken, task.id, {
+                      updateTask(accessToken, task.id, {
                         priority: event.target.value as TaskPriority,
                       }),
                     )
@@ -276,9 +252,7 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
                   disabled={busy}
                   onClick={() =>
                     confirmArchive
-                      ? void change(() =>
-                          archiveTask(session.accessToken, task.id),
-                        )
+                      ? void change(() => archiveTask(accessToken, task.id))
                       : setConfirmArchive(true)
                   }
                 >
@@ -299,31 +273,31 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
           </section>
           <section className="rounded-xl border border-slate-200 bg-white p-5">
             <TaskResourcesPanel
-              key={session.userId + ":" + task.id}
-              accessToken={session.accessToken}
-              currentUserId={session.userId}
+              key={currentUser.id + ":" + task.id}
+              accessToken={accessToken}
+              currentUserId={currentUser.id}
               task={task}
               onUpdated={reloadTask}
             />
           </section>
           <CommentsPanel
-            key={"comments:" + session.userId + ":" + task.id}
-            accessToken={session.accessToken}
-            currentUserId={session.userId}
+            key={"comments:" + currentUser.id + ":" + task.id}
+            accessToken={accessToken}
+            currentUserId={currentUser.id}
             taskId={task.id}
             permissions={task.permissions}
             teamRole={task.currentUserTeamRole}
             onUpdated={() => void reloadTask()}
           />
           <AttachmentsPanel
-            key={"files:" + session.userId + ":" + task.id}
-            accessToken={session.accessToken}
+            key={"files:" + currentUser.id + ":" + task.id}
+            accessToken={accessToken}
             taskId={task.id}
             permissions={task.permissions}
             onUpdated={() => void reloadTask()}
           />
           <TaskEditorDialog
-            accessToken={session.accessToken}
+            accessToken={accessToken}
             isOpen={editOpen}
             task={task}
             scope={task.scope === "TEAM" ? "TEAM" : "PERSONAL"}
@@ -343,7 +317,7 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
             }}
           />
           <TaskAssignmentsDialog
-            accessToken={session.accessToken}
+            accessToken={accessToken}
             isOpen={assignmentsOpen}
             task={task}
             onClose={() => setAssignmentsOpen(false)}
@@ -351,6 +325,6 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
           />
         </>
       ) : null}
-    </main>
+    </div>
   );
 }

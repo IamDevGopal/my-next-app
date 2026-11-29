@@ -25,7 +25,9 @@ function loadBlobClient({
   }).outputText;
   const require = (specifier) => {
     if (specifier === "@/config/env") {
-      return { env: { NEXT_PUBLIC_API_BASE_URL: "https://api.taskflow.test" } };
+      return {
+        env: { NEXT_PUBLIC_API_BASE_URL: "https://api.taskflow.test/api/v1" },
+      };
     }
     if (specifier === "@/features/auth/api/refresh-session") {
       return { refreshAccessToken: refresh ?? (() => Promise.resolve(null)) };
@@ -69,7 +71,7 @@ test("binary API requests use the configured API origin and current bearer token
       };
     },
   });
-  await client.requestApiBlob("/api/v1/files/file-1/download", "fallback");
+  await client.requestApiBlob("/files/file-1/download", "fallback");
 
   assert.equal(
     request.url,
@@ -102,7 +104,7 @@ test("binary API requests refresh one expired access token and retry", async () 
       return { ok: true, blob: async () => ({ bytes: "attachment" }) };
     },
   });
-  await client.requestApiBlob("/api/v1/files/file-1/download", "fallback");
+  await client.requestApiBlob("/files/file-1/download", "fallback");
 
   assert.deepEqual(requests, ["Bearer stored-token", "Bearer fresh-token"]);
 });

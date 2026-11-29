@@ -1,15 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { listSessions } from "../api/auth.api";
 import { revokeDeviceSession } from "../services/session-actions";
-import {
-  clearAuthTokensIfCurrent,
-  getAccessToken,
-  getAuthSessionVersion,
-  subscribeToAuthTokenChanges,
-} from "../utils/auth-storage";
+import { getAuthSessionVersion } from "../utils/auth-storage";
+import { useSession } from "../providers/session-provider";
 import type { SessionData } from "../types/auth.type";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 
@@ -17,53 +13,38 @@ type Status = "loading" | "ready" | "error";
 
 export function ActiveSessionsPanel() {
   const router = useRouter();
+  const { getRequestToken, sessionVersion } = useSession();
   const [sessions, setSessions] = useState<SessionData[]>([]);
   const [status, setStatus] = useState<Status>("loading");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
+  const requests = useRef(0);
 
   const load = useCallback(async () => {
-    const token = getAccessToken();
-    const version = getAuthSessionVersion();
-    if (!token) {
-      clearAuthTokensIfCurrent(version);
-      router.replace("/login");
-      setStatus("error");
-      setErrorMessage("You are not signed in.");
-      return;
-    }
-
+    const request = ++requests.current;
+    const version = sessionVersion;
     setStatus("loading");
     setErrorMessage(null);
     try {
-      const response = await listSessions(token);
-      if (getAuthSessionVersion() !== version) return;
+      const response = await listSessions(getRequestToken());
+      if (request !== requests.current || getAuthSessionVersion() !== version)
+        return;
       setSessions(response.data.sessions);
       setStatus("ready");
     } catch (error) {
-      if (getAuthSessionVersion() !== version) return;
+      if (request !== requests.current || getAuthSessionVersion() !== version)
+        return;
       setErrorMessage(getErrorMessage(error));
       setStatus("error");
     }
-  }, [router]);
+  }, [getRequestToken, sessionVersion]);
 
   useEffect(() => {
-    let version = getAuthSessionVersion();
     void load();
-    return subscribeToAuthTokenChanges((token) => {
-      if (!token) {
-        setSessions([]);
-        router.replace("/login");
-        return;
-      }
-      const current = getAuthSessionVersion();
-      if (current !== version) {
-        version = current;
-        setSessions([]);
-        void load();
-      }
-    });
-  }, [load, router]);
+    return () => {
+      requests.current += 1;
+    };
+  }, [load]);
 
   async function handleRevoke(session: SessionData) {
     const confirmMessage = session.isCurrent
