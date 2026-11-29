@@ -37,8 +37,8 @@ export function CommentThread({
   onUpdated?: () => void;
 }) {
   const loader = useCallback(
-    (cursor?: string | null) =>
-      listTaskCommentReplies(accessToken, taskId, comment.id, cursor),
+    (cursor?: string | null, signal?: AbortSignal) =>
+      listTaskCommentReplies(accessToken, taskId, comment.id, cursor, signal),
     [accessToken, taskId, comment.id],
   );
   const replies = useCommentPage(loader, {
@@ -103,6 +103,7 @@ export function CommentThread({
         <div className="ml-4">
           <CommentForm
             onSubmit={createReply}
+            onReconcile={() => replies.load()}
             onCancel={() => setReplying(false)}
             placeholder="Write a reply..."
           />

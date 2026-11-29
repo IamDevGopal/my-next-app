@@ -7,16 +7,12 @@ import { listFiles } from "../api/files.api";
 import type { FileRecord } from "../types/files.type";
 import { FileBrowser } from "./file-browser";
 
-// ── Types ──
-
 interface FilesWorkspaceProps {
   accessToken: string;
 }
 
 type LoadStatus = "loading" | "ready" | "error";
 const FILES_PAGE_SIZE = 20;
-
-// ── Component ──
 
 export function FilesWorkspace({ accessToken }: FilesWorkspaceProps) {
   const [files, setFiles] = useState<FileRecord[]>([]);
@@ -28,16 +24,26 @@ export function FilesWorkspace({ accessToken }: FilesWorkspaceProps) {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadedForToken, setLoadedForToken] = useState<string | null>(null);
   const requestId = useRef(0);
+  const controllerRef = useRef<AbortController | null>(null);
+  const latestWorkspace = useRef<{
+    page: number;
+    files: FileRecord[];
+    loadFiles: () => Promise<void>;
+  } | null>(null);
 
   const loadFiles = useCallback(async () => {
     const currentRequest = ++requestId.current;
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
     setError(null);
     setStatus("loading");
     try {
-      const response = await listFiles(accessToken, {
-        page,
-        limit: FILES_PAGE_SIZE,
-      });
+      const response = await listFiles(
+        accessToken,
+        { page, limit: FILES_PAGE_SIZE },
+        controller.signal,
+      );
       if (currentRequest !== requestId.current) return;
       setFiles(response.data.files);
       setTotal(response.data.total);
@@ -53,7 +59,18 @@ export function FilesWorkspace({ accessToken }: FilesWorkspaceProps) {
   }, [accessToken, page]);
 
   useEffect(() => {
+    latestWorkspace.current = { page, files, loadFiles };
+    return () => {
+      latestWorkspace.current = null;
+    };
+  }, [page, files, loadFiles]);
+
+  useEffect(() => {
     void loadFiles();
+    return () => {
+      requestId.current += 1;
+      controllerRef.current?.abort();
+    };
   }, [loadFiles]);
 
   async function handleRefresh() {
@@ -65,10 +82,20 @@ export function FilesWorkspace({ accessToken }: FilesWorkspaceProps) {
     }
   }
 
-  function handleFileDeleted(fileId: string) {
-    setFiles((prev) => prev.filter((file) => file.id !== fileId));
+  async function handleFileDeleted(fileId: string) {
+    const current = latestWorkspace.current;
+    if (!current) return;
+    requestId.current += 1;
+    controllerRef.current?.abort();
+    setFiles((previous) => previous.filter((file) => file.id !== fileId));
     setTotal((previous) => Math.max(0, previous - 1));
-    if (files.length === 1 && page > 1) setPage((previous) => previous - 1);
+    if (
+      current.files.length === 1 &&
+      current.files[0].id === fileId &&
+      current.page > 1
+    )
+      setPage(current.page - 1);
+    else await current.loadFiles();
   }
 
   return (
@@ -106,7 +133,10 @@ export function FilesWorkspace({ accessToken }: FilesWorkspaceProps) {
       {/* Error */}
       {error ? (
         <div className="px-3 py-3 sm:px-5">
-          <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+          <div
+            role="alert"
+            className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800"
+          >
             {error}
           </div>
         </div>
@@ -132,10 +162,14 @@ export function FilesWorkspace({ accessToken }: FilesWorkspaceProps) {
             </div>
           ) : (
             <FileBrowser
+              key={page}
               accessToken={accessToken}
               files={loadedForToken === accessToken ? files : []}
               loading={status === "loading" || loadedForToken !== accessToken}
               onFileDeleted={handleFileDeleted}
+              onRefresh={async () => {
+                await latestWorkspace.current?.loadFiles();
+              }}
             />
           )}
         </div>

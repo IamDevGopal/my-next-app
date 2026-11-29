@@ -10,8 +10,6 @@ import type {
   UserBlockResponseData,
 } from "../types/chat.type";
 
-// ── Query Helpers ──
-
 interface CursorQuery {
   limit?: number;
   cursor?: string | null;
@@ -40,8 +38,6 @@ function toSearchParams(
   return params.toString();
 }
 
-// ── Chat Requests API ──
-
 export function sendChatRequest(
   accessToken: string,
   recipientId: string,
@@ -57,12 +53,14 @@ export function sendChatRequest(
 export function listChatRequests(
   accessToken: string,
   query: ChatRequestsQuery = {},
+  signal?: AbortSignal,
 ) {
   const params = toSearchParams({ limit: 20, direction: "received", ...query });
 
   return apiRequest<ChatRequestsResponseData>(`/chat-requests?${params}`, {
     method: "GET",
     accessToken,
+    signal,
   });
 }
 
@@ -87,14 +85,17 @@ export function cancelChatRequest(accessToken: string, requestId: string) {
   );
 }
 
-// ── Direct Chats API ──
-
-export function listDirectChats(accessToken: string, query: CursorQuery = {}) {
+export function listDirectChats(
+  accessToken: string,
+  query: CursorQuery = {},
+  signal?: AbortSignal,
+) {
   const params = toSearchParams({ limit: 20, ...query });
 
   return apiRequest<DirectChatsResponseData>(`/direct-chats?${params}`, {
     method: "GET",
     accessToken,
+    signal,
   });
 }
 
@@ -114,12 +115,13 @@ export function listDirectMessages(
   accessToken: string,
   chatId: string,
   query: MessagesQuery = {},
+  signal?: AbortSignal,
 ) {
   const params = toSearchParams({ limit: 20, ...query });
 
   return apiRequest<MessagesResponseData>(
     `/direct-chats/${chatId}/messages?${params}`,
-    { method: "GET", accessToken },
+    { method: "GET", accessToken, signal },
   );
 }
 
@@ -160,8 +162,6 @@ export function uploadChatAttachment(
   );
 }
 
-// ── User Blocks API ──
-
 export function blockUser(accessToken: string, userId: string) {
   return apiRequest<UserBlockResponseData>(`/users/${userId}/block`, {
     method: "POST",
@@ -176,9 +176,10 @@ export function unblockUser(accessToken: string, userId: string) {
   });
 }
 
-export function listBlockedUsers(accessToken: string) {
+export function listBlockedUsers(accessToken: string, signal?: AbortSignal) {
   return apiRequest<BlockedUsersResponseData>("/users/blocks", {
     method: "GET",
     accessToken,
+    signal,
   });
 }

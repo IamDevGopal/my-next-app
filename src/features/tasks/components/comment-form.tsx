@@ -2,12 +2,15 @@
 
 import { Loader2, MessageSquarePlus, SendHorizonal } from "lucide-react";
 import { useState } from "react";
+import { getErrorMessage } from "@/lib/http/get-error-message";
+import { isUncertainWrite } from "@/lib/http/request-deadline";
 
 interface CommentFormProps {
   initialValue?: string;
   isEditing?: boolean;
   onSubmit: (body: string) => Promise<void>;
   onCancel?: () => void;
+  onReconcile?: () => Promise<boolean>;
   placeholder?: string;
 }
 
@@ -16,17 +19,19 @@ export function CommentForm({
   isEditing = false,
   onSubmit,
   onCancel,
+  onReconcile,
   placeholder = "Add a comment...",
 }: CommentFormProps) {
   const [body, setBody] = useState(initialValue);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [outcomeUnknown, setOutcomeUnknown] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const trimmed = body.trim();
-    if (!trimmed || isSubmitting) {
+    if (!trimmed || isSubmitting || outcomeUnknown) {
       return;
     }
 
@@ -39,7 +44,8 @@ export function CommentForm({
         setBody("");
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save comment.");
+      setOutcomeUnknown(isUncertainWrite(err));
+      setError(getErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -67,6 +73,33 @@ export function CommentForm({
           {error}
         </p>
       ) : null}
+      {outcomeUnknown ? (
+        <button
+          type="button"
+          disabled={isSubmitting}
+          className="text-left text-sm text-emerald-800 underline"
+          onClick={async () => {
+            if (!onReconcile) {
+              window.location.reload();
+              return;
+            }
+            setIsSubmitting(true);
+            try {
+              if (!(await onReconcile())) return;
+              setOutcomeUnknown(false);
+              setError(
+                "Discussion refreshed. Check whether your comment was saved before submitting again.",
+              );
+            } catch (cause) {
+              setError(getErrorMessage(cause));
+            } finally {
+              setIsSubmitting(false);
+            }
+          }}
+        >
+          Refresh discussion before retrying
+        </button>
+      ) : null}
 
       <div className="flex items-center justify-end gap-2">
         {onCancel ? (
@@ -81,7 +114,7 @@ export function CommentForm({
         ) : null}
         <button
           className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-emerald-700 px-3 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
-          disabled={isSubmitting || !body.trim()}
+          disabled={isSubmitting || outcomeUnknown || !body.trim()}
           type="submit"
         >
           {isSubmitting ? (

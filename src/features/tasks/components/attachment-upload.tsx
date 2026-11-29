@@ -4,6 +4,7 @@ import { Loader2, Paperclip, Upload, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { formatFileSize } from "@/lib/format-file-size";
 import { getErrorMessage } from "@/lib/http/get-error-message";
+import { isUncertainWrite } from "@/lib/http/request-deadline";
 import { uploadTaskAttachment } from "../api/attachments.api";
 import {
   validateTaskAttachment,
@@ -30,6 +31,8 @@ export function AttachmentUpload({
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
+  const [outcomeUnknown, setOutcomeUnknown] = useState(false);
+  const uploadLock = useRef(false);
 
   function handleFileSelect(file: File | null) {
     setError(null);
@@ -49,10 +52,11 @@ export function AttachmentUpload({
   }
 
   async function handleUpload() {
-    if (!selectedFile || disabled || isUploading) {
+    if (!selectedFile || disabled || uploadLock.current || outcomeUnknown) {
       return;
     }
 
+    uploadLock.current = true;
     setIsUploading(true);
     setError(null);
 
@@ -63,9 +67,11 @@ export function AttachmentUpload({
       setSelectedFile(null);
       onUploaded();
     } catch (err) {
+      setOutcomeUnknown(isUncertainWrite(err));
       setError(getErrorMessage(err));
     } finally {
       setIsUploading(false);
+      uploadLock.current = false;
     }
   }
 
@@ -94,6 +100,15 @@ export function AttachmentUpload({
         <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
           {error}
         </div>
+      ) : null}
+      {outcomeUnknown ? (
+        <button
+          type="button"
+          className="text-sm text-emerald-800 underline"
+          onClick={() => window.location.reload()}
+        >
+          Reload to review attachments before retrying
+        </button>
       ) : null}
 
       <div
@@ -127,7 +142,7 @@ export function AttachmentUpload({
           ref={fileInputRef}
           accept={TASK_ATTACHMENT_ACCEPT}
           className="hidden"
-          disabled={disabled || isUploading}
+          disabled={disabled || isUploading || outcomeUnknown}
           onChange={(event) =>
             handleFileSelect(event.target.files?.[0] ?? null)
           }
@@ -176,7 +191,7 @@ export function AttachmentUpload({
         <div className="flex justify-end">
           <button
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
-            disabled={disabled || isUploading}
+            disabled={disabled || isUploading || outcomeUnknown}
             onClick={handleUpload}
             type="button"
           >

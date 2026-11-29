@@ -1,0 +1,143 @@
+"use client";
+
+import { Loader2, Shield, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { getErrorMessage } from "@/lib/http/get-error-message";
+import { cancelJoinRequest } from "../api/teams.api";
+import type { PageInfoData, TeamJoinRequestData } from "../types/team.type";
+import { StatusPill } from "./team-workspace-controls";
+
+export function MyJoinRequestsPanel({
+  accessToken,
+  isLoading,
+  joinRequests,
+  onCancelled,
+  onLoadMore,
+  pageInfo,
+}: {
+  accessToken: string;
+  isLoading: boolean;
+  joinRequests: TeamJoinRequestData[];
+  onCancelled: (request: TeamJoinRequestData) => void;
+  onLoadMore: () => void | Promise<void>;
+  pageInfo: PageInfoData | null;
+}) {
+  const [cancellingIds, setCancellingIds] = useState<Set<string>>(new Set());
+  const [cancelErrors, setCancelErrors] = useState<Record<string, string>>({});
+  const cancelLocksRef = useRef(new Set<string>());
+
+  async function handleCancel(requestId: string) {
+    const request = joinRequests.find((item) => item.id === requestId);
+    if (
+      request?.status !== "PENDING" ||
+      cancelLocksRef.current.has(requestId)
+    ) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Cancel this join request? You can request again later.",
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    cancelLocksRef.current.add(requestId);
+    setCancellingIds(new Set(cancelLocksRef.current));
+    setCancelErrors((current) => ({ ...current, [requestId]: "" }));
+
+    try {
+      const response = await cancelJoinRequest(accessToken, requestId);
+      onCancelled(response.data.joinRequest);
+    } catch (error) {
+      setCancelErrors((current) => ({
+        ...current,
+        [requestId]: getErrorMessage(error),
+      }));
+    } finally {
+      cancelLocksRef.current.delete(requestId);
+      setCancellingIds(new Set(cancelLocksRef.current));
+    }
+  }
+
+  return (
+    <section className="min-w-0 rounded-lg border border-slate-200 p-3 sm:p-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-base font-semibold text-slate-950">
+          My join requests
+        </h3>
+        <Shield className="size-5 text-slate-400" />
+      </div>
+      <div className="mt-4 max-h-112 space-y-3 overflow-y-auto pr-1">
+        {joinRequests.map((request) => {
+          const isPending = request.status === "PENDING";
+
+          return (
+            <article
+              className="flex min-w-0 items-start justify-between gap-3 rounded-md border border-slate-200 bg-slate-50 p-3"
+              key={request.id}
+            >
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-slate-950">
+                  {request.team.name}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {request.message ?? "No message added"}
+                </p>
+                <div className="mt-1.5">
+                  <StatusPill value={request.status} />
+                </div>
+                {cancelErrors[request.id] ? (
+                  <p
+                    className="mt-2 text-xs font-medium text-rose-600"
+                    role="alert"
+                  >
+                    {cancelErrors[request.id]}
+                  </p>
+                ) : null}
+              </div>
+              {isPending ? (
+                <button
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-white text-rose-500 transition hover:bg-rose-50 disabled:opacity-60"
+                  disabled={cancellingIds.has(request.id)}
+                  onClick={() => void handleCancel(request.id)}
+                  title="Cancel request"
+                  type="button"
+                >
+                  {cancellingIds.has(request.id) ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : (
+                    <X className="size-3.5" />
+                  )}
+                </button>
+              ) : null}
+            </article>
+          );
+        })}
+        {joinRequests.length === 0 ? (
+          <div className="rounded-md border border-dashed border-slate-200 p-4 text-center">
+            <Shield className="mx-auto size-8 text-slate-300" />
+            <p className="mt-2 text-sm font-medium text-slate-500">
+              {isLoading ? "Loading requests..." : "No join requests sent yet."}
+            </p>
+            <p className="mt-0.5 text-xs text-slate-400">
+              Discover teams above and request to join them.
+            </p>
+          </div>
+        ) : null}
+        {pageInfo?.hasNextPage ? (
+          <button
+            className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-70"
+            disabled={isLoading}
+            onClick={() => void onLoadMore()}
+            type="button"
+          >
+            {isLoading ? <Loader2 className="size-4 animate-spin" /> : null}
+            Load more requests
+          </button>
+        ) : null}
+      </div>
+    </section>
+  );
+}

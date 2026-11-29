@@ -2,18 +2,7 @@
 
 import Link from "next/link";
 
-/**
- * App Router runtime error boundary. Without this, Next.js 15 falls back
- * to the legacy pages-router `/500` static page during build, which
- * imports `<Html>` from `next/document` and fails the build with
- *   "<Html> should not be imported outside of pages/_document"
- * because we have no `pages/` directory at all.
- *
- * `global-error.tsx` only catches errors in the root layout itself; this
- * `error.tsx` catches errors in nested routes/segments. Together they
- * give Next.js full App Router error coverage and stop it from generating
- * the legacy /500 fallback.
- */
+/** Route render fallback; root layout failures use global-error.tsx. */
 export default function Error({
   error,
   reset,
@@ -30,9 +19,11 @@ export default function Error({
         We hit an unexpected error
       </h1>
       <p className="mt-2 max-w-md text-sm leading-6 text-slate-600">
-        {error.message ||
-          "Please try again. If the problem persists, sign in again."}
+        Please try again. If the problem persists, sign in again.
       </p>
+      {error.digest ? (
+        <p className="mt-2 text-xs text-slate-600">Reference: {error.digest}</p>
+      ) : null}
       <div className="mt-6 flex items-center gap-3">
         <button
           className="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"

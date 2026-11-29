@@ -6,10 +6,14 @@ import {
 } from "@/features/auth/utils/auth-storage";
 import { ApiError } from "./api-error";
 import type { ApiResponse, ApiSuccessResponse } from "./api-response.type";
+import { parseApiResponse } from "./parse-api-response";
+import { withRequestDeadline } from "./request-deadline";
 
 interface ApiRequestOptions extends Omit<RequestInit, "body"> {
   body?: FormData | unknown;
   accessToken?: string;
+  timeoutMs?: number;
+  requestLabel?: string;
   /**
    * Refresh endpoints must not recursively start another refresh.
    */
@@ -72,7 +76,27 @@ export async function apiRequest<TData>(
     typeof window !== "undefined" && options.accessToken
       ? getAuthSessionVersion()
       : undefined;
-  return executeRequest<TData>(path, options, false, sessionVersion);
+  const { timeoutMs, requestLabel = "Request", ...requestOptions } = options;
+  const writing =
+    requestOptions.method !== undefined &&
+    !["GET", "HEAD"].includes(requestOptions.method.toUpperCase());
+  return withRequestDeadline(
+    (signal) =>
+      executeRequest<TData>(
+        path,
+        { ...requestOptions, signal },
+        false,
+        sessionVersion,
+      ),
+    {
+      timeoutMs:
+        timeoutMs ??
+        (options.body instanceof FormData ? 60_000 : writing ? 30_000 : 15_000),
+      signal: options.signal ?? undefined,
+      writing,
+      label: requestLabel,
+    },
+  );
 }
 
 async function executeRequest<TData>(
@@ -90,22 +114,22 @@ async function executeRequest<TData>(
   const isFormData = options.body instanceof FormData;
   const body: BodyInit | undefined = isFormData
     ? (options.body as FormData)
-    : options.body
+    : options.body !== undefined
       ? JSON.stringify(options.body)
       : undefined;
 
   startApiActivity();
 
   try {
+    const headers = new Headers(options.headers);
+    if (!isFormData && !headers.has("content-type"))
+      headers.set("content-type", "application/json");
+    if (options.accessToken)
+      headers.set("authorization", `Bearer ${options.accessToken}`);
     const response = await fetch(`${env.NEXT_PUBLIC_API_BASE_URL}${path}`, {
       ...options,
-      headers: {
-        ...(isFormData ? {} : { "content-type": "application/json" }),
-        ...(options.accessToken
-          ? { authorization: `Bearer ${options.accessToken}` }
-          : {}),
-        ...options.headers,
-      },
+      cache: options.cache ?? "no-store",
+      headers,
       body,
     });
 
@@ -114,7 +138,12 @@ async function executeRequest<TData>(
       throw new Error("API returned an invalid response.");
     }
 
-    const payload = (await response.json()) as ApiResponse<TData>;
+    let payload: ApiResponse<TData>;
+    try {
+      payload = parseApiResponse<TData>(await response.json(), response.status);
+    } catch {
+      throw new Error("API returned an invalid response. Please retry.");
+    }
     if (
       sessionVersion !== undefined &&
       getAuthSessionVersion() !== sessionVersion

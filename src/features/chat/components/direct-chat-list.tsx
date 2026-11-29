@@ -5,8 +5,6 @@ import { UserAvatar } from "@/features/users/components/user-avatar";
 import { OnlineIndicator } from "@/features/presence/components/online-indicator";
 import type { DirectChatSummaryData } from "../types/chat.type";
 
-// ── Types ──
-
 interface DirectChatListProps {
   chats: DirectChatSummaryData[];
   selectedChatId: string | null;
@@ -18,8 +16,6 @@ interface DirectChatListProps {
   onLoadMore: () => void | Promise<void>;
   onRefresh: () => void | Promise<void>;
 }
-
-// ── Helpers ──
 
 function formatTime(dateStr: string): string {
   const date = new Date(dateStr);
@@ -50,8 +46,6 @@ function getPreview(
   return "";
 }
 
-// ── Component ──
-
 export function DirectChatList({
   chats,
   selectedChatId,
@@ -70,7 +64,7 @@ export function DirectChatList({
           Direct Messages
         </h3>
         <button
-          className="inline-flex size-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          className="inline-flex size-10 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
           disabled={isLoading || isRequestsLoading}
           onClick={() => void onRefresh()}
           title="Refresh"
@@ -82,7 +76,15 @@ export function DirectChatList({
         </button>
       </div>
 
-      <div className="mt-3 space-y-1 max-h-96 overflow-y-auto pr-1">
+      <div
+        aria-busy={isLoading}
+        className="mt-3 space-y-1 max-h-96 overflow-y-auto pr-1"
+      >
+        {isLoading ? (
+          <p role="status" className="py-2 text-sm text-slate-600">
+            Loading conversations…
+          </p>
+        ) : null}
         {chats.length === 0 && !isLoading ? (
           <div className="rounded-md border border-dashed border-slate-200 p-4 text-center">
             <MessageCircle className="mx-auto size-8 text-slate-300" />
@@ -90,7 +92,7 @@ export function DirectChatList({
               No conversations yet
             </p>
             <p className="mt-0.5 text-xs text-slate-400">
-              Use chat requests above to start a conversation.
+              Use chat requests below to start a conversation.
             </p>
           </div>
         ) : (
@@ -101,6 +103,7 @@ export function DirectChatList({
                   ? "border-emerald-300 bg-emerald-50"
                   : "border-slate-200 bg-white hover:bg-slate-50"
               }`}
+              aria-current={selectedChatId === chat.id ? "true" : undefined}
               key={chat.id}
               onClick={() => onSelect(chat.id)}
               type="button"
@@ -124,17 +127,17 @@ export function DirectChatList({
                     {chat.participant.name}
                   </p>
                   {chat.lastMessage ? (
-                    <span className="shrink-0 text-[10px] text-slate-400">
+                    <span className="shrink-0 text-xs text-slate-400">
                       {formatTime(chat.lastMessage.createdAt)}
                     </span>
                   ) : null}
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="truncate text-[11px] text-slate-500">
+                  <p className="truncate text-xs text-slate-500">
                     {getPreview(chat.lastMessage)}
                   </p>
                   {chat.unreadCount > 0 ? (
-                    <span className="shrink-0 rounded-full bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    <span className="shrink-0 rounded-full bg-emerald-600 px-1.5 py-0.5 text-xs font-bold text-white">
                       {chat.unreadCount > 99 ? "99+" : chat.unreadCount}
                     </span>
                   ) : null}

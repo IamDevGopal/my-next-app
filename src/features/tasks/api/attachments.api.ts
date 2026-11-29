@@ -16,6 +16,7 @@ export function listTaskAttachments(
   accessToken: string,
   taskId: string,
   query: { limit?: number; cursor?: string | null } = {},
+  signal?: AbortSignal,
 ) {
   const params = new URLSearchParams();
   params.set("limit", String(query.limit ?? 20));
@@ -25,7 +26,7 @@ export function listTaskAttachments(
 
   return apiRequest<AttachmentsResponseData>(
     `/tasks/${taskId}/attachments?${params.toString()}`,
-    { method: "GET", accessToken },
+    { method: "GET", accessToken, signal },
   );
 }
 

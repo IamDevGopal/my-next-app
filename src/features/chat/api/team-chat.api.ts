@@ -29,12 +29,13 @@ export function listTeamChatMessages(
   accessToken: string,
   teamId: string,
   query: MessagesQuery = {},
+  signal?: AbortSignal,
 ) {
   const params = toSearchParams({ limit: 30, ...query });
 
   return apiRequest<TeamChatMessagesResponseData>(
     `/teams/${teamId}/chat/messages?${params}`,
-    { method: "GET", accessToken },
+    { method: "GET", accessToken, signal },
   );
 }
 

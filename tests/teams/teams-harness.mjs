@@ -148,26 +148,45 @@ export function mount(name, initialProps, overrides = {}) {
       getErrorMessage: (error) => error?.message ?? "Request failed",
     },
   };
-  const source =
-    readFileSync(
-      resolve(root, "features/teams/components/teams-workspace.tsx"),
-      "utf8",
-    ) +
-    "\nexport { ReceivedInvitesPanel, MyJoinRequestsPanel, TeamInvitePanel, TeamMembersPanel, JoinRequestsPanel, DiscoverTeamsPanel };";
-  const compiled = ts.transpileModule(source, {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022,
-      jsx: ts.JsxEmit.ReactJSX,
-    },
-  }).outputText;
-  const loaded = { exports: {} };
-  const require = (key) => imports[key] ?? external;
-  vm.runInNewContext(
-    `(function(require,module,exports){${compiled}\n})`,
-    { window, Date: Clock, AbortController, URL, console },
-    { filename: "teams-workspace.tsx" },
-  )(require, loaded, loaded.exports);
+  const filenames = {
+    TeamsWorkspace: "teams-workspace",
+    ReceivedInvitesPanel: "received-invites-panel",
+    MyJoinRequestsPanel: "my-join-requests-panel",
+    TeamInvitePanel: "team-invite-panel",
+    TeamMembersPanel: "team-members-panel",
+    JoinRequestsPanel: "join-requests-panel",
+    DiscoverTeamsPanel: "discover-teams-panel",
+  };
+  function loadModule(filename) {
+    const source = readFileSync(filename, "utf8");
+    const compiled = ts.transpileModule(source, {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+        jsx: ts.JsxEmit.ReactJSX,
+      },
+    }).outputText;
+    const loaded = { exports: {} };
+    const require = (key) => {
+      if (imports[key]) return imports[key];
+      if (key.startsWith("../helpers/") || key.startsWith("../constants/"))
+        return loadModule(resolve(dirname(filename), key + ".ts"));
+      return external;
+    };
+    vm.runInNewContext(
+      `(function(require,module,exports){${compiled}\n})`,
+      { window, Date: Clock, AbortController, URL, console },
+      { filename },
+    )(require, loaded, loaded.exports);
+    return loaded;
+  }
+  const loaded = loadModule(
+    resolve(
+      root,
+      "features/teams/components",
+      (filenames[name] ?? name) + ".tsx",
+    ),
+  );
   const component = loaded.exports[name];
   if (!component) throw new Error(`Unknown Teams component: ${name}`);
   function render() {

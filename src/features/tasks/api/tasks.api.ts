@@ -41,12 +41,17 @@ function toSearchParams(
   return params.toString();
 }
 
-export function listTasks(accessToken: string, query: ListTasksQuery = {}) {
+export function listTasks(
+  accessToken: string,
+  query: ListTasksQuery = {},
+  signal?: AbortSignal,
+) {
   const params = toSearchParams({ limit: 20, ...query });
 
   return apiRequest<TasksResponseData>(`/tasks?${params}`, {
     method: "GET",
     accessToken,
+    signal,
   });
 }
 

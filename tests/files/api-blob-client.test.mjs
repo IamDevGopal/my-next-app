@@ -38,6 +38,24 @@ function loadBlobClient({
         getAuthSessionVersion: () => "session-1",
       };
     }
+    if (specifier === "./request-deadline") {
+      const dependencyFile = resolve(root, "src/lib/http/request-deadline.ts");
+      const dependencyCode = ts.transpileModule(
+        readFileSync(dependencyFile, "utf8"),
+        {
+          compilerOptions: {
+            module: ts.ModuleKind.CommonJS,
+            target: ts.ScriptTarget.ES2022,
+          },
+        },
+      ).outputText;
+      const dependencyModule = { exports: {} };
+      vm.runInNewContext(
+        `(function(require,module,exports){${dependencyCode}\n})`,
+        { AbortController, clearTimeout, setTimeout },
+      )(require, dependencyModule, dependencyModule.exports);
+      return dependencyModule.exports;
+    }
     if (specifier === "./api-error") {
       return {
         ApiError: class ApiError extends Error {

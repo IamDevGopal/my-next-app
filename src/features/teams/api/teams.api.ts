@@ -83,10 +83,15 @@ export function discoverTeams(
   });
 }
 
-export function getTeam(accessToken: string, teamId: string) {
+export function getTeam(
+  accessToken: string,
+  teamId: string,
+  signal?: AbortSignal,
+) {
   return apiRequest<TeamResponseData>(`/teams/${teamId}`, {
     method: "GET",
     accessToken,
+    signal,
   });
 }
 

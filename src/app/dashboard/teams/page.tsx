@@ -5,10 +5,11 @@ import { useUserPresence } from "@/features/presence/providers/presence-provider
 import { TeamsWorkspace } from "@/features/teams/components/teams-workspace";
 
 export default function TeamsWorkspacePage() {
-  const { accessToken, currentUser } = useSession();
+  const { accessToken, sessionVersion, currentUser } = useSession();
   const isUserOnline = useUserPresence();
   return (
     <TeamsWorkspace
+      sessionVersion={sessionVersion}
       accessToken={accessToken}
       currentUserId={currentUser.id}
       isUserOnline={isUserOnline}

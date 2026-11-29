@@ -1,6 +1,7 @@
 "use client";
 
 import { Crown, Eye, Loader2, Pencil, X } from "lucide-react";
+import { Dialog } from "@/components/ui/dialog";
 import { useState } from "react";
 import { UserAvatar } from "@/features/users/components/user-avatar";
 import type { TeamMemberData, TeamMemberRole } from "../types/team.type";
@@ -56,7 +57,12 @@ export function RoleChangeDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 px-4 py-6">
+    <Dialog
+      label={"Change role for " + member.user.name}
+      open={isOpen}
+      dismissible={!isBusy}
+      onClose={onClose}
+    >
       <div className="w-full max-w-md rounded-lg bg-white shadow-xl">
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-4 py-4">
           <div className="flex items-center gap-3">
@@ -113,6 +119,7 @@ export function RoleChangeDialog({
                       ? "border-emerald-300 bg-emerald-50"
                       : "border-slate-200 bg-white hover:bg-slate-50"
                   }`}
+                  aria-pressed={isSelected}
                   disabled={isCurrent || isBusy}
                   key={option.value}
                   onClick={() => setSelectedRole(option.value)}
@@ -172,6 +179,6 @@ export function RoleChangeDialog({
           </button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

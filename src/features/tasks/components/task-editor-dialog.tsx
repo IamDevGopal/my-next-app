@@ -5,6 +5,7 @@ import { Edit3, Loader2, Plus, X } from "lucide-react";
 import { useState } from "react";
 import { TaskDialogShell } from "./task-dialog-shell";
 import { getErrorMessage } from "@/lib/http/get-error-message";
+import { isUncertainWrite } from "@/lib/http/request-deadline";
 import { createTask, updateTask } from "../api/tasks.api";
 
 import {
@@ -85,9 +86,13 @@ function TaskEditorDialogContent({
     Record<string, string | undefined>
   >({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [outcomeUnknown, setOutcomeUnknown] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting || outcomeUnknown || (task && !task.permissions.canUpdate))
+      return;
+    let saved = false;
 
     if (task) {
       const result = UpdateTaskFormSchema.safeParse({
@@ -128,9 +133,15 @@ function TaskEditorDialogContent({
         };
 
         await updateTask(accessToken, task.id, updatePayload);
+        saved = true;
         await onSubmitted();
       } catch (error) {
-        setMessage(getErrorMessage(error));
+        setOutcomeUnknown(saved || isUncertainWrite(error));
+        setMessage(
+          saved
+            ? "Task saved, but the screen could not refresh. Reload before another change."
+            : getErrorMessage(error),
+        );
       } finally {
         setIsSubmitting(false);
       }
@@ -170,9 +181,15 @@ function TaskEditorDialogContent({
 
     try {
       await createTask(accessToken, result.data);
+      saved = true;
       await onSubmitted();
     } catch (error) {
-      setMessage(getErrorMessage(error));
+      setOutcomeUnknown(saved || isUncertainWrite(error));
+      setMessage(
+        saved
+          ? "Task saved, but the screen could not refresh. Reload before another change."
+          : getErrorMessage(error),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -297,6 +314,15 @@ function TaskEditorDialogContent({
               {message}
             </div>
           ) : null}
+          {outcomeUnknown ? (
+            <button
+              type="button"
+              className="text-sm text-emerald-800 underline"
+              onClick={() => window.location.reload()}
+            >
+              Reload to review saved tasks before retrying
+            </button>
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-2 border-t border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-5">
@@ -309,7 +335,7 @@ function TaskEditorDialogContent({
           </button>
           <button
             className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-70"
-            disabled={isSubmitting}
+            disabled={isSubmitting || outcomeUnknown}
             type="submit"
           >
             {isSubmitting ? (

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { TaskDialogShell } from "./task-dialog-shell";
 import { getErrorMessage } from "@/lib/http/get-error-message";
+import { isUncertainWrite } from "@/lib/http/request-deadline";
 import {
   createTaskAssignment,
   deleteTaskAssignment,
@@ -71,9 +72,19 @@ function TaskAssignmentsDialogContent({
     useState<TaskAssignmentsResponseData | null>(null);
   const eligibleRequestSequence = useRef(0);
   const eligibleLoadMoreInFlight = useRef(false);
+  const mutationLock = useRef(false);
+  const mounted = useRef(false);
+  const [reviewRequired, setReviewRequired] = useState(false);
+  const [reloadAttempt, setReloadAttempt] = useState(0);
 
   const canAssign = task.permissions.canAssign;
   const isPersonalTask = task.scope === "PERSONAL";
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     let isCurrent = true;
@@ -94,6 +105,7 @@ function TaskAssignmentsDialogContent({
         setAssignmentsData(response.data);
         setSelectedUserId(getFirstAvailableEligibleUserId(response.data));
         setStatus("ready");
+        setReviewRequired(false);
       } catch (error) {
         if (!isCurrent) return;
         setMessage(getErrorMessage(error));
@@ -107,11 +119,16 @@ function TaskAssignmentsDialogContent({
       isCurrent = false;
       eligibleRequestSequence.current += 1;
     };
-  }, [accessToken, eligibleSearch, task.id]);
+  }, [accessToken, eligibleSearch, task.id, reloadAttempt]);
 
   async function loadMoreEligibleUsers() {
     const cursor = assignmentsData?.eligibleUsersPageInfo.nextCursor;
-    if (!cursor || isLoadingMoreEligible || eligibleLoadMoreInFlight.current) {
+    if (
+      !cursor ||
+      mutationLock.current ||
+      isLoadingMoreEligible ||
+      eligibleLoadMoreInFlight.current
+    ) {
       return;
     }
 
@@ -153,24 +170,45 @@ function TaskAssignmentsDialogContent({
   }
 
   async function syncAssignments(
-    request: Promise<{ data: TaskAssignmentsResponseData }>,
+    operation: Promise<{ data: TaskAssignmentsResponseData }>,
   ) {
-    await request;
+    const request = eligibleRequestSequence.current;
+    await operation;
+    if (!mounted.current) return;
+    if (request !== eligibleRequestSequence.current) {
+      setReloadAttempt((previous) => previous + 1);
+      await onUpdated();
+      return;
+    }
     const response = await getTaskAssignments(accessToken, task.id, {
       q: eligibleSearch.trim() || undefined,
       limit: 20,
     });
+    if (!mounted.current) return;
+    if (request !== eligibleRequestSequence.current) {
+      setReloadAttempt((previous) => previous + 1);
+      await onUpdated();
+      return;
+    }
     setAssignmentsData(response.data);
     setSelectedUserId(getFirstAvailableEligibleUserId(response.data));
     await onUpdated();
   }
 
   async function handleAddAssignment() {
+    if (
+      !canAssign ||
+      status !== "ready" ||
+      reviewRequired ||
+      mutationLock.current
+    )
+      return;
     if (!selectedUserId) {
       setMessage("Choose a team member before assigning responsibility.");
       return;
     }
 
+    mutationLock.current = true;
     setIsSubmitting(true);
     setMessage(null);
 
@@ -181,13 +219,23 @@ function TaskAssignmentsDialogContent({
         }),
       );
     } catch (error) {
+      setReviewRequired(isUncertainWrite(error));
       setMessage(getErrorMessage(error));
     } finally {
+      mutationLock.current = false;
       setIsSubmitting(false);
     }
   }
 
   async function handleRemoveAssignment(assignmentId: string) {
+    if (
+      !canAssign ||
+      status !== "ready" ||
+      reviewRequired ||
+      mutationLock.current
+    )
+      return;
+    mutationLock.current = true;
     setBusyAssignmentId(assignmentId);
     setMessage(null);
 
@@ -196,8 +244,10 @@ function TaskAssignmentsDialogContent({
         deleteTaskAssignment(accessToken, task.id, assignmentId),
       );
     } catch (error) {
+      setReviewRequired(isUncertainWrite(error));
       setMessage(getErrorMessage(error));
     } finally {
+      mutationLock.current = false;
       setBusyAssignmentId(null);
     }
   }
@@ -231,6 +281,15 @@ function TaskAssignmentsDialogContent({
               {message}
             </div>
           ) : null}
+          {reviewRequired ? (
+            <button
+              type="button"
+              className="text-sm text-emerald-800 underline"
+              onClick={() => setReloadAttempt((previous) => previous + 1)}
+            >
+              Refresh assignments to confirm the saved state
+            </button>
+          ) : null}
 
           {status === "loading" ? (
             <div className="space-y-3">
@@ -257,10 +316,17 @@ function TaskAssignmentsDialogContent({
                       placeholder="Search team members"
                       type="search"
                       value={eligibleSearch}
+                      disabled={isSubmitting || busyAssignmentId !== null}
                     />
                   ) : null}
                   <InlineSelect
-                    disabled={!canAssign || availableUsers.length === 0}
+                    disabled={
+                      !canAssign ||
+                      availableUsers.length === 0 ||
+                      isSubmitting ||
+                      busyAssignmentId !== null ||
+                      reviewRequired
+                    }
                     label="Eligible team members"
                     onChange={setSelectedUserId}
                     options={
@@ -285,7 +351,13 @@ function TaskAssignmentsDialogContent({
                   />
                   <button
                     className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
-                    disabled={!canAssign || !selectedUserId || isSubmitting}
+                    disabled={
+                      !canAssign ||
+                      !selectedUserId ||
+                      isSubmitting ||
+                      busyAssignmentId !== null ||
+                      reviewRequired
+                    }
                     onClick={() => void handleAddAssignment()}
                     type="button"
                   >
@@ -302,7 +374,11 @@ function TaskAssignmentsDialogContent({
                 assignmentsData?.eligibleUsersPageInfo.hasNextPage ? (
                   <button
                     className="mt-3 text-sm font-semibold text-emerald-800 underline underline-offset-2 disabled:opacity-60"
-                    disabled={isLoadingMoreEligible}
+                    disabled={
+                      isLoadingMoreEligible ||
+                      isSubmitting ||
+                      busyAssignmentId !== null
+                    }
                     onClick={() => void loadMoreEligibleUsers()}
                     type="button"
                   >
@@ -338,7 +414,11 @@ function TaskAssignmentsDialogContent({
                       {canAssign ? (
                         <button
                           className="inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-70"
-                          disabled={busyAssignmentId === assignment.id}
+                          disabled={
+                            isSubmitting ||
+                            busyAssignmentId !== null ||
+                            reviewRequired
+                          }
                           onClick={() =>
                             void handleRemoveAssignment(assignment.id)
                           }

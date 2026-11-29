@@ -1,17 +1,19 @@
 "use client";
 
 import { FileIcon, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 import type { FileRecord } from "../types/files.type";
 import { formatFileSize, getFileColor, getFileIcon } from "../types/files.type";
+import { isUncertainWrite } from "@/lib/http/request-deadline";
 import { deleteFile } from "../api/files.api";
 import { FilePreview } from "./file-preview";
 
 interface FileBrowserProps {
   files: FileRecord[];
   accessToken: string;
-  onFileDeleted?: (fileId: string) => void;
+  onFileDeleted?: (fileId: string) => void | Promise<void>;
+  onRefresh?: () => Promise<void>;
   loading?: boolean;
 }
 
@@ -19,22 +21,40 @@ export function FileBrowser({
   files,
   accessToken,
   onFileDeleted,
+  onRefresh,
   loading = false,
 }: FileBrowserProps) {
+  const deleteLock = useRef(false);
+  const live = useRef(false);
+  useEffect(() => {
+    live.current = true;
+    return () => {
+      live.current = false;
+    };
+  }, []);
   const [previewFile, setPreviewFile] = useState<FileRecord | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   async function handleDelete(fileId: string) {
+    if (
+      deleteLock.current ||
+      !window.confirm("Remove this attachment? This change cannot be undone.")
+    )
+      return;
+    deleteLock.current = true;
     setDeletingId(fileId);
     setDeleteError(null);
     try {
       await deleteFile(accessToken, fileId);
-      onFileDeleted?.(fileId);
+      if (live.current && previewFile?.id === fileId) setPreviewFile(null);
+      await onFileDeleted?.(fileId);
     } catch (error) {
-      setDeleteError(getErrorMessage(error));
+      if (isUncertainWrite(error)) await onRefresh?.();
+      if (live.current) setDeleteError(getErrorMessage(error));
     } finally {
-      setDeletingId(null);
+      deleteLock.current = false;
+      if (live.current) setDeletingId(null);
     }
   }
 
@@ -108,8 +128,9 @@ export function FileBrowser({
             file.source.type === "team_message" ? (
               <button
                 className="shrink-0 rounded-lg p-2 text-neutral-400 opacity-0 transition hover:bg-red-50 hover:text-red-600 group-hover:opacity-100 disabled:opacity-30"
-                disabled={deletingId === file.id}
+                disabled={deletingId !== null}
                 onClick={() => handleDelete(file.id)}
+                aria-label={`Remove ${file.originalName}`}
                 title="Remove attachment"
                 type="button"
               >

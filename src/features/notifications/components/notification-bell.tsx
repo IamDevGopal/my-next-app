@@ -1,221 +1,230 @@
 "use client";
 
-import { Bell, Check, Loader2, Settings2, Trash2, X } from "lucide-react";
+import { Bell, Settings2, Trash2, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Feedback } from "@/components/ui/feedback";
 import { useNotifications } from "../hooks/use-notifications";
+import { notificationLink } from "../helpers/notification-link.helper";
 import { NotificationSettings } from "./notification-settings";
-import type { NotificationData } from "../types/notifications.type";
 
-interface NotificationBellProps {
-  accessToken: string;
-}
-
-function timeAgo(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const sec = Math.floor(diff / 1000);
-  if (sec < 60) return "just now";
-  const min = Math.floor(sec / 60);
-  if (min < 60) return `${min}m`;
-  const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr}h`;
-  const days = Math.floor(hr / 24);
-  if (days < 7) return `${days}d`;
-  return new Date(iso).toLocaleDateString();
-}
-
-export function NotificationBell({ accessToken }: NotificationBellProps) {
+export function NotificationBell({ accessToken }: { accessToken: string }) {
   const [open, setOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const container = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const panelId = useId();
   const {
     notifications,
     unreadCount,
     isLoading,
+    busy,
+    canChange,
     error,
+    hasMore,
     refresh,
+    loadMore,
     markRead,
     markAllRead,
     remove,
   } = useNotifications({ accessToken });
-
-  // Close dropdown when clicking outside — standard popover UX.
   useEffect(() => {
     if (!open) return;
-    function handleClick(event: MouseEvent) {
+    panel.current?.focus();
+    const outside = (event: Event) => {
       if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
+        event.target instanceof Node &&
+        !container.current?.contains(event.target)
+      )
         setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        trigger.current?.focus();
       }
-    }
-    document.addEventListener("mousedown", handleClick);
-    return () => document.removeEventListener("mousedown", handleClick);
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
   }, [open]);
-
-  function handleItemClick(notification: NotificationData) {
-    // Mark-read on open; we don't await — UI updates optimistically.
-    if (notification.status === "UNREAD") {
-      void markRead(notification.id);
-    }
-    setOpen(false);
-  }
-
   return (
-    <div className="relative" ref={containerRef}>
-      <button
-        aria-label="Notifications"
-        className="relative inline-flex size-9 items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-100 hover:text-slate-950"
-        onClick={() => setOpen((v) => !v)}
-        type="button"
+    <div className="relative" ref={container}>
+      <Button
+        ref={trigger}
+        variant="ghost"
+        aria-label={"Notifications, " + unreadCount + " unread"}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="relative px-2"
+        onClick={() => setOpen((value) => !value)}
       >
         <Bell className="size-5" />
-        {unreadCount > 0 ? (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white">
+        {unreadCount ? (
+          <span
+            aria-hidden="true"
+            className="absolute -right-1 -top-1 rounded-full bg-rose-600 px-1.5 text-xs text-white"
+          >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         ) : null}
-      </button>
-
+      </Button>
       {open ? (
-        <div className="absolute right-0 top-full z-50 mt-2 w-80 origin-top-right overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg sm:w-96">
+        <div
+          ref={panel}
+          id={panelId}
+          role="region"
+          aria-label="Notifications"
+          tabIndex={-1}
+          className="fixed inset-x-3 top-20 z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-lg border border-border bg-surface shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-3">
+            <h2 className="font-semibold">Notifications</h2>
+            <div className="flex gap-1">
+              <Button
+                variant="ghost"
+                aria-label="Notification settings"
+                onClick={() => setSettingsOpen((value) => !value)}
+              >
+                <Settings2 className="size-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                aria-label="Close notifications"
+                onClick={() => {
+                  setOpen(false);
+                  trigger.current?.focus();
+                }}
+              >
+                <X className="size-4" />
+              </Button>
+            </div>
+          </div>
           {settingsOpen ? (
             <NotificationSettings
-              key={accessToken}
               accessToken={accessToken}
               onBack={() => setSettingsOpen(false)}
             />
           ) : (
             <>
-              <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-                <h3 className="text-sm font-semibold text-slate-950">
-                  Notifications
-                </h3>
-                <div className="flex items-center gap-2">
-                  <button
-                    aria-label="Notification settings"
-                    className="text-slate-400 hover:text-slate-700"
-                    onClick={() => setSettingsOpen(true)}
-                    type="button"
-                  >
-                    <Settings2 className="size-4" />
-                  </button>
-                  {unreadCount > 0 ? (
-                    <button
-                      className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-900"
-                      onClick={() => void markAllRead()}
-                      type="button"
-                    >
-                      <Check className="size-3" />
-                      Mark all read
-                    </button>
-                  ) : null}
-                  <button
-                    aria-label="Close"
-                    className="text-slate-400 hover:text-slate-600"
-                    onClick={() => setOpen(false)}
-                    type="button"
-                  >
-                    <X className="size-4" />
-                  </button>
+              <div className="flex flex-wrap gap-2 p-3">
+                <Button
+                  disabled={isLoading || busy}
+                  onClick={() => void refresh()}
+                >
+                  Refresh
+                </Button>
+                <Button
+                  disabled={!unreadCount || busy || isLoading || !canChange}
+                  onClick={() => void markAllRead()}
+                >
+                  Mark all read
+                </Button>
+              </div>
+              {error ? (
+                <div className="px-3">
+                  <Feedback>{error}</Feedback>
                 </div>
-              </div>
-
-              <div className="max-h-[28rem] overflow-y-auto">
-                {error ? (
-                  <div
-                    role="alert"
-                    className="border-b border-rose-100 bg-rose-50 p-3 text-xs text-rose-800"
-                  >
-                    {error}
-                    <button
-                      type="button"
-                      className="ml-2 font-semibold underline"
-                      onClick={() => void refresh()}
+              ) : null}
+              {isLoading ? (
+                <p role="status" className="p-3 text-sm text-muted">
+                  Loading notifications…
+                </p>
+              ) : null}
+              {!isLoading && !error && !notifications.length ? (
+                <p className="p-6 text-sm text-muted">
+                  You’re all caught up. Notifications will land here.
+                </p>
+              ) : null}
+              <ul className="divide-y divide-border">
+                {notifications.map((notification) => {
+                  const href = notificationLink(notification.link);
+                  const content = (
+                    <>
+                      <span className="block break-words text-sm font-semibold">
+                        {notification.status === "UNREAD" ? (
+                          <span className="sr-only">Unread: </span>
+                        ) : null}
+                        {notification.title}
+                      </span>
+                      {notification.body ? (
+                        <span className="mt-1 block break-words text-sm text-muted">
+                          {notification.body}
+                        </span>
+                      ) : null}
+                      <time
+                        className="mt-2 block text-xs text-muted"
+                        dateTime={notification.createdAt}
+                      >
+                        {new Date(notification.createdAt).toLocaleString()}
+                      </time>
+                    </>
+                  );
+                  const openNotification = () => {
+                    if (notification.status === "UNREAD")
+                      void markRead(notification.id);
+                    if (href) setOpen(false);
+                  };
+                  return (
+                    <li
+                      key={notification.id}
+                      className={
+                        "flex items-start gap-2 p-3 " +
+                        (notification.status === "UNREAD"
+                          ? "bg-emerald-50/60"
+                          : "")
+                      }
                     >
-                      Retry
-                    </button>
-                  </div>
-                ) : null}
-                {isLoading && notifications.length === 0 ? (
-                  <div className="flex items-center justify-center p-8">
-                    <Loader2 className="size-5 animate-spin text-slate-400" />
-                  </div>
-                ) : notifications.length === 0 ? (
-                  <div className="p-8 text-center text-sm text-slate-500">
-                    You&rsquo;re all caught up. Notifications will land here.
-                  </div>
-                ) : (
-                  <ul className="divide-y divide-slate-100">
-                    {notifications.map((n) => {
-                      const isUnread = n.status === "UNREAD";
-                      const Wrapper = n.link
-                        ? ({ children }: { children: React.ReactNode }) => (
-                            <Link
-                              className="flex flex-1 items-start gap-3"
-                              href={n.link!}
-                              onClick={() => handleItemClick(n)}
-                            >
-                              {children}
-                            </Link>
-                          )
-                        : ({ children }: { children: React.ReactNode }) => (
-                            <button
-                              className="flex flex-1 items-start gap-3 text-left"
-                              onClick={() => handleItemClick(n)}
-                              type="button"
-                            >
-                              {children}
-                            </button>
-                          );
-                      return (
-                        <li
-                          className={`group flex gap-2 px-4 py-3 transition hover:bg-slate-50 ${
-                            isUnread ? "bg-emerald-50/40" : ""
-                          }`}
-                          key={n.id}
+                      {href ? (
+                        <Link
+                          className="min-w-0 flex-1"
+                          href={href}
+                          onClick={openNotification}
                         >
-                          <Wrapper>
-                            <div className="mt-1 size-2 shrink-0">
-                              {isUnread ? (
-                                <span className="inline-block size-2 rounded-full bg-emerald-600" />
-                              ) : null}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <p
-                                className={`truncate text-sm ${
-                                  isUnread
-                                    ? "font-semibold text-slate-950"
-                                    : "text-slate-700"
-                                }`}
-                              >
-                                {n.title}
-                              </p>
-                              {n.body ? (
-                                <p className="line-clamp-2 text-xs text-slate-500">
-                                  {n.body}
-                                </p>
-                              ) : null}
-                              <p className="mt-1 text-[10px] uppercase tracking-wide text-slate-400">
-                                {timeAgo(n.createdAt)}
-                              </p>
-                            </div>
-                          </Wrapper>
-                          <button
-                            aria-label="Dismiss"
-                            className="invisible inline-flex size-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-rose-500 group-hover:visible"
-                            onClick={() => void remove(n.id)}
-                            type="button"
-                          >
-                            <Trash2 className="size-3.5" />
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
+                          {content}
+                        </Link>
+                      ) : (
+                        <button
+                          className="min-w-0 flex-1 text-left"
+                          type="button"
+                          disabled={busy || !canChange}
+                          onClick={openNotification}
+                        >
+                          {content}
+                        </button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        aria-label={"Dismiss " + notification.title}
+                        disabled={busy}
+                        className="shrink-0 px-2"
+                        onClick={() => void remove(notification.id)}
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {hasMore ? (
+                <div className="p-3">
+                  <Button
+                    className="w-full"
+                    disabled={isLoading || busy || !canChange}
+                    onClick={loadMore}
+                  >
+                    Load older notifications
+                  </Button>
+                </div>
+              ) : null}
             </>
           )}
         </div>

@@ -4,6 +4,7 @@ import {
   getAccessToken,
   getAuthSessionVersion,
 } from "@/features/auth/utils/auth-storage";
+import { withRequestDeadline } from "./request-deadline";
 import { ApiError } from "./api-error";
 import type { ApiErrorResponse } from "./api-response.type";
 
@@ -21,56 +22,51 @@ export async function requestApiBlob(
       );
     }
   };
-  const controller = new AbortController();
-  const abortFromRequest = () => controller.abort();
-  if (requestSignal?.aborted) controller.abort();
-  else
-    requestSignal?.addEventListener("abort", abortFromRequest, { once: true });
-  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  return withRequestDeadline(
+    async (signal) => {
+      async function fetchBlob(token: string, retried = false): Promise<Blob> {
+        assertCurrentSession();
+        const response = await fetch(`${env.NEXT_PUBLIC_API_BASE_URL}${path}`, {
+          method: "GET",
+          headers: { authorization: `Bearer ${token}` },
+          cache: "no-store",
+          signal,
+        });
+        assertCurrentSession();
 
-  async function fetchBlob(token: string, retried = false): Promise<Blob> {
-    assertCurrentSession();
-    const response = await fetch(`${env.NEXT_PUBLIC_API_BASE_URL}${path}`, {
-      method: "GET",
-      headers: { authorization: `Bearer ${token}` },
-      cache: "no-store",
-      signal: controller.signal,
-    });
-    assertCurrentSession();
+        if (!response.ok) {
+          if (
+            !response.headers.get("content-type")?.includes("application/json")
+          ) {
+            throw new Error("The file download failed. Please retry.");
+          }
+          const payload = (await response.json()) as ApiErrorResponse;
+          assertCurrentSession();
+          if (
+            response.status === 401 &&
+            payload.error?.code === "AUTH_TOKEN_EXPIRED" &&
+            !retried
+          ) {
+            const freshToken = await refreshAccessToken(token, sessionVersion);
+            if (freshToken) return fetchBlob(freshToken, true);
+          }
+          throw new ApiError(payload);
+        }
 
-    if (!response.ok) {
-      if (!response.headers.get("content-type")?.includes("application/json")) {
-        throw new Error("The file download failed. Please retry.");
+        const blob = await response.blob();
+        assertCurrentSession();
+        return blob;
       }
-      const payload = (await response.json()) as ApiErrorResponse;
-      assertCurrentSession();
-      if (
-        response.status === 401 &&
-        payload.error?.code === "AUTH_TOKEN_EXPIRED" &&
-        !retried
-      ) {
-        const freshToken = await refreshAccessToken(token, sessionVersion);
-        if (freshToken) return fetchBlob(freshToken, true);
-      }
-      throw new ApiError(payload);
-    }
 
-    const blob = await response.blob();
-    assertCurrentSession();
-    return blob;
-  }
-
-  try {
-    return await fetchBlob(getAccessToken() ?? accessToken);
-  } catch (error) {
-    if (controller.signal.aborted) {
-      throw new Error("The file download timed out. Please retry.");
-    }
-    throw error;
-  } finally {
-    clearTimeout(timeout);
-    requestSignal?.removeEventListener("abort", abortFromRequest);
-  }
+      return fetchBlob(getAccessToken() ?? accessToken);
+    },
+    {
+      timeoutMs,
+      signal: requestSignal,
+      writing: false,
+      label: "The file download",
+    },
+  );
 }
 
 export async function downloadApiBlob(

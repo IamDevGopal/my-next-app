@@ -1,7 +1,9 @@
 "use client";
 
 import { MessageCircle, MessageSquare } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Feedback } from "@/components/ui/feedback";
+import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 import { listDirectChats } from "../api/chat.api";
 import type { DirectChatSummaryData, PageInfoData } from "../types/chat.type";
@@ -10,8 +12,6 @@ import { DirectChatList } from "./direct-chat-list";
 import { MessageWindow } from "./message-window";
 import { UserBlocksPanel } from "./user-blocks-panel";
 
-// ── Types ──
-
 interface ChatWorkspaceProps {
   accessToken: string;
   currentUserId: string;
@@ -19,8 +19,6 @@ interface ChatWorkspaceProps {
 }
 
 type ActiveView = "list" | "chat";
-
-// ── Component ──
 
 export function ChatWorkspace({
   accessToken,
@@ -33,47 +31,82 @@ export function ChatWorkspace({
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [activeView, setActiveView] = useState<ActiveView>("list");
   const [message, setMessage] = useState<string | null>(null);
-  const loadRef = useRef(false);
+  const requests = useRef(0);
+  const abort = useRef<AbortController | null>(null);
+  const live = useRef(false);
+  const activityTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
+  const [selectedSummary, setSelectedSummary] =
+    useState<DirectChatSummaryData | null>(null);
 
-  useEffect(() => {
-    if (loadRef.current) return;
-    loadRef.current = true;
-    loadChats();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accessToken]);
-
-  async function loadChats(
-    params: { append?: boolean; cursor?: string | null } = {},
-  ) {
-    if (!params.append) {
+  const loadChats = useCallback(
+    async (params: { append?: boolean; cursor?: string | null } = {}) => {
+      const request = ++requests.current;
+      const version = getAuthSessionVersion();
+      abort.current?.abort();
+      const controller = new AbortController();
+      abort.current = controller;
+      const current = () =>
+        live.current &&
+        !controller.signal.aborted &&
+        request === requests.current &&
+        version === getAuthSessionVersion();
       setIsLoading(true);
-    }
+      setMessage(null);
+      try {
+        const response = await listDirectChats(
+          accessToken,
+          { cursor: params.cursor, limit: 20 },
+          controller.signal,
+        );
+        if (!current()) return;
+        setChats((previous) =>
+          params.append
+            ? [
+                ...new Map(
+                  [...previous, ...response.data.chats].map((chat) => [
+                    chat.id,
+                    chat,
+                  ]),
+                ).values(),
+              ]
+            : response.data.chats,
+        );
+        setSelectedSummary(
+          (previous) =>
+            response.data.chats.find((chat) => chat.id === previous?.id) ??
+            previous,
+        );
+        setPageInfo(response.data.pageInfo ?? null);
+      } catch (cause) {
+        if (current()) setMessage(getErrorMessage(cause));
+      } finally {
+        if (current()) setIsLoading(false);
+      }
+    },
+    [accessToken],
+  );
+  useEffect(() => {
+    live.current = true;
+    void loadChats();
+    return () => {
+      live.current = false;
+      clearTimeout(activityTimer.current);
+      abort.current?.abort();
+    };
+  }, [loadChats]);
 
-    try {
-      const response = await listDirectChats(accessToken, {
-        cursor: params.cursor,
-        limit: 20,
-      });
-      setChats((current) =>
-        params.append
-          ? [...current, ...response.data.chats]
-          : response.data.chats,
-      );
-      setPageInfo(response.data.pageInfo ?? null);
-    } catch (error) {
-      setMessage(getErrorMessage(error));
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-  function handleChatCreated() {
-    // Reload chats to find the new one
-    loadChats();
-  }
+  const handleChatCreated = useCallback(() => {
+    clearTimeout(activityTimer.current);
+    activityTimer.current = setTimeout(() => {
+      if (live.current) void loadChats();
+    }, 150);
+  }, [loadChats]);
 
   function handleSelectChat(chatId: string) {
     setSelectedChatId(chatId);
+    setSelectedSummary(chats.find((chat) => chat.id === chatId) ?? null);
     setActiveView("chat");
   }
 
@@ -82,7 +115,7 @@ export function ChatWorkspace({
     setSelectedChatId(null);
   }
 
-  const selectedChat = chats.find((c) => c.id === selectedChatId);
+  const selectedChat = selectedSummary;
 
   return (
     <section className="min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
@@ -102,9 +135,7 @@ export function ChatWorkspace({
                 : "Connect & Collaborate"}
             </h2>
           </div>
-          {message ? (
-            <span className="text-xs font-medium text-rose-600">{message}</span>
-          ) : null}
+          {message ? <Feedback>{message}</Feedback> : null}
         </div>
       </div>
 
@@ -141,6 +172,8 @@ export function ChatWorkspace({
               participantName={selectedChat.participant.name}
               participantAvatar={selectedChat.participant.avatarUrl}
               participantId={selectedChat.participant.id}
+              canSend={selectedChat.status === "ACTIVE"}
+              onActivity={handleChatCreated}
               isUserOnline={isUserOnline}
               onBack={handleBack}
               onError={setMessage}

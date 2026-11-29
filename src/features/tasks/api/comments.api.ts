@@ -15,12 +15,13 @@ export function listTaskComments(
   token: string,
   taskId: string,
   query: { limit?: number; cursor?: string | null } = {},
+  signal?: AbortSignal,
 ) {
   const params = new URLSearchParams({ limit: String(query.limit ?? 20) });
   if (query.cursor) params.set("cursor", query.cursor);
   return apiRequest<CommentsResponseData>(
     `/tasks/${taskId}/comments?${params}`,
-    { method: "GET", accessToken: token },
+    { method: "GET", accessToken: token, signal },
   );
 }
 
@@ -29,12 +30,13 @@ export function listTaskCommentReplies(
   taskId: string,
   commentId: string,
   cursor?: string | null,
+  signal?: AbortSignal,
 ) {
   const params = new URLSearchParams({ limit: "20" });
   if (cursor) params.set("cursor", cursor);
   return apiRequest<CommentsResponseData>(
     `/tasks/${taskId}/comments/${commentId}/replies?${params}`,
-    { method: "GET", accessToken: token },
+    { method: "GET", accessToken: token, signal },
   );
 }
 

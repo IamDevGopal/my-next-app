@@ -19,20 +19,9 @@ export const metadata: Metadata = {
 };
 
 /**
- * TaskFlow is an authenticated, fully personal application — every route
- * (auth flows, dashboard, error boundaries) is per-user and dynamic. There
- * is no public, static, or cacheable page in the entire app.
- *
- * Forcing dynamic at the root layout cascades to every nested route AND
- * Next.js's special error pages (`global-error.tsx`, `not-found.tsx`),
- * which are client components and otherwise can't carry the directive
- * themselves.
- *
- * Without this, Next.js's static prerender pipeline trips
- * "Cannot read properties of null (reading 'useState')" on any page that
- * mounts client components with React hooks (`useState`, `useEffect`,
- * `useForm`) — the hook runtime isn't fully wired during static export.
- * This applies to BOTH Next.js 15 and 16; the symptom is identical.
+ * Retained historical build workaround. Client hooks alone do not require
+ * dynamic rendering. Narrowing this setting needs an authorized reproduction
+ * of the original build failure against the installed Next.js version.
  */
 export const dynamic = "force-dynamic";
 

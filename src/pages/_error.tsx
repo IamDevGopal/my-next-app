@@ -1,21 +1,7 @@
 /**
- * Pages Router fallback shadow.
- *
- * We are an App Router-only application, but Next.js 15 still generates a
- * legacy `_error` static page during build via its bundled pages-router
- * runtime. That bundled template imports `<Html>` from `next/document` and
- * trips the "should not be imported outside of pages/_document" lint
- * because we don't have a `pages/_document.tsx` file at all.
- *
- * Providing this minimal `pages/_error.tsx` (which does NOT import
- * `<Html>`) shadows the bundled default so the legacy fallback renders
- * cleanly. Runtime errors on real pages are still handled by App Router's
- * `error.tsx` and `global-error.tsx`; this file only exists to satisfy
- * the build-time static generation step.
- *
- * Documented Next.js workaround for the App Router + standalone output
- * combination on 15.x. Remove if/when Next.js stops generating the legacy
- * `_error` route for App Router-only projects.
+ * Historical Pages fallback retained alongside App Router boundaries.
+ * Its build necessity has not been reproduced in the current static-check
+ * scope; removal requires a separately authorized build investigation.
  */
 export default function Error({ statusCode }: { statusCode?: number }) {
   return (

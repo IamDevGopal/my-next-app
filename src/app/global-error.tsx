@@ -1,5 +1,6 @@
 "use client";
 
+/* Root layout failures can also remove its stylesheet and document shell. */
 export default function GlobalError({
   error,
   reset,
@@ -9,21 +10,43 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen items-center justify-center bg-slate-100">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-red-600">
-            Something went wrong!
-          </h1>
-          <p className="mt-2 text-slate-600">
-            {error.message || "An unexpected error occurred."}
-          </p>
+      <body
+        style={{
+          margin: 0,
+          background: "#f1f5f9",
+          color: "#0f172a",
+          fontFamily: "system-ui, sans-serif",
+        }}
+      >
+        <main
+          style={{
+            minHeight: "100dvh",
+            display: "grid",
+            placeContent: "center",
+            padding: "1.5rem",
+            textAlign: "center",
+          }}
+        >
+          <h1>Something went wrong</h1>
+          <p>Please try again to reload your workspace.</p>
+          {error.digest ? <p>Reference: {error.digest}</p> : null}
           <button
-            onClick={() => reset()}
-            className="mt-4 rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+            type="button"
+            onClick={reset}
+            style={{
+              minHeight: 44,
+              padding: "0.75rem 1rem",
+              border: 0,
+              borderRadius: 6,
+              background: "#047857",
+              color: "white",
+              font: "inherit",
+              cursor: "pointer",
+            }}
           >
             Try again
           </button>
-        </div>
+        </main>
       </body>
     </html>
   );

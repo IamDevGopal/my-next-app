@@ -16,27 +16,14 @@ function apiRequest<T>(
     accessToken: string;
     method: "GET" | "POST" | "PATCH" | "DELETE";
     body?: unknown;
+    signal?: AbortSignal;
   },
 ) {
-  const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(
-      () => {
-        controller.abort();
-        reject(
-          new Error(
-            "Notification request timed out. Refresh settings before retrying a change.",
-          ),
-        );
-      },
-      options.method === "GET" ? 15000 : 20000,
-    );
+  return requestApi<T>(path, {
+    ...options,
+    timeoutMs: options.method === "GET" ? 15000 : 20000,
+    requestLabel: "Notification request",
   });
-  return Promise.race([
-    requestApi<T>(path, { ...options, signal: controller.signal }),
-    deadline,
-  ]).finally(() => clearTimeout(timer));
 }
 
 interface ListQuery {
@@ -56,12 +43,17 @@ function buildQueryString(query: ListQuery): string {
   return str ? `?${str}` : "";
 }
 
-export function listNotifications(accessToken: string, query: ListQuery = {}) {
+export function listNotifications(
+  accessToken: string,
+  query: ListQuery = {},
+  signal?: AbortSignal,
+) {
   return apiRequest<NotificationPageData>(
     `/notifications${buildQueryString(query)}`,
     {
       method: "GET",
       accessToken,
+      signal,
     },
   );
 }
@@ -100,10 +92,14 @@ export function deleteNotification(
   });
 }
 
-export function getNotificationPreferences(accessToken: string) {
+export function getNotificationPreferences(
+  accessToken: string,
+  signal?: AbortSignal,
+) {
   return apiRequest<NotificationPreferencesData>("/notifications/preferences", {
     method: "GET",
     accessToken,
+    signal,
   });
 }
 
@@ -125,12 +121,16 @@ export function getBrowserPushPublicKey(accessToken: string) {
   });
 }
 
-export function listBrowserPushSubscriptions(accessToken: string) {
+export function listBrowserPushSubscriptions(
+  accessToken: string,
+  signal?: AbortSignal,
+) {
   return apiRequest<PushSubscriptionsData>(
     "/notifications/push-subscriptions",
     {
       method: "GET",
       accessToken,
+      signal,
     },
   );
 }

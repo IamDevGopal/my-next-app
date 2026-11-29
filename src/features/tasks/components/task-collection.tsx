@@ -1,5 +1,8 @@
 "use client";
 
+import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
+import { isUncertainWrite } from "@/lib/http/request-deadline";
+
 import {
   Clock3,
   FileText,
@@ -10,12 +13,13 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { TaskDialogShell } from "./task-dialog-shell";
 import { TaskResourcesPanel } from "./task-resources-panel";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 import {
+  type ListTasksQuery,
   archiveTask,
   listTasks,
   updateTask,
@@ -88,128 +92,154 @@ export function TaskCollection({
     useState<SelectFilterValue<TaskPriority>>("ALL");
   const [includeArchived, setIncludeArchived] = useState(false);
   const taskRequestId = useRef(0);
+  const controllerRef = useRef<AbortController | null>(null);
+  const mounted = useRef(false);
+  const mutationLock = useRef(false);
+  const [appliedFilters, setAppliedFilters] = useState<
+    Pick<ListTasksQuery, "q" | "status" | "priority" | "includeArchived">
+  >({ includeArchived: false });
 
   const canCreateTask =
     scope === "PERSONAL" || (team?.role ? isTeamEditor(team.role) : false);
   const emptyTeamContext = scope === "TEAM" && !team?.id;
 
   useEffect(() => {
-    void refreshTasks();
-    /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, [accessToken, currentUserId, scope, team?.id]);
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
-  async function loadTasks(options?: {
-    append?: boolean;
-    cursor?: string | null;
-    withRefreshState?: boolean;
-  }) {
-    const requestId = ++taskRequestId.current;
+  const loadTasks = useCallback(
+    async (
+      options: {
+        append?: boolean;
+        cursor?: string | null;
+        withRefreshState?: boolean;
+      } = {},
+    ) => {
+      const requestId = ++taskRequestId.current;
+      controllerRef.current?.abort();
+      const controller = new AbortController();
+      controllerRef.current = controller;
+      const current = () =>
+        mounted.current && requestId === taskRequestId.current;
+      if (emptyTeamContext) {
+        setTasks([]);
+        setPageInfo(null);
+        setStatus("ready");
+        return true;
+      }
+      if (options.withRefreshState) setIsRefreshing(true);
+      else if (!options.append) setStatus("loading");
+      if (!options.append) setPageInfo(null);
+      setMessage(null);
+      try {
+        const response = await listTasks(
+          accessToken,
+          {
+            limit: compact ? 10 : 20,
+            cursor: options.cursor,
+            ...appliedFilters,
+            scope,
+            teamId: scope === "TEAM" ? team?.id : undefined,
+          },
+          controller.signal,
+        );
+        if (!current()) return false;
+        setTasks((previous) =>
+          options.append
+            ? [
+                ...previous,
+                ...response.data.tasks.filter(
+                  (task) => !previous.some((row) => row.id === task.id),
+                ),
+              ]
+            : response.data.tasks,
+        );
+        setPageInfo(response.data.pageInfo);
+        setStatus("ready");
+        return true;
+      } catch (error) {
+        if (!current()) return false;
+        setMessage(getErrorMessage(error));
+        setStatus(
+          options.append || options.withRefreshState ? "ready" : "error",
+        );
+        return false;
+      } finally {
+        if (current()) setIsRefreshing(false);
+      }
+    },
+    [accessToken, appliedFilters, compact, emptyTeamContext, scope, team?.id],
+  );
 
-    if (emptyTeamContext) {
-      setTasks([]);
-      setPageInfo(null);
-      setStatus("ready");
-      return;
-    }
+  const reloadCollection = useCallback(
+    () => loadTasks({ withRefreshState: true }),
+    [loadTasks],
+  );
+  const refreshTasks = useCallback(async () => {
+    await reloadCollection();
+  }, [reloadCollection]);
+  const latestRefresh = useRef(reloadCollection);
+  useEffect(() => {
+    latestRefresh.current = reloadCollection;
+  }, [reloadCollection]);
+  useEffect(() => {
+    void loadTasks();
+    return () => {
+      taskRequestId.current += 1;
+      controllerRef.current?.abort();
+    };
+  }, [loadTasks]);
 
-    if (options?.withRefreshState) {
-      setIsRefreshing(true);
-    } else if (!options?.append) {
-      setStatus("loading");
-    }
-
-    setMessage(null);
-
-    try {
-      const response = await listTasks(accessToken, {
-        limit: compact ? 10 : 20,
-        cursor: options?.cursor,
-        q: query.trim() || undefined,
-        scope,
-        teamId: scope === "TEAM" ? team?.id : undefined,
-        status: statusFilter === "ALL" ? undefined : statusFilter,
-        priority: priorityFilter === "ALL" ? undefined : priorityFilter,
-        includeArchived,
-      });
-
-      if (requestId !== taskRequestId.current) return;
-
-      setTasks((current) =>
-        options?.append
-          ? [
-              ...current,
-              ...response.data.tasks.filter(
-                (task) => !current.some((existing) => existing.id === task.id),
-              ),
-            ]
-          : response.data.tasks,
-      );
-      setPageInfo(response.data.pageInfo);
-      setStatus("ready");
-    } catch (error) {
-      if (requestId !== taskRequestId.current) return;
-      setMessage(getErrorMessage(error));
-      setStatus(options?.append ? "ready" : "error");
-    } finally {
-      if (requestId === taskRequestId.current) setIsRefreshing(false);
-    }
-  }
-
-  async function refreshTasks() {
-    await loadTasks({ withRefreshState: status === "ready" });
-  }
-
-  async function handleStatusChange(task: TaskData, nextStatus: TaskStatus) {
-    if (task.status === nextStatus) {
-      return;
-    }
-
+  async function changeTask(
+    task: TaskData,
+    allowed: boolean,
+    operation: () => Promise<unknown>,
+  ) {
+    if (!allowed || task.archivedAt || mutationLock.current) return;
+    mutationLock.current = true;
+    const version = getAuthSessionVersion();
+    const current = () =>
+      mounted.current && version === getAuthSessionVersion();
     setBusyTaskId(task.id);
     setMessage(null);
-
     try {
-      await updateTaskStatus(accessToken, task.id, { status: nextStatus });
-      await refreshTasks();
+      await operation();
+      if (!current()) return;
+      if (!(await latestRefresh.current()) && current())
+        setMessage(
+          "Change saved, but the task list could not refresh. Refresh before another change.",
+        );
     } catch (error) {
-      setMessage(getErrorMessage(error));
+      if (!current()) return;
+      if (isUncertainWrite(error)) await latestRefresh.current();
+      if (current()) setMessage(getErrorMessage(error));
     } finally {
-      setBusyTaskId(null);
+      mutationLock.current = false;
+      if (current()) setBusyTaskId(null);
     }
   }
-
+  async function handleStatusChange(task: TaskData, nextStatus: TaskStatus) {
+    if (task.status !== nextStatus)
+      await changeTask(task, task.permissions.canUpdate, () =>
+        updateTaskStatus(accessToken, task.id, { status: nextStatus }),
+      );
+  }
   async function handlePriorityChange(
     task: TaskData,
     nextPriority: TaskPriority,
   ) {
-    if (task.priority === nextPriority) {
-      return;
-    }
-
-    setBusyTaskId(task.id);
-    setMessage(null);
-
-    try {
-      await updateTask(accessToken, task.id, { priority: nextPriority });
-      await refreshTasks();
-    } catch (error) {
-      setMessage(getErrorMessage(error));
-    } finally {
-      setBusyTaskId(null);
-    }
+    if (task.priority !== nextPriority)
+      await changeTask(task, task.permissions.canUpdate, () =>
+        updateTask(accessToken, task.id, { priority: nextPriority }),
+      );
   }
-
   async function handleArchive(task: TaskData) {
-    setBusyTaskId(task.id);
-    setMessage(null);
-
-    try {
-      await archiveTask(accessToken, task.id);
-      await refreshTasks();
-    } catch (error) {
-      setMessage(getErrorMessage(error));
-    } finally {
-      setBusyTaskId(null);
-    }
+    await changeTask(task, task.permissions.canArchive, () =>
+      archiveTask(accessToken, task.id),
+    );
   }
 
   async function handleTaskSubmitted() {
@@ -277,7 +307,12 @@ export function TaskCollection({
         className="mt-4 grid gap-3 rounded-lg bg-slate-50 p-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.75fr)_minmax(0,0.75fr)_minmax(0,0.8fr)]"
         onSubmit={(event) => {
           event.preventDefault();
-          void loadTasks();
+          setAppliedFilters({
+            q: query.trim() || undefined,
+            status: statusFilter === "ALL" ? undefined : statusFilter,
+            priority: priorityFilter === "ALL" ? undefined : priorityFilter,
+            includeArchived,
+          });
         }}
       >
         <label className="min-w-0 text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -334,7 +369,10 @@ export function TaskCollection({
       </form>
 
       {message ? (
-        <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+        <div
+          role="alert"
+          className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800"
+        >
           {message}
         </div>
       ) : null}
@@ -384,7 +422,7 @@ export function TaskCollection({
           >
             {tasks.map((task) => (
               <TaskCard
-                busy={busyTaskId === task.id}
+                busy={busyTaskId !== null}
                 canCreateTeamTask={canCreateTask}
                 key={task.id}
                 onArchive={() => void handleArchive(task)}
@@ -409,6 +447,7 @@ export function TaskCollection({
             <div className="mt-4 flex justify-center">
               <button
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+                disabled={isRefreshing || busyTaskId !== null}
                 onClick={() =>
                   void loadTasks({
                     append: true,

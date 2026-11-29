@@ -5,249 +5,192 @@ import { io } from "socket.io-client";
 import { env } from "@/config/env";
 import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
 import { bindAuthenticatedSocket } from "@/features/auth/realtime/bind-authenticated-socket";
+import { getErrorMessage } from "@/lib/http/get-error-message";
 import {
   listNotifications,
   markAllNotificationsRead,
   markNotificationRead,
   deleteNotification,
 } from "../api/notifications.api";
-import type {
-  NotificationData,
-  NotificationNewSocketEvent,
-  NotificationUpdatedSocketEvent,
-} from "../types/notifications.type";
+import type { NotificationPageData } from "../types/notifications.type";
 
-interface UseNotificationsOptions {
-  accessToken: string;
-  enabled?: boolean;
-}
-interface Inbox {
-  notifications: NotificationData[];
-  unreadCount: number;
-}
-const emptyInbox: Inbox = { notifications: [], unreadCount: 0 };
+const emptyInbox: NotificationPageData = {
+  notifications: [],
+  unreadCount: 0,
+  nextCursor: null,
+  hasMore: false,
+};
 
-/* Inbox rows and count update together; socket reconnects reconcile with persisted state. */
 export function useNotifications({
   accessToken,
   enabled = true,
-}: UseNotificationsOptions) {
-  const [inbox, setInbox] = useState<Inbox>(emptyInbox);
-  const [isLoading, setIsLoading] = useState(false);
+}: {
+  accessToken: string;
+  enabled?: boolean;
+}) {
+  const [inbox, setInbox] = useState(emptyInbox);
+  const [isLoading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [reliable, setReliable] = useState(false);
   const requests = useRef(0);
-  const ownerVersion = useRef<string | null>(null);
+  const abort = useRef<AbortController | null>(null);
+  const live = useRef(false);
+  const mutation = useRef(false);
+  const owner = useRef<string | null>(null);
 
-  const refresh = useCallback(async () => {
-    const version = ownerVersion.current;
-    if (!enabled || !accessToken || version !== getAuthSessionVersion()) return;
-    const request = ++requests.current;
-    setIsLoading(true);
-    setError(null);
-    try {
-      const response = await listNotifications(accessToken, { limit: 20 });
-      if (request !== requests.current || version !== getAuthSessionVersion())
-        return;
-      setInbox({
-        notifications: response.data.notifications,
-        unreadCount: response.data.unreadCount,
-      });
-    } catch (err) {
-      if (request === requests.current && version === getAuthSessionVersion())
-        setError(
-          err instanceof Error ? err.message : "Notifications could not load.",
+  const load = useCallback(
+    async (cursor?: string): Promise<boolean> => {
+      if (!live.current || !enabled || !accessToken) return false;
+      const version = getAuthSessionVersion();
+      const request = ++requests.current;
+      abort.current?.abort();
+      const controller = new AbortController();
+      abort.current = controller;
+      const current = () =>
+        live.current &&
+        !controller.signal.aborted &&
+        request === requests.current &&
+        version === getAuthSessionVersion();
+      setLoading(true);
+      setError(null);
+      try {
+        const { data } = await listNotifications(
+          accessToken,
+          { cursor, limit: 20 },
+          controller.signal,
         );
-    } finally {
-      if (request === requests.current && version === getAuthSessionVersion())
-        setIsLoading(false);
-    }
-  }, [accessToken, enabled]);
+        if (!current()) return false;
+        setInbox((previous) => ({
+          ...data,
+          notifications: cursor
+            ? [
+                ...new Map(
+                  [...previous.notifications, ...data.notifications].map(
+                    (row) => [row.id, row],
+                  ),
+                ).values(),
+              ]
+            : data.notifications,
+        }));
+        setReliable(true);
+        return true;
+      } catch (cause) {
+        if (current()) setError(getErrorMessage(cause));
+        return false;
+      } finally {
+        if (current()) setLoading(false);
+      }
+    },
+    [accessToken, enabled],
+  );
 
   useEffect(() => {
+    live.current = true;
     const version = getAuthSessionVersion();
-    const changedAccount = ownerVersion.current !== version;
-    ownerVersion.current = version;
-    requests.current += 1;
-    if (!enabled || !accessToken) {
-      setInbox(emptyInbox);
-      setIsLoading(false);
-      return;
-    }
-    if (changedAccount) setInbox(emptyInbox);
-    let live = true;
-    let reconciliation: ReturnType<typeof setTimeout> | undefined;
-    const current = () => live && version === getAuthSessionVersion();
+    if (owner.current !== version || !enabled) setInbox(emptyInbox);
+    owner.current = version;
+    if (!enabled || !accessToken)
+      return () => {
+        live.current = false;
+      };
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const reconcile = () => {
-      clearTimeout(reconciliation);
-      reconciliation = setTimeout(() => {
-        if (current()) void refresh();
-      }, 100);
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (
+          live.current &&
+          version === getAuthSessionVersion() &&
+          !mutation.current
+        )
+          void load();
+      }, 150);
     };
-    queueMicrotask(() => {
-      if (current()) void refresh();
-    });
+    void load();
     const socket = io(env.NEXT_PUBLIC_WS_URL + "/realtime", {
       auth: { token: "Bearer " + accessToken },
       transports: ["websocket", "polling"],
       reconnection: true,
-      reconnectionAttempts: Infinity,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
     });
+    const unbind = bindAuthenticatedSocket(socket, accessToken);
     socket.on("connect", reconcile);
-    socket.on("notification:new", (event: NotificationNewSocketEvent) => {
-      if (!current()) return;
-      requests.current += 1;
-      setInbox((previous) => {
-        if (
-          previous.notifications.some((row) => row.id === event.notification.id)
-        )
-          return previous;
-        return {
-          notifications: [event.notification, ...previous.notifications].slice(
-            0,
-            50,
-          ),
-          unreadCount:
-            previous.unreadCount +
-            (event.notification.status === "UNREAD" ? 1 : 0),
-        };
-      });
-      reconcile();
-    });
-    socket.on(
-      "notification:updated",
-      (event: NotificationUpdatedSocketEvent) => {
-        if (!current()) return;
-        requests.current += 1;
-        if (event.notificationId) {
-          setInbox((previous) => {
-            const row = previous.notifications.find(
-              (value) => value.id === event.notificationId,
-            );
-            const unread = row?.status === "UNREAD";
-            return {
-              notifications: event.deleted
-                ? previous.notifications.filter(
-                    (value) => value.id !== event.notificationId,
-                  )
-                : previous.notifications.map((value) =>
-                    value.id === event.notificationId && event.status === "READ"
-                      ? { ...value, status: "READ" as const }
-                      : value,
-                  ),
-              unreadCount: Math.max(
-                0,
-                previous.unreadCount -
-                  (unread && (event.deleted || event.status === "READ")
-                    ? 1
-                    : 0),
-              ),
-            };
-          });
-        }
-        reconcile();
-      },
-    );
-    const unbindAuth = bindAuthenticatedSocket(socket, accessToken);
+    socket.on("notification:new", reconcile);
+    socket.on("notification:updated", reconcile);
+    const visibility = () => {
+      if (document.visibilityState === "visible") reconcile();
+    };
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("online", reconcile);
     return () => {
-      live = false;
-      requests.current += 1;
-      clearTimeout(reconciliation);
-      unbindAuth();
+      live.current = false;
+      abort.current?.abort();
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("online", reconcile);
+      unbind();
       socket.removeAllListeners();
       socket.disconnect();
     };
-  }, [accessToken, enabled, refresh]);
+  }, [accessToken, enabled, load]);
 
+  const refresh = useCallback(async () => {
+    if (mutation.current) return;
+    if (await load()) setActionError(null);
+  }, [load]);
+  const change = useCallback(
+    async (operation: () => Promise<unknown>) => {
+      if (mutation.current || !reliable || !live.current || !enabled) return;
+      mutation.current = true;
+      requests.current++;
+      abort.current?.abort();
+      setBusy(true);
+      setActionError(null);
+      const version = getAuthSessionVersion();
+      const current = () => live.current && version === getAuthSessionVersion();
+      try {
+        await operation();
+      } catch (cause) {
+        if (current()) setActionError(getErrorMessage(cause));
+      } finally {
+        if (current()) {
+          setReliable(false);
+          await load();
+          if (current()) setBusy(false);
+        }
+        mutation.current = false;
+      }
+    },
+    [enabled, load, reliable],
+  );
   const markRead = useCallback(
-    async (notificationId: string) => {
-      const version = ownerVersion.current;
-      if (!accessToken || version !== getAuthSessionVersion()) return;
-      requests.current += 1;
-      setInbox((previous) => {
-        const row = previous.notifications.find(
-          (value) => value.id === notificationId,
-        );
-        return {
-          notifications: previous.notifications.map((value) =>
-            value.id === notificationId
-              ? { ...value, status: "READ" as const }
-              : value,
-          ),
-          unreadCount: Math.max(
-            0,
-            previous.unreadCount - (row?.status === "UNREAD" ? 1 : 0),
-          ),
-        };
-      });
-      try {
-        await markNotificationRead(accessToken, notificationId);
-        await refresh();
-      } catch (err) {
-        await refresh();
-        if (version === getAuthSessionVersion())
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Notification could not be marked read.",
-          );
-      }
-    },
-    [accessToken, refresh],
+    (id: string) => change(() => markNotificationRead(accessToken, id)),
+    [accessToken, change],
   );
-
-  const markAllRead = useCallback(async () => {
-    const version = ownerVersion.current;
-    if (!accessToken || version !== getAuthSessionVersion()) return;
-    requests.current += 1;
-    try {
-      await markAllNotificationsRead(accessToken);
-      await refresh();
-    } catch (err) {
-      if (version === getAuthSessionVersion())
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Notifications could not be marked read.",
-        );
-    }
-  }, [accessToken, refresh]);
-
+  const markAllRead = useCallback(
+    () => change(() => markAllNotificationsRead(accessToken)),
+    [accessToken, change],
+  );
   const remove = useCallback(
-    async (notificationId: string) => {
-      const version = ownerVersion.current;
-      if (!accessToken || version !== getAuthSessionVersion()) return;
-      requests.current += 1;
-      setInbox((previous) => {
-        const removed = previous.notifications.find(
-          (row) => row.id === notificationId,
-        );
-        return {
-          notifications: previous.notifications.filter(
-            (row) => row.id !== notificationId,
-          ),
-          unreadCount: Math.max(
-            0,
-            previous.unreadCount - (removed?.status === "UNREAD" ? 1 : 0),
-          ),
-        };
-      });
-      try {
-        await deleteNotification(accessToken, notificationId);
-        await refresh();
-      } catch (err) {
-        await refresh();
-        if (version === getAuthSessionVersion())
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Notification could not be dismissed.",
-          );
-      }
-    },
-    [accessToken, refresh],
+    (id: string) => change(() => deleteNotification(accessToken, id)),
+    [accessToken, change],
   );
-
-  return { ...inbox, isLoading, error, refresh, markRead, markAllRead, remove };
+  const loadMore = useCallback(() => {
+    if (!mutation.current && !isLoading && inbox.nextCursor)
+      void load(inbox.nextCursor);
+  }, [inbox.nextCursor, isLoading, load]);
+  return {
+    ...inbox,
+    isLoading,
+    busy,
+    canChange: reliable,
+    error: actionError || error,
+    refresh,
+    loadMore,
+    markRead,
+    markAllRead,
+    remove,
+  };
 }

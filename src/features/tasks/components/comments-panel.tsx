@@ -42,8 +42,8 @@ function CommentsPanelContent({
   onUpdated,
 }: CommentsPanelProps) {
   const loader = useCallback(
-    (cursor?: string | null) =>
-      listTaskComments(accessToken, taskId, { cursor, limit: 20 }),
+    (cursor?: string | null, signal?: AbortSignal) =>
+      listTaskComments(accessToken, taskId, { cursor, limit: 20 }, signal),
     [accessToken, taskId],
   );
   const page = useCommentPage(loader);
@@ -121,6 +121,7 @@ function CommentsPanelContent({
       {permissions.canComment ? (
         <CommentForm
           onSubmit={create}
+          onReconcile={() => page.load()}
           placeholder="Write a comment. Mention someone with @username..."
         />
       ) : (

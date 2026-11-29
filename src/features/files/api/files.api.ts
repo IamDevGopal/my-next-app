@@ -4,6 +4,7 @@ import type { FileListResponse, FileRecord } from "../types/files.type";
 export function listFiles(
   accessToken: string,
   params: { page?: number; limit?: number } = {},
+  signal?: AbortSignal,
 ) {
   const searchParams = new URLSearchParams();
 
@@ -14,6 +15,7 @@ export function listFiles(
 
   return apiRequest<FileListResponse>(`/files${query ? `?${query}` : ""}`, {
     accessToken,
+    ...(signal ? { signal } : {}),
   });
 }
 

@@ -7,10 +7,14 @@ import type { CommentData, CommentsResponseData } from "../types/comment.type";
 
 type Loader = (
   cursor?: string | null,
+  signal?: AbortSignal,
 ) => Promise<{ data: CommentsResponseData }>;
 
 export function useCommentPage(loader: Loader, initial?: CommentsResponseData) {
   const initialPage = useRef(initial);
+  const initialRows = initial?.comments;
+  const initialInfo = initial?.pageInfo;
+  const controllerRef = useRef<AbortController | null>(null);
   const [page, setPage] = useState<CommentsResponseData>(
     initial ?? {
       comments: [],
@@ -29,12 +33,15 @@ export function useCommentPage(loader: Loader, initial?: CommentsResponseData) {
   const load = useCallback(
     async (cursor?: string | null) => {
       const request = ++sequence.current;
+      controllerRef.current?.abort();
+      const controller = new AbortController();
+      controllerRef.current = controller;
       const startedAtRevision = revision.current;
       setLoading(true);
       setError(null);
       try {
-        const response = await loader(cursor);
-        if (request !== sequence.current) return;
+        const response = await loader(cursor, controller.signal);
+        if (request !== sequence.current) return false;
         setPage((current) => {
           const rows = response.data.comments.filter(
             (row) => !removedIds.current.has(row.id),
@@ -50,8 +57,10 @@ export function useCommentPage(loader: Loader, initial?: CommentsResponseData) {
             pageInfo: response.data.pageInfo,
           };
         });
+        return true;
       } catch (cause) {
         if (request === sequence.current) setError(getErrorMessage(cause));
+        return false;
       } finally {
         if (request === sequence.current) setLoading(false);
       }
@@ -61,10 +70,21 @@ export function useCommentPage(loader: Loader, initial?: CommentsResponseData) {
 
   useEffect(() => {
     if (!initialPage.current) void load();
+    else if (
+      initialRows !== initialPage.current.comments ||
+      initialInfo !== initialPage.current.pageInfo
+    ) {
+      initialPage.current =
+        initialRows && initialInfo
+          ? { comments: initialRows, pageInfo: initialInfo }
+          : undefined;
+      void load();
+    }
     return () => {
       sequence.current += 1;
+      controllerRef.current?.abort();
     };
-  }, [load]);
+  }, [load, initialRows, initialInfo]);
 
   const upsert = useCallback((comment: CommentData) => {
     localWrites.current.set(comment.id, {

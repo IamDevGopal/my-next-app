@@ -78,6 +78,9 @@ export function NotificationSettings({
   onBack: () => void;
 }) {
   const mounted = useRef(true);
+  const mutation = useRef(false);
+  const reads = useRef(0);
+  const pendingReload = useRef(false);
   useEffect(() => {
     mounted.current = true;
     return () => {
@@ -104,7 +107,17 @@ export function NotificationSettings({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    let isCurrent = true;
+    if (mutation.current) {
+      pendingReload.current = true;
+      return;
+    }
+    const request = ++reads.current;
+    const version = getAuthSessionVersion();
+    const controller = new AbortController();
+    const current = () =>
+      !controller.signal.aborted &&
+      request === reads.current &&
+      version === getAuthSessionVersion();
 
     async function loadSettings() {
       setIsLoading(true);
@@ -112,10 +125,10 @@ export function NotificationSettings({
       setError(null);
       try {
         const [preferenceResponse, subscriptionResponse] = await Promise.all([
-          getNotificationPreferences(accessToken),
-          listBrowserPushSubscriptions(accessToken),
+          getNotificationPreferences(accessToken, controller.signal),
+          listBrowserPushSubscriptions(accessToken, controller.signal),
         ]);
-        if (!isCurrent) return;
+        if (!current()) return;
         setPreferences(preferenceResponse.data.preferences);
         setPreferencesReliable(true);
         setSubscriptions(subscriptionResponse.data.subscriptions);
@@ -125,10 +138,10 @@ export function NotificationSettings({
             await navigator.serviceWorker.getRegistration("/");
           const subscription =
             await registration?.pushManager.getSubscription();
-          if (isCurrent) setCurrentEndpoint(subscription?.endpoint ?? null);
+          if (current()) setCurrentEndpoint(subscription?.endpoint ?? null);
         }
       } catch (loadError) {
-        if (isCurrent) {
+        if (current()) {
           setError(
             loadError instanceof Error
               ? loadError.message
@@ -136,13 +149,13 @@ export function NotificationSettings({
           );
         }
       } finally {
-        if (isCurrent) setIsLoading(false);
+        if (current()) setIsLoading(false);
       }
     }
 
     void loadSettings();
     return () => {
-      isCurrent = false;
+      controller.abort();
     };
   }, [accessToken, reloadAttempt]);
 
@@ -154,6 +167,9 @@ export function NotificationSettings({
     const version = getAuthSessionVersion();
     const current = () =>
       mounted.current && version === getAuthSessionVersion();
+    if (mutation.current || isLoading || !preferencesReliable) return;
+    mutation.current = true;
+    reads.current++;
     const previous = preferences;
     const key = `${type}:${channel}`;
     setSavingPreference(key);
@@ -189,6 +205,11 @@ export function NotificationSettings({
           : "Notification preference save nahi hui.",
       );
     } finally {
+      mutation.current = false;
+      if (pendingReload.current && mounted.current) {
+        pendingReload.current = false;
+        setReloadAttempt((value) => value + 1);
+      }
       if (current()) setSavingPreference(null);
     }
   }
@@ -204,6 +225,9 @@ export function NotificationSettings({
       return;
     }
 
+    if (mutation.current || isLoading || !preferencesReliable) return;
+    mutation.current = true;
+    reads.current++;
     setIsChangingPush(true);
     setError(null);
     setMessage(null);
@@ -251,7 +275,9 @@ export function NotificationSettings({
           subscriptions.some((device) => device.endpoint === existing!.endpoint)
         )
           await removeBrowserPushSubscription(accessToken, existing.endpoint);
+        if (!current()) return;
         await existing.unsubscribe();
+        if (!current()) return;
         existing = null;
       }
       const subscription =
@@ -283,12 +309,18 @@ export function NotificationSettings({
       setMessage("Is browser par push notifications enable ho gayi.");
     } catch (enableError) {
       if (!current()) return;
+      setPreferencesReliable(false);
       setError(
         enableError instanceof Error
           ? enableError.message
           : "Browser push enable nahi ho saka.",
       );
     } finally {
+      mutation.current = false;
+      if (pendingReload.current && mounted.current) {
+        pendingReload.current = false;
+        setReloadAttempt((value) => value + 1);
+      }
       if (current()) setIsChangingPush(false);
     }
   }
@@ -297,6 +329,9 @@ export function NotificationSettings({
     const version = getAuthSessionVersion();
     const current = () =>
       mounted.current && version === getAuthSessionVersion();
+    if (mutation.current || isLoading || !preferencesReliable) return;
+    mutation.current = true;
+    reads.current++;
     setIsChangingPush(true);
     setError(null);
     setMessage(null);
@@ -316,7 +351,18 @@ export function NotificationSettings({
         serverConfirmed = false;
       }
       if (!current()) return;
-      await subscription.unsubscribe();
+      const removed = await subscription.unsubscribe();
+      if (!current()) return;
+      if (!removed)
+        throw new Error(
+          "Browser push removal could not be confirmed. Reload settings before retrying.",
+        );
+      if (!serverConfirmed) {
+        setPreferencesReliable(false);
+        setError(
+          "Server device removal is unconfirmed. Reload settings before another change.",
+        );
+      }
       setCurrentEndpoint(null);
       setSubscriptions((devices) =>
         devices.filter((device) => device.endpoint !== subscription.endpoint),
@@ -328,12 +374,18 @@ export function NotificationSettings({
       );
     } catch (disableError) {
       if (!current()) return;
+      setPreferencesReliable(false);
       setError(
         disableError instanceof Error
           ? disableError.message
           : "Browser push disable nahi ho saka.",
       );
     } finally {
+      mutation.current = false;
+      if (pendingReload.current && mounted.current) {
+        pendingReload.current = false;
+        setReloadAttempt((value) => value + 1);
+      }
       if (current()) setIsChangingPush(false);
     }
   }
@@ -341,6 +393,9 @@ export function NotificationSettings({
   async function revokeDevice(endpoint: string) {
     if (endpoint === currentEndpoint) return disableThisBrowser();
     const version = getAuthSessionVersion();
+    if (mutation.current || isLoading || !preferencesReliable) return;
+    mutation.current = true;
+    reads.current++;
     setIsChangingPush(true);
     setError(null);
     setMessage(null);
@@ -351,11 +406,18 @@ export function NotificationSettings({
       setSubscriptions(response.data.subscriptions);
       setMessage("Selected device ki push access revoke ho gayi.");
     } catch (error) {
-      if (mounted.current && version === getAuthSessionVersion())
+      if (mounted.current && version === getAuthSessionVersion()) {
+        setPreferencesReliable(false);
         setError(
           error instanceof Error ? error.message : "Device remove nahi hua.",
         );
+      }
     } finally {
+      mutation.current = false;
+      if (pendingReload.current && mounted.current) {
+        pendingReload.current = false;
+        setReloadAttempt((value) => value + 1);
+      }
       if (mounted.current && version === getAuthSessionVersion())
         setIsChangingPush(false);
     }
@@ -401,6 +463,8 @@ export function NotificationSettings({
             disabled={
               !isSupported ||
               isChangingPush ||
+              savingPreference !== null ||
+              !preferencesReliable ||
               isLoading ||
               (hasDeviceSubscription && !currentEndpoint)
             }
@@ -459,7 +523,12 @@ export function NotificationSettings({
               </p>
               <button
                 type="button"
-                disabled={isLoading || isChangingPush}
+                disabled={
+                  isLoading ||
+                  isChangingPush ||
+                  savingPreference !== null ||
+                  !preferencesReliable
+                }
                 className="mt-1 font-semibold text-rose-700 underline disabled:opacity-50"
                 onClick={() => void revokeDevice(device.endpoint)}
               >
@@ -501,6 +570,7 @@ export function NotificationSettings({
                         disabled={
                           isLoading ||
                           savingPreference !== null ||
+                          isChangingPush ||
                           !preferencesReliable
                         }
                         onChange={(event) =>

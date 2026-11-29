@@ -4,6 +4,7 @@ import { Download, Loader2, Paperclip, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { downloadAttachment } from "../helpers/download-attachment.helper";
 import { getErrorMessage } from "@/lib/http/get-error-message";
+import { isUncertainWrite } from "@/lib/http/request-deadline";
 import {
   deleteTaskAttachment,
   listTaskAttachments,
@@ -36,16 +37,25 @@ export function AttachmentsPanel({
   const [isLoadMore, setIsLoadMore] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const requestSequence = useRef(0);
+  const controllerRef = useRef<AbortController | null>(null);
+  const deleteLock = useRef(false);
 
   const canAttach = permissions.canAttach;
 
   useEffect(() => {
     void loadAttachments();
+    return () => {
+      requestSequence.current += 1;
+      controllerRef.current?.abort();
+    };
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [accessToken, taskId]);
 
   async function loadAttachments(cursor?: string | null) {
     const requestId = ++requestSequence.current;
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
     if (!cursor) {
       setStatus("loading");
     } else {
@@ -55,10 +65,15 @@ export function AttachmentsPanel({
     setMessage(null);
 
     try {
-      const response = await listTaskAttachments(accessToken, taskId, {
-        limit: 20,
-        cursor,
-      });
+      const response = await listTaskAttachments(
+        accessToken,
+        taskId,
+        {
+          limit: 20,
+          cursor,
+        },
+        controller.signal,
+      );
       if (requestId !== requestSequence.current) return;
       setAttachments((current) =>
         cursor
@@ -89,15 +104,19 @@ export function AttachmentsPanel({
   }, [accessToken, taskId, onUpdated]);
 
   async function handleDelete(attachmentId: string) {
+    if (!canAttach || deleteLock.current) return;
+    deleteLock.current = true;
     setDeletingId(attachmentId);
     try {
       await deleteTaskAttachment(accessToken, taskId, attachmentId);
       await loadAttachments();
       onUpdated();
     } catch (error) {
+      if (isUncertainWrite(error)) await loadAttachments();
       setMessage(getErrorMessage(error));
     } finally {
       setDeletingId(null);
+      deleteLock.current = false;
     }
   }
 

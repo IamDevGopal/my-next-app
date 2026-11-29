@@ -1,14 +1,6 @@
 import Link from "next/link";
 
-/**
- * App Router 404 page. Without this file, Next.js 15 falls back to the
- * legacy pages-router `_error` flow during build, which imports `<Html>`
- * from `next/document` and fails the build with
- *   "<Html> should not be imported outside of pages/_document"
- * because we have no `pages/` directory at all.
- *
- * Keep this minimal — branded 404 design can come later as a polish task.
- */
+/** App Router fallback for unmatched destinations. */
 export default function NotFound() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-slate-100 px-4 text-center">
