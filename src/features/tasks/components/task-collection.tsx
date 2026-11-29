@@ -5,15 +5,17 @@ import { isUncertainWrite } from "@/lib/http/request-deadline";
 
 import {
   Clock3,
-  FileText,
+  ListTodo,
   Filter,
+  Search,
   Loader2,
   Plus,
   RefreshCcw,
   ShieldCheck,
 } from "lucide-react";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 
 import { TaskDialogShell } from "./task-dialog-shell";
 import { TaskResourcesPanel } from "./task-resources-panel";
@@ -43,7 +45,8 @@ import {
   statusOptions,
   priorityOptions,
 } from "../constants/task-options.constants";
-import { TaskCard } from "./task-card";
+import { DataTable } from "@/components/ui/data-table";
+import { TaskTableRow } from "./task-table-row";
 import { TaskEditorDialog } from "./task-editor-dialog";
 import { TaskAssignmentsDialog } from "./task-assignments-dialog";
 import {
@@ -74,6 +77,7 @@ export function TaskCollection({
   team = null,
 }: TaskCollectionProps) {
   const [status, setStatus] = useState<CollectionStatus>("loading");
+  const searchInputId = useId();
   const [tasks, setTasks] = useState<TaskData[]>([]);
   const [pageInfo, setPageInfo] = useState<PageInfoData | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -250,13 +254,16 @@ export function TaskCollection({
 
   return (
     <section
-      className={`min-w-0 rounded-xl border border-border ${
+      className={`task-collection min-w-0 rounded-xl border border-border ${
         compact ? "p-3 sm:p-4" : "p-0 border-0"
       }`}
     >
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+      <div className="task-collection-header">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+              <ListTodo aria-hidden="true" className="size-5" />
+            </span>
             <h3 className="text-lg font-semibold text-foreground">{heading}</h3>
             {scope === "TEAM" && team ? (
               <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
@@ -267,22 +274,21 @@ export function TaskCollection({
           <p className="mt-1 text-sm text-muted">{subheading}</p>
         </div>
 
-        <div className="flex flex-col gap-2 min-[360px]:flex-row">
-          <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-slate-300 bg-surface px-4 text-sm font-semibold text-slate-800 transition hover:bg-surface-muted disabled:opacity-70"
+        <div className="task-collection-actions">
+          <Button
             disabled={isRefreshing || status === "loading"}
             onClick={() => void refreshTasks()}
             type="button"
           >
             {isRefreshing ? (
-              <Loader2 className="size-4 animate-spin" />
+              <Loader2 aria-hidden="true" className="size-5 animate-spin" />
             ) : (
-              <RefreshCcw className="size-4" />
+              <RefreshCcw aria-hidden="true" className="size-5 text-primary" />
             )}
             Refresh
-          </button>
-          <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
+          </Button>
+          <Button
+            variant="primary"
             disabled={!canCreateTask || emptyTeamContext}
             onClick={() => {
               setEditingTask(null);
@@ -290,9 +296,9 @@ export function TaskCollection({
             }}
             type="button"
           >
-            <Plus className="size-4" />
+            <Plus aria-hidden="true" className="size-5" />
             New task
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -304,7 +310,8 @@ export function TaskCollection({
       ) : null}
 
       <form
-        className="mt-5 grid gap-3 rounded-xl border border-border bg-surface-muted/60 p-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.75fr)_minmax(0,0.75fr)_minmax(0,0.8fr)]"
+        className="task-filters mt-5"
+        aria-label={`${heading} filters`}
         onSubmit={(event) => {
           event.preventDefault();
           setAppliedFilters({
@@ -315,18 +322,25 @@ export function TaskCollection({
           });
         }}
       >
-        <label className="min-w-0 text-xs font-semibold uppercase tracking-wide text-muted">
-          Search
-          <div className="mt-1 flex h-11 items-center gap-2 rounded-md border border-border bg-surface px-3">
-            <Filter className="size-4 text-slate-400" />
+        <div className="task-filter-search min-w-0">
+          <label className="workspace-control-label" htmlFor={searchInputId}>
+            Search tasks
+          </label>
+          <div className="relative mt-2">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-3 size-5 text-primary"
+            />
             <input
-              className="w-full min-w-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+              id={searchInputId}
+              type="search"
+              className="workspace-field pl-10"
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Title or description"
               value={query}
             />
           </div>
-        </label>
+        </div>
 
         <InlineSelect
           label="Status"
@@ -345,26 +359,20 @@ export function TaskCollection({
           value={priorityFilter}
         />
 
-        <div className="flex min-w-0 flex-col gap-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-            Actions
-          </p>
-          <label className="inline-flex h-11 min-w-0 items-center gap-2 rounded-md border border-transparent px-1 text-sm font-medium text-slate-700">
+        <div className="task-filter-actions">
+          <label className="inline-flex min-h-11 min-w-0 cursor-pointer items-center gap-2.5 rounded-lg text-sm font-medium text-muted">
             <input
               checked={includeArchived}
-              className="size-4 rounded border-slate-300 text-primary focus:ring-emerald-600"
+              className="size-4 shrink-0 rounded border-slate-300 accent-primary"
               onChange={(event) => setIncludeArchived(event.target.checked)}
               type="checkbox"
             />
             Include archived
           </label>
-          <button
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-slate-950 px-4 text-sm font-semibold text-white transition hover:bg-slate-800"
-            type="submit"
-          >
-            <RefreshCcw className="size-4" />
+          <Button variant="primary" type="submit">
+            <Filter aria-hidden="true" className="size-5" />
             Apply filters
-          </button>
+          </Button>
         </div>
       </form>
 
@@ -394,7 +402,7 @@ export function TaskCollection({
       ) : tasks.length === 0 ? (
         <EmptyState
           actionLabel={canCreateTask ? "Create task" : undefined}
-          icon={<FileText className="size-5" />}
+          icon={<ListTodo className="size-6" />}
           onAction={
             canCreateTask
               ? () => {
@@ -415,32 +423,45 @@ export function TaskCollection({
         />
       ) : (
         <>
-          <div
-            className={`mt-4 grid min-w-0 gap-3 ${
-              compact ? "xl:grid-cols-1" : "xl:grid-cols-2"
-            }`}
-          >
-            {tasks.map((task) => (
-              <TaskCard
-                busy={busyTaskId !== null}
-                canCreateTeamTask={canCreateTask}
-                key={task.id}
-                onArchive={() => void handleArchive(task)}
-                onEdit={() => {
-                  setEditingTask(task);
-                  setIsDialogOpen(true);
-                }}
-                onManageAssignments={() => setAssignmentTask(task)}
-                onManageAttachments={() => setAttachmentTask(task)}
-                onManageComments={() => setCommentTask(task)}
-                onManageResources={() => setResourcesTask(task)}
-                onPriorityChange={(value) =>
-                  void handlePriorityChange(task, value)
-                }
-                onStatusChange={(value) => void handleStatusChange(task, value)}
-                task={task}
-              />
-            ))}
+          <div className="mt-4">
+            <p className="mb-3 text-xs text-muted" role="status">
+              {tasks.length} task{tasks.length === 1 ? "" : "s"} loaded
+              {pageInfo?.hasNextPage ? " · More available" : ""}
+            </p>
+            <DataTable
+              label={heading}
+              columns={[
+                "Task",
+                "Status",
+                "Priority",
+                "Due date",
+                "Assignees",
+                "Actions",
+              ]}
+            >
+              {tasks.map((task) => (
+                <TaskTableRow
+                  busy={busyTaskId !== null}
+                  key={task.id}
+                  onArchive={() => void handleArchive(task)}
+                  onEdit={() => {
+                    setEditingTask(task);
+                    setIsDialogOpen(true);
+                  }}
+                  onManageAssignments={() => setAssignmentTask(task)}
+                  onManageAttachments={() => setAttachmentTask(task)}
+                  onManageComments={() => setCommentTask(task)}
+                  onManageResources={() => setResourcesTask(task)}
+                  onPriorityChange={(value) =>
+                    void handlePriorityChange(task, value)
+                  }
+                  onStatusChange={(value) =>
+                    void handleStatusChange(task, value)
+                  }
+                  task={task}
+                />
+              ))}
+            </DataTable>
           </div>
 
           {pageInfo?.hasNextPage ? (

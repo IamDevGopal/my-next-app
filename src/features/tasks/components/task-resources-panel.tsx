@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/ui/select";
+
 import {
   TextForm,
   LabelForm,
@@ -423,7 +425,10 @@ export function TaskResourcesPanel({
                 ) : null}
                 <ul className="space-y-2">
                   {checklist.items.map((item) => (
-                    <li key={item.id} className="rounded-md bg-surface-muted p-3">
+                    <li
+                      key={item.id}
+                      className="rounded-md bg-surface-muted p-3"
+                    >
                       <div className="flex flex-wrap items-center gap-3">
                         <input
                           type="checkbox"
@@ -538,9 +543,7 @@ export function TaskResourcesPanel({
           <div className="space-y-5">
             <div className="flex flex-wrap gap-2">
               {!labels.length ? (
-                <p className="text-sm text-muted">
-                  No labels on this task.
-                </p>
+                <p className="text-sm text-muted">No labels on this task.</p>
               ) : null}
               {labels.map((label) => (
                 <span
@@ -590,29 +593,27 @@ export function TaskResourcesPanel({
                       );
                   }}
                 >
-                  <label className="min-w-48 flex-1 text-sm">
-                    Available labels
-                    <select
-                      className={inputClass}
-                      value={selectedLabel}
-                      disabled={disabled}
-                      onChange={(event) => setSelectedLabel(event.target.value)}
-                    >
-                      <option value="">Choose a label</option>
-                      {catalog
+                  <Select
+                    label="Available labels"
+                    className="min-w-0 flex-1 basis-48"
+                    value={selectedLabel}
+                    disabled={disabled}
+                    onChange={setSelectedLabel}
+                    options={[
+                      { value: "", label: "Choose a label" },
+                      ...catalog
                         .filter(
                           (label) =>
                             !labels.some(
                               (attached) => attached.id === label.id,
                             ),
                         )
-                        .map((label) => (
-                          <option key={label.id} value={label.id}>
-                            {label.name}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
+                        .map((label) => ({
+                          value: label.id,
+                          label: label.name,
+                        })),
+                    ]}
+                  />
                   <button
                     type="submit"
                     className={buttonClass}

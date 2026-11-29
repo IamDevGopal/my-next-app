@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  DataTable,
+  DataTableCell,
+  DataTableRow,
+} from "@/components/ui/data-table";
+
 import { Check, Loader2, Shield, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { UserAvatar } from "@/features/users/components/user-avatar";
@@ -148,73 +154,87 @@ export function JoinRequestsPanel({
           </button>
         </div>
       ) : null}
-      <div className="mt-4 grid gap-3 md:grid-cols-2">
-        {pendingRequests.map((request) => (
-          <article
-            className="min-w-0 rounded-md border border-border bg-surface-muted p-3"
-            key={request.id}
+      <div className="mt-4">
+        {pendingRequests.length ? (
+          <DataTable
+            label="Pending join requests"
+            columns={["Applicant", "Request", "Actions"]}
           >
-            <div className="flex min-w-0 items-center gap-3">
-              <UserAvatar
-                avatarUrl={request.user.avatarUrl}
-                name={request.user.name}
-                size="sm"
-              />
-              <div className="min-w-0">
-                <h4 className="truncate text-sm font-semibold text-foreground">
-                  {request.user.name}
-                </h4>
-                <p className="truncate text-xs text-muted">
-                  {request.message ?? "Wants to join this team"}
-                </p>
-              </div>
-            </div>
-            {canManage ? (
-              <div className="mt-3 flex flex-col gap-2 min-[360px]:flex-row">
-                <button
-                  className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
-                  disabled={
-                    !!pendingReviews[request.id] ||
-                    isRefreshing ||
-                    refreshError !== null
-                  }
-                  onClick={() => void review(request.id, "approve")}
-                  type="button"
-                >
-                  {pendingReviews[request.id] === "approve" ? (
-                    <Loader2
-                      aria-label="Approving request"
-                      className="size-4 animate-spin"
+            {pendingRequests.map((request) => (
+              <DataTableRow key={request.id}>
+                <DataTableCell label="Applicant" primary>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <UserAvatar
+                      avatarUrl={request.user.avatarUrl}
+                      name={request.user.name}
+                      size="sm"
                     />
+                    <div className="min-w-0">
+                      <h4 className="truncate text-sm font-semibold text-foreground">
+                        {request.user.name}
+                      </h4>
+                    </div>
+                  </div>
+                </DataTableCell>
+                <DataTableCell label="Request">
+                  <p className="text-xs leading-5 text-muted">
+                    {request.message ?? "Wants to join this team"}
+                  </p>
+                </DataTableCell>
+                <DataTableCell label="Actions" wide>
+                  {canManage ? (
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        className="inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
+                        disabled={
+                          !!pendingReviews[request.id] ||
+                          isRefreshing ||
+                          refreshError !== null
+                        }
+                        onClick={() => void review(request.id, "approve")}
+                        type="button"
+                      >
+                        {pendingReviews[request.id] === "approve" ? (
+                          <Loader2
+                            aria-label="Approving request"
+                            className="size-4 animate-spin"
+                          />
+                        ) : (
+                          <Check className="size-4" />
+                        )}
+                        Approve
+                      </button>
+                      <button
+                        className="inline-flex min-h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-md border border-slate-300 bg-surface px-3 text-sm font-semibold text-slate-800 hover:bg-surface-muted disabled:opacity-60"
+                        disabled={
+                          !!pendingReviews[request.id] ||
+                          isRefreshing ||
+                          refreshError !== null
+                        }
+                        onClick={() => void review(request.id, "reject")}
+                        type="button"
+                      >
+                        {pendingReviews[request.id] === "reject" ? (
+                          <Loader2
+                            aria-label="Rejecting request"
+                            className="size-4 animate-spin"
+                          />
+                        ) : (
+                          <X className="size-4" />
+                        )}
+                        Reject
+                      </button>
+                    </div>
                   ) : (
-                    <Check className="size-4" />
+                    <span className="text-xs text-muted">
+                      Owner review required
+                    </span>
                   )}
-                  Approve
-                </button>
-                <button
-                  className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-md border border-slate-300 bg-surface px-3 text-sm font-semibold text-slate-800 hover:bg-surface-muted disabled:opacity-60"
-                  disabled={
-                    !!pendingReviews[request.id] ||
-                    isRefreshing ||
-                    refreshError !== null
-                  }
-                  onClick={() => void review(request.id, "reject")}
-                  type="button"
-                >
-                  {pendingReviews[request.id] === "reject" ? (
-                    <Loader2
-                      aria-label="Rejecting request"
-                      className="size-4 animate-spin"
-                    />
-                  ) : (
-                    <X className="size-4" />
-                  )}
-                  Reject
-                </button>
-              </div>
-            ) : null}
-          </article>
-        ))}
+                </DataTableCell>
+              </DataTableRow>
+            ))}
+          </DataTable>
+        ) : null}
         {pendingRequests.length === 0 ? (
           <p className="text-sm text-muted">No pending join requests.</p>
         ) : null}

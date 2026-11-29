@@ -1,6 +1,16 @@
 "use client";
 
-import { Archive, UsersRound } from "lucide-react";
+import {
+  Archive,
+  CircleCheck,
+  CircleDashed,
+  CircleX,
+  Flag,
+  LoaderCircle,
+  ScanEye,
+  TriangleAlert,
+  UsersRound,
+} from "lucide-react";
 
 import { UserAvatar } from "@/features/users/components/user-avatar";
 import type { TaskData, TaskPriority, TaskStatus } from "../types/task.type";
@@ -20,7 +30,7 @@ export function TaskMetaBlock({
 }) {
   return (
     <div className="flex min-w-0 items-center gap-3 rounded-md bg-surface-muted px-3 py-2.5">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-surface text-muted">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary [&>svg]:size-5">
         {avatar ?? icon}
       </div>
       <div className="min-w-0">
@@ -34,6 +44,14 @@ export function TaskMetaBlock({
 }
 
 export function TaskStatusBadge({ status }: { status: TaskStatus }) {
+  const icons = {
+    TODO: CircleDashed,
+    IN_PROGRESS: LoaderCircle,
+    IN_REVIEW: ScanEye,
+    DONE: CircleCheck,
+    CANCELLED: CircleX,
+  };
+  const Icon = icons[status];
   const styles: Record<TaskStatus, string> = {
     TODO: "bg-slate-100 text-slate-700",
     IN_PROGRESS: "bg-sky-50 text-sky-700",
@@ -44,14 +62,16 @@ export function TaskStatusBadge({ status }: { status: TaskStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold ${styles[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold ${styles[status]}`}
     >
+      <Icon aria-hidden="true" className="size-4 shrink-0" />
       {formatEnum(status)}
     </span>
   );
 }
 
 export function TaskPriorityBadge({ priority }: { priority: TaskPriority }) {
+  const Icon = priority === "URGENT" ? TriangleAlert : Flag;
   const styles: Record<TaskPriority, string> = {
     LOW: "bg-slate-100 text-muted",
     MEDIUM: "bg-amber-50 text-amber-700",
@@ -61,8 +81,9 @@ export function TaskPriorityBadge({ priority }: { priority: TaskPriority }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold ${styles[priority]}`}
+      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold ${styles[priority]}`}
     >
+      <Icon aria-hidden="true" className="size-4 shrink-0" />
       {formatEnum(priority)}
     </span>
   );
@@ -71,7 +92,7 @@ export function TaskPriorityBadge({ priority }: { priority: TaskPriority }) {
 export function ArchivedBadge() {
   return (
     <span className="inline-flex items-center gap-1 rounded-md bg-slate-200 px-2 py-1 text-xs font-semibold text-slate-700">
-      <Archive className="size-3" />
+      <Archive aria-hidden="true" className="size-4" />
       Archived
     </span>
   );
@@ -90,7 +111,7 @@ export function TaskAssigneeChip({
         <UserAvatar avatarUrl={user.avatarUrl} name={user.name} size="sm" />
       ) : (
         <div className="flex size-7 items-center justify-center rounded-full bg-surface text-muted">
-          <UsersRound className="size-3.5" />
+          <UsersRound aria-hidden="true" className="size-4 text-sky-700" />
         </div>
       )}
       <span className="truncate">

@@ -5,22 +5,19 @@ import { Plus } from "lucide-react";
 export function TaskListSkeleton({ compact }: { compact: boolean }) {
   return (
     <div
-      className={`mt-4 grid gap-3 ${
-        compact ? "xl:grid-cols-1" : "xl:grid-cols-2"
-      }`}
+      role="status"
+      aria-label="Loading tasks"
+      className="mt-4 divide-y divide-border rounded-xl border border-border"
     >
       {Array.from({ length: compact ? 3 : 4 }).map((_, index) => (
         <div
-          className="rounded-lg border border-border bg-surface p-4"
+          aria-hidden="true"
+          className="grid gap-4 p-4 sm:grid-cols-[2fr_1fr_1fr]"
           key={index}
         >
-          <div className="h-5 w-40 animate-pulse rounded bg-slate-100" />
-          <div className="mt-3 h-4 w-full animate-pulse rounded bg-slate-100" />
-          <div className="mt-2 h-4 w-4/5 animate-pulse rounded bg-slate-100" />
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="h-16 animate-pulse rounded bg-slate-100" />
-            <div className="h-16 animate-pulse rounded bg-slate-100" />
-          </div>
+          <div className="h-10 w-full animate-pulse rounded-lg bg-surface-muted" />
+          <div className="h-10 w-full animate-pulse rounded-lg bg-surface-muted" />
+          <div className="h-10 w-full animate-pulse rounded-lg bg-surface-muted" />
         </div>
       ))}
     </div>
@@ -43,12 +40,14 @@ export function EmptyState({
   title,
 }: EmptyStateProps) {
   return (
-    <div className="mt-4 flex min-h-72 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-surface-muted p-6 text-center">
+    <div className="mt-5 flex min-h-64 items-center justify-center rounded-xl border border-border bg-surface p-6 text-center sm:p-8">
       <div>
-        <div className="mx-auto flex size-11 items-center justify-center rounded-md bg-surface text-muted">
+        <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary [&>svg]:size-7">
           {icon}
         </div>
-        <h3 className="mt-3 text-base font-semibold text-foreground">{title}</h3>
+        <h3 className="mt-3 text-base font-semibold text-foreground">
+          {title}
+        </h3>
         <p className="mt-1 max-w-sm text-sm text-muted">{text}</p>
         {actionLabel && onAction ? (
           <button

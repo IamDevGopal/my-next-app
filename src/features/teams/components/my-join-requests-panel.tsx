@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  DataTable,
+  DataTableCell,
+  DataTableRow,
+} from "@/components/ui/data-table";
+
 import { Loader2, Shield, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { getErrorMessage } from "@/lib/http/get-error-message";
@@ -69,52 +75,64 @@ export function MyJoinRequestsPanel({
         </h3>
         <Shield className="size-5 text-slate-400" />
       </div>
-      <div className="mt-4 max-h-112 space-y-3 overflow-y-auto pr-1">
-        {joinRequests.map((request) => {
-          const isPending = request.status === "PENDING";
+      <div className="mt-4 space-y-3">
+        {joinRequests.length ? (
+          <DataTable
+            label="Your join requests"
+            columns={["Team", "Status", "Action"]}
+          >
+            {joinRequests.map((request) => {
+              const isPending = request.status === "PENDING";
 
-          return (
-            <article
-              className="flex min-w-0 items-start justify-between gap-3 rounded-md border border-border bg-surface-muted p-3"
-              key={request.id}
-            >
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-foreground">
-                  {request.team.name}
-                </p>
-                <p className="mt-1 text-xs text-muted">
-                  {request.message ?? "No message added"}
-                </p>
-                <div className="mt-1.5">
-                  <StatusPill value={request.status} />
-                </div>
-                {cancelErrors[request.id] ? (
-                  <p
-                    className="mt-2 text-xs font-medium text-rose-600"
-                    role="alert"
-                  >
-                    {cancelErrors[request.id]}
-                  </p>
-                ) : null}
-              </div>
-              {isPending ? (
-                <button
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-surface text-rose-500 transition hover:bg-rose-50 disabled:opacity-60"
-                  disabled={cancellingIds.has(request.id)}
-                  onClick={() => void handleCancel(request.id)}
-                  title="Cancel request"
-                  type="button"
-                >
-                  {cancellingIds.has(request.id) ? (
-                    <Loader2 className="size-3.5 animate-spin" />
-                  ) : (
-                    <X className="size-3.5" />
-                  )}
-                </button>
-              ) : null}
-            </article>
-          );
-        })}
+              return (
+                <DataTableRow key={request.id}>
+                  <DataTableCell label="Team" primary>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-foreground">
+                        {request.team.name}
+                      </p>
+                      <p className="mt-1 text-xs text-muted">
+                        {request.message ?? "No message added"}
+                      </p>
+                      {cancelErrors[request.id] ? (
+                        <p
+                          className="mt-2 text-xs font-medium text-rose-600"
+                          role="alert"
+                        >
+                          {cancelErrors[request.id]}
+                        </p>
+                      ) : null}
+                    </div>
+                  </DataTableCell>
+                  <DataTableCell label="Status">
+                    <StatusPill value={request.status} />
+                  </DataTableCell>
+                  <DataTableCell label="Action" wide>
+                    {isPending ? (
+                      <button
+                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-rose-200 bg-surface px-3 text-xs font-semibold text-danger transition hover:bg-danger-surface disabled:opacity-60"
+                        disabled={cancellingIds.has(request.id)}
+                        onClick={() => void handleCancel(request.id)}
+                        title="Cancel request"
+                        aria-label={`Cancel request to ${request.team.name}`}
+                        type="button"
+                      >
+                        {cancellingIds.has(request.id) ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <X className="size-3.5" />
+                        )}
+                        Cancel request
+                      </button>
+                    ) : (
+                      <span className="text-xs text-muted">No actions</span>
+                    )}
+                  </DataTableCell>
+                </DataTableRow>
+              );
+            })}
+          </DataTable>
+        ) : null}
         {joinRequests.length === 0 ? (
           <div className="rounded-md border border-dashed border-border p-4 text-center">
             <Shield className="mx-auto size-8 text-slate-300" />

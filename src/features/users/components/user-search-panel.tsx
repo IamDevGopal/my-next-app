@@ -7,6 +7,11 @@ import { getErrorMessage } from "@/lib/http/get-error-message";
 import { searchUsers } from "../api/users.api";
 import type { PublicUserData } from "../types/user.type";
 import { UserAvatar } from "./user-avatar";
+import {
+  DataTable,
+  DataTableCell,
+  DataTableRow,
+} from "@/components/ui/data-table";
 
 interface UserSearchPanelProps {
   accessToken: string;
@@ -91,7 +96,9 @@ export function UserSearchPanel({ accessToken }: UserSearchPanelProps) {
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-foreground">People</h2>
-          <p className="mt-1 text-sm text-muted">Find people to collaborate with</p>
+          <p className="mt-1 text-sm text-muted">
+            Find people to collaborate with
+          </p>
         </div>
         <div className="flex size-10 items-center justify-center rounded-md bg-primary-soft text-primary">
           <Search className="size-5" />
@@ -128,33 +135,71 @@ export function UserSearchPanel({ accessToken }: UserSearchPanelProps) {
           <Search className="size-4" />
         </button>
       </form>
-      {isSearching ? <p role="status" className="mt-3 text-sm text-muted">Finding people…</p> : null}
+      {isSearching ? (
+        <p role="status" className="mt-3 text-sm text-muted">
+          Finding people…
+        </p>
+      ) : null}
       <p className="mt-2 text-xs text-muted" id={searchHintId}>
         Enter 3–80 characters. Email search is not supported. Up to 8 matches
         are shown; narrow your search for more specific results.
       </p>
 
-      {!users.length && !message && !isSearching ? <div className="workspace-empty"><UsersRound aria-hidden="true" className="size-9 text-slate-300" /><h3 className="text-base font-semibold">Find your next collaborator</h3><p className="max-w-sm text-sm leading-6 text-muted">Search by name or username to discover people. Connect through a chat request when you are ready.</p></div> : null}
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {users.map((user) => (
-          <article
-            className="flex items-center gap-3 rounded-xl border border-border bg-surface p-4"
-            key={user.id}
+      {!users.length && !message && !isSearching ? (
+        <div className="workspace-empty">
+          <UsersRound aria-hidden="true" className="size-9 text-slate-300" />
+          <h3 className="text-base font-semibold">
+            Find your next collaborator
+          </h3>
+          <p className="max-w-sm text-sm leading-6 text-muted">
+            Search by name or username to discover people. Connect through a
+            chat request when you are ready.
+          </p>
+        </div>
+      ) : null}
+      <div className="mt-5 space-y-4">
+        {users.length ? (
+          <DataTable
+            label="People search results"
+            columns={["Person", "Username", "About"]}
           >
-            <UserAvatar avatarUrl={user.avatarUrl} name={user.name} size="sm" />
-            <div className="min-w-0">
-              <h3 className="truncate text-sm font-semibold text-foreground">
-                {user.name}
-              </h3>
-              <p className="truncate text-xs text-muted">
-                {user.username
-                  ? `@${user.username}`
-                  : (user.profile?.headline ?? "User")}
-              </p>
-            </div>
-          </article>
-        ))}
-        {users.length ? <Link href="/dashboard/chat?view=requests" className="inline-flex items-center gap-2 self-start rounded-lg bg-primary-soft p-3 text-sm font-semibold text-primary">Open chat requests<ArrowUpRight className="size-4" /></Link> : null}
+            {users.map((user) => (
+              <DataTableRow key={user.id}>
+                <DataTableCell label="Person" primary>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <UserAvatar
+                      avatarUrl={user.avatarUrl}
+                      name={user.name}
+                      size="sm"
+                    />
+                    <h3 className="truncate text-sm font-semibold text-foreground">
+                      {user.name}
+                    </h3>
+                  </div>
+                </DataTableCell>
+                <DataTableCell label="Username">
+                  <span className="text-sm text-muted">
+                    {user.username ? `@${user.username}` : "Not set"}
+                  </span>
+                </DataTableCell>
+                <DataTableCell label="About">
+                  <p className="text-xs leading-5 text-muted">
+                    {user.profile?.headline ?? "TaskFlow member"}
+                  </p>
+                </DataTableCell>
+              </DataTableRow>
+            ))}
+          </DataTable>
+        ) : null}
+        {users.length ? (
+          <Link
+            href="/dashboard/chat?view=requests"
+            className="inline-flex items-center gap-2 self-start rounded-lg bg-primary-soft p-3 text-sm font-semibold text-primary"
+          >
+            Open chat requests
+            <ArrowUpRight className="size-4" />
+          </Link>
+        ) : null}
         {message ? (
           <p
             className={`text-sm font-medium ${

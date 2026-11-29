@@ -3,6 +3,8 @@
 import { ImageIcon, Trash2, Upload } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { FormMessage } from "@/features/auth/components/form-message";
+import { Button } from "@/components/ui/button";
+import { AVATAR_UPLOAD_RULES } from "../types/media.type";
 import {
   createImagePreviewUrl,
   validateAvatarImage,
@@ -15,6 +17,7 @@ interface AvatarUploadControlProps {
   message?: string | null;
   messageTone?: "neutral" | "success" | "danger";
   name: string;
+  size?: "md" | "lg";
   onRemove: () => Promise<void>;
   onUpload: (file: File) => Promise<void>;
 }
@@ -26,6 +29,7 @@ export function AvatarUploadControl({
   message,
   messageTone = "neutral",
   name,
+  size = "md",
   onRemove,
   onUpload,
 }: AvatarUploadControlProps) {
@@ -36,7 +40,12 @@ export function AvatarUploadControl({
   const displayUrl = previewUrl ?? avatarUrl;
   const errorId = `${inputId}-error`;
   const messageId = `${inputId}-message`;
-  const feedbackIds = [localError ? errorId : null, message ? messageId : null]
+  const hintId = `${inputId}-hint`;
+  const feedbackIds = [
+    hintId,
+    localError ? errorId : null,
+    message ? messageId : null,
+  ]
     .filter(Boolean)
     .join(" ");
 
@@ -93,11 +102,17 @@ export function AvatarUploadControl({
   }
 
   return (
-    <section className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3">
+    <section className="avatar-upload-control space-y-3">
+      <div
+        className={
+          size === "lg"
+            ? "avatar-upload-panel"
+            : "flex flex-wrap items-center gap-3"
+        }
+      >
         <div
           aria-label={name}
-          className="flex size-16 shrink-0 items-center justify-center rounded-md bg-primary bg-cover bg-center text-lg font-semibold text-white"
+          className={`flex shrink-0 items-center justify-center bg-primary bg-cover bg-center font-semibold text-white shadow-sm ${size === "lg" ? "avatar-upload-image rounded-2xl text-4xl ring-4 ring-white" : "size-16 rounded-md text-lg"}`}
           role="img"
           style={
             displayUrl ? { backgroundImage: `url("${displayUrl}")` } : undefined
@@ -108,7 +123,13 @@ export function AvatarUploadControl({
             : getInitials(name) || <ImageIcon className="size-6" />}
         </div>
 
-        <div className="flex gap-2">
+        <div
+          className={
+            size === "lg"
+              ? "avatar-upload-actions min-w-0"
+              : "min-w-0 flex-[1_1_13rem] space-y-3"
+          }
+        >
           <input
             ref={inputRef}
             accept="image/jpeg,image/png,image/webp"
@@ -121,24 +142,36 @@ export function AvatarUploadControl({
             onChange={handleFileChange}
             type="file"
           />
-          <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border bg-surface px-3 text-sm font-semibold text-slate-800 transition hover:border-emerald-300 hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-70"
-            disabled={disabled}
-            onClick={() => inputRef.current?.click()}
-            type="button"
+          <div
+            className={
+              size === "lg" ? "avatar-upload-buttons" : "flex flex-wrap gap-2"
+            }
           >
-            <Upload className="size-4" />
-            {busy ? "Uploading" : "Upload"}
-          </button>
-          <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border bg-surface px-3 text-sm font-semibold text-slate-800 transition hover:border-rose-300 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-70"
-            disabled={disabled || !avatarUrl}
-            onClick={handleRemove}
-            type="button"
-          >
-            <Trash2 className="size-4" />
-            Remove
-          </button>
+            <Button
+              variant={size === "lg" ? "primary" : "secondary"}
+              className={size === "lg" ? "min-h-11 min-w-0 w-full" : ""}
+              disabled={disabled}
+              onClick={() => inputRef.current?.click()}
+              type="button"
+            >
+              <Upload aria-hidden="true" className="size-5" />
+              {busy ? "Uploading…" : "Upload photo"}
+            </Button>
+            <Button
+              variant="danger"
+              className={size === "lg" ? "min-h-11 min-w-0 w-full" : ""}
+              disabled={disabled || !avatarUrl}
+              onClick={handleRemove}
+              type="button"
+            >
+              <Trash2 aria-hidden="true" className="size-5" />
+              Remove
+            </Button>
+          </div>
+          <p className="text-xs leading-5 text-muted" id={hintId}>
+            JPEG, PNG or WebP. Max{" "}
+            {AVATAR_UPLOAD_RULES.maxFileSizeBytes / (1024 * 1024)} MB.
+          </p>
         </div>
       </div>
 

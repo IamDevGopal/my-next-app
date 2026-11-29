@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Select } from "@/components/ui/select";
 import type { PublicUserData } from "@/features/users/types/user.type";
 import type {
   TaskChecklistItem,
@@ -155,22 +156,20 @@ export function ItemEditor({
           onChange={(event) => setLabel(event.target.value)}
         />
       </label>
-      <label className="text-sm">
-        Assigned to
-        <select
-          className={inputClass}
-          disabled={disabled}
-          value={assigneeId}
-          onChange={(event) => setAssigneeId(event.target.value)}
-        >
-          <option value="">Unassigned</option>
-          {options.map((person) => (
-            <option key={person.id} value={person.id}>
-              {person.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Select
+        label="Assigned to"
+        className="w-full min-w-0 sm:w-48"
+        disabled={disabled}
+        value={assigneeId}
+        onChange={setAssigneeId}
+        options={[
+          { value: "", label: "Unassigned" },
+          ...options.map((person) => ({
+            value: person.id,
+            label: person.name,
+          })),
+        ]}
+      />
       <button
         className={buttonClass}
         type="submit"

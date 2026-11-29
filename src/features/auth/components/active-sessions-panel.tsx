@@ -9,6 +9,11 @@ import { getAuthSessionVersion } from "../utils/auth-storage";
 import { useSession } from "../providers/session-provider";
 import type { SessionData } from "../types/auth.type";
 import { getErrorMessage } from "@/lib/http/get-error-message";
+import {
+  DataTable,
+  DataTableCell,
+  DataTableRow,
+} from "@/components/ui/data-table";
 
 type Status = "loading" | "ready" | "error";
 
@@ -82,7 +87,7 @@ export function ActiveSessionsPanel() {
 
   return (
     <div className="space-y-4">
-      <header className="flex items-start justify-between gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-lg font-semibold text-foreground">
             Active sessions
@@ -97,7 +102,8 @@ export function ActiveSessionsPanel() {
           onClick={() => void load()}
           type="button"
         >
-          <RefreshCcw aria-hidden="true" className="mr-2 inline size-4" />Refresh
+          <RefreshCcw aria-hidden="true" className="mr-2 inline size-4" />
+          Refresh
         </button>
       </header>
 
@@ -112,48 +118,68 @@ export function ActiveSessionsPanel() {
           No active sessions found.
         </p>
       ) : (
-        <ul className="space-y-2">
+        <DataTable
+          label="Active device sessions"
+          columns={["Device", "IP address", "Signed in", "Action"]}
+        >
           {sessions.map((session) => (
-            <li
-              key={session.id}
-              className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <Laptop aria-hidden="true" className="size-6 shrink-0 text-primary" /><div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-foreground">
-                    {session.deviceName ?? "Unknown device"}
-                  </span>
-                  {session.isCurrent ? (
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-primary">
-                      This device
-                    </span>
-                  ) : null}
+            <DataTableRow key={session.id}>
+              <DataTableCell label="Device" primary>
+                <div className="flex min-w-0 items-start gap-3">
+                  <Laptop
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-primary"
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-foreground">
+                        {session.deviceName ?? "Unknown device"}
+                      </span>
+                      {session.isCurrent ? (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-primary">
+                          This device
+                        </span>
+                      ) : null}
+                    </div>
+                    {session.userAgent ? (
+                      <p className="truncate text-xs text-slate-400">
+                        {session.userAgent}
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
-                <p className="truncate text-xs text-muted">
-                  {session.ipAddress ?? "Unknown IP"} ·{" "}
+              </DataTableCell>
+              <DataTableCell label="IP address">
+                <span className="text-xs tabular-nums text-muted">
+                  {session.ipAddress ?? "Unknown IP"}
+                </span>
+              </DataTableCell>
+              <DataTableCell label="Signed in">
+                <time
+                  dateTime={session.createdAt}
+                  className="text-xs text-muted"
+                >
                   {formatDate(session.createdAt)}
-                </p>
-                {session.userAgent ? (
-                  <p className="truncate text-xs text-slate-400">
-                    {session.userAgent}
-                  </p>
-                ) : null}
-              </div>
-              <button
-                className="shrink-0 rounded-md border border-rose-200 px-3 py-1.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
-                disabled={revokingId === session.id}
-                onClick={() => void handleRevoke(session)}
-                type="button"
-              >
-                <LogOut aria-hidden="true" className="mr-2 inline size-3.5" />{revokingId === session.id
-                  ? "Revoking…"
-                  : session.isCurrent
-                    ? "Sign out this device"
-                    : "Revoke"}
-              </button>
-            </li>
+                </time>
+              </DataTableCell>
+              <DataTableCell label="Action" wide>
+                <button
+                  className="min-h-10 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={revokingId === session.id}
+                  onClick={() => void handleRevoke(session)}
+                  type="button"
+                >
+                  <LogOut aria-hidden="true" className="mr-2 inline size-3.5" />
+                  {revokingId === session.id
+                    ? "Revoking…"
+                    : session.isCurrent
+                      ? "Sign out this device"
+                      : "Revoke"}
+                </button>
+              </DataTableCell>
+            </DataTableRow>
           ))}
-        </ul>
+        </DataTable>
       )}
     </div>
   );

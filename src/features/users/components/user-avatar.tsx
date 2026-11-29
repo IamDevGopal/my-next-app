@@ -7,16 +7,18 @@ import { useState } from "react";
 interface UserAvatarProps {
   avatarUrl?: string | null;
   name: string;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
 }
 
 const SIZE_CLASSES = {
+  xl: "size-24 text-3xl",
   lg: "size-14 text-lg",
   md: "size-11 text-base",
   sm: "size-9 text-sm",
 } as const;
 
 const SIZE_PIXELS = {
+  xl: 96,
   lg: 56,
   md: 44,
   sm: 36,

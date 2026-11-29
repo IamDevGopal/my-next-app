@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { Select } from "@/components/ui/select";
 import { formatEnum } from "../helpers/task-display.helper";
 
 interface TextFieldProps {
@@ -101,26 +101,18 @@ export function InlineSelect({
   wrapperClassName?: string;
 }) {
   return (
-    <label
-      className={`block min-w-0 text-xs font-semibold uppercase tracking-wide text-muted ${wrapperClassName ?? ""}`}
-    >
-      {label}
-      <div className="relative mt-1">
-        <select
-          className="workspace-field mt-2"
-          disabled={disabled}
-          onChange={(event) => onChange(event.target.value)}
-          value={value}
-        >
-          {options.map((option) => (
-            <option key={option} value={option}>
-              {optionLabels?.[option] ??
-                (option === "ALL" ? "All" : formatEnum(option))}
-            </option>
-          ))}
-        </select>
-        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-      </div>
-    </label>
+    <Select
+      label={label}
+      className={wrapperClassName}
+      disabled={disabled}
+      onChange={onChange}
+      value={value}
+      options={options.map((option) => ({
+        value: option,
+        label:
+          optionLabels?.[option] ??
+          (option === "ALL" ? "All" : formatEnum(option)),
+      }))}
+    />
   );
 }

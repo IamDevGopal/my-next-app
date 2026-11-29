@@ -99,12 +99,15 @@ export function FilesWorkspace({ accessToken }: FilesWorkspaceProps) {
     else await current.loadFiles();
   }
 
-  const visibleFiles = files.filter(file => file.originalName.toLowerCase().includes(query.trim().toLowerCase()));
-  useEffect(() => { setQuery(""); }, [page]);
+  const visibleFiles = files.filter((file) =>
+    file.originalName.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  useEffect(() => {
+    setQuery("");
+  }, [page]);
 
   return (
     <section className="workspace-panel min-w-0 overflow-hidden">
-      {/* Header */}
       <div className="border-b border-border px-3 py-3 sm:px-5 sm:py-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -146,13 +149,25 @@ export function FilesWorkspace({ accessToken }: FilesWorkspaceProps) {
         </div>
       ) : null}
 
-      {/* File List */}
       <div className="px-3 py-4 sm:px-5">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
           <FolderOpen className="size-3" />
           Attachment library · {total} files
         </div>
-        <label className="relative mt-5 block max-w-md"><span className="sr-only">Search files on this page</span><Search aria-hidden="true" className="absolute left-3.5 top-3.5 size-4 text-slate-400" /><input className="workspace-field pl-10" type="search" placeholder="Search files on this page…" value={query} onChange={event => setQuery(event.target.value)} /></label>
+        <label className="relative mt-5 block max-w-md">
+          <span className="sr-only">Search files on this page</span>
+          <Search
+            aria-hidden="true"
+            className="absolute left-3.5 top-3.5 size-4 text-slate-400"
+          />
+          <input
+            className="workspace-field pl-10"
+            type="search"
+            placeholder="Search files on this page…"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
         <div className="mt-5">
           {status === "error" ? (
             <div className="flex flex-col items-center gap-3 py-10 text-sm text-muted">
@@ -179,7 +194,7 @@ export function FilesWorkspace({ accessToken }: FilesWorkspaceProps) {
           )}
         </div>
         {total > limit ? (
-          <div className="mt-4 flex items-center justify-between gap-3 text-sm text-muted">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
             <span>
               Page {page} of {Math.ceil(total / limit)}
             </span>

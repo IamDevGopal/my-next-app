@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  DataTable,
+  DataTableCell,
+  DataTableRow,
+} from "@/components/ui/data-table";
+
 import { Loader2, Search, UserPlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getErrorMessage } from "@/lib/http/get-error-message";
@@ -113,6 +119,7 @@ export function DiscoverTeamsPanel({
             minLength={3}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search teams"
+            aria-label="Search discoverable teams"
             value={query}
           />
           <button
@@ -130,71 +137,80 @@ export function DiscoverTeamsPanel({
           {searchMessage}
         </p>
       ) : null}
-      <div className="mt-4 max-h-112 overflow-y-auto pr-1">
-        <div className="grid min-w-0 gap-3 md:grid-cols-2">
-          {isSearchTooShort
-            ? null
-            : teams.map((team) => {
-                const cannotRequest =
-                  team.joinPolicy === "INVITE_ONLY" ||
-                  team.pendingJoinRequestId !== null;
+      <div className="mt-4">
+        {teams.length > 0 && !isSearchTooShort ? (
+          <DataTable
+            label="Discover teams"
+            columns={["Team", "Join policy", "Members", "Action"]}
+          >
+            {isSearchTooShort
+              ? null
+              : teams.map((team) => {
+                  const cannotRequest =
+                    team.joinPolicy === "INVITE_ONLY" ||
+                    team.pendingJoinRequestId !== null;
 
-                return (
-                  <article
-                    className="min-w-0 rounded-md border border-border bg-surface p-3"
-                    key={team.id}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-foreground">
-                          {team.name}
+                  return (
+                    <DataTableRow key={team.id}>
+                      <DataTableCell label="Team" primary>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-foreground">
+                              {team.name}
+                            </p>
+                            <p className="mt-1 text-xs text-muted">
+                              {formatEnum(team.visibility)} ·{" "}
+                              {team.membersCount} members
+                            </p>
+                          </div>
+                        </div>
+                        {team.description ? (
+                          <p className="mt-2 line-clamp-2 text-sm text-muted">
+                            {team.description}
+                          </p>
+                        ) : null}
+                        <p className="min-w-0 truncate text-xs text-muted">
+                          Owner: {team.owner.name}
                         </p>
-                        <p className="mt-1 text-xs text-muted">
-                          {formatEnum(team.visibility)} · {team.membersCount}{" "}
-                          members
-                        </p>
-                      </div>
-                      <StatusPill value={team.joinPolicy} />
-                    </div>
-                    {team.description ? (
-                      <p className="mt-2 line-clamp-2 text-sm text-muted">
-                        {team.description}
-                      </p>
-                    ) : null}
-                    <div className="mt-3 flex flex-col gap-2 min-[360px]:flex-row min-[360px]:items-center min-[360px]:justify-between">
-                      <p className="min-w-0 truncate text-xs text-muted">
-                        Owner: {team.owner.name}
-                      </p>
-                      <button
-                        className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-                        disabled={cannotRequest || busyTeamId === team.id}
-                        onClick={() => void requestToJoin(team)}
-                        type="button"
-                      >
-                        {busyTeamId === team.id ? (
-                          <Loader2 className="size-4 animate-spin" />
-                        ) : (
-                          <UserPlus className="size-4" />
-                        )}
-                        {team.pendingJoinRequestId ? "Requested" : "Request"}
-                      </button>
-                    </div>
-                    {messageByTeamId[team.id] ? (
-                      <p className="mt-2 text-xs font-medium text-muted">
-                        {messageByTeamId[team.id]}
-                      </p>
-                    ) : null}
-                  </article>
-                );
-              })}
-          {!isSearchTooShort && teams.length === 0 ? (
-            <p className="text-sm text-muted">
-              {isLoading
-                ? "Searching teams..."
-                : "No discoverable teams found."}
-            </p>
-          ) : null}
-        </div>
+                      </DataTableCell>
+                      <DataTableCell label="Join policy">
+                        <StatusPill value={team.joinPolicy} />
+                      </DataTableCell>
+                      <DataTableCell label="Members">
+                        <span className="tabular-nums text-muted">
+                          {team.membersCount}
+                        </span>
+                      </DataTableCell>
+                      <DataTableCell label="Action" wide>
+                        <button
+                          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-primary px-3 text-xs font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
+                          disabled={cannotRequest || busyTeamId === team.id}
+                          onClick={() => void requestToJoin(team)}
+                          type="button"
+                        >
+                          {busyTeamId === team.id ? (
+                            <Loader2 className="size-4 animate-spin" />
+                          ) : (
+                            <UserPlus className="size-4" />
+                          )}
+                          {team.pendingJoinRequestId ? "Requested" : "Request"}
+                        </button>
+                        {messageByTeamId[team.id] ? (
+                          <p className="mt-2 text-xs font-medium text-muted">
+                            {messageByTeamId[team.id]}
+                          </p>
+                        ) : null}
+                      </DataTableCell>
+                    </DataTableRow>
+                  );
+                })}
+          </DataTable>
+        ) : null}
+        {!isSearchTooShort && teams.length === 0 ? (
+          <p className="text-sm text-muted">
+            {isLoading ? "Searching teams..." : "No discoverable teams found."}
+          </p>
+        ) : null}
         {!isSearchTooShort && pageInfo?.hasNextPage ? (
           <button
             className="mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-surface px-3 text-sm font-semibold text-slate-800 transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"

@@ -5,12 +5,8 @@ import { useState } from "react";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 import { acceptTeamInvite, rejectTeamInvite } from "../api/teams.api";
 import type { TeamInviteData } from "../types/team.type";
-import { RoleBadge } from "./role-badge";
-import {
-  isInviteExpired,
-  formatEnum,
-  formatInviteDate,
-} from "../helpers/team-display.helper";
+import { TeamInvitesTable } from "./team-invites-table";
+import { isInviteExpired } from "../helpers/team-display.helper";
 
 export interface ReceivedInvitesPanelProps {
   accessToken: string;
@@ -67,7 +63,9 @@ export function ReceivedInvitesPanel({
     <section className="border-b border-border bg-primary-soft/60 px-3 py-3 sm:px-5 sm:py-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Team invites</h3>
+          <h3 className="text-sm font-semibold text-foreground">
+            Team invites
+          </h3>
           <p className="mt-1 text-sm text-muted">
             Pending invites can be accepted or rejected. Expired invites are
             shown for reference only.
@@ -77,115 +75,56 @@ export function ReceivedInvitesPanel({
           <p className="text-sm font-medium text-rose-600">{message}</p>
         ) : null}
       </div>
-      <div className="mt-3 grid gap-3 md:grid-cols-2">
-        {pendingInvites.map((invite) => (
-          <article
-            className="rounded-md border border-emerald-100 bg-surface p-3"
-            key={invite.id}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-foreground">
-                  {invite.team.name}
-                </p>
-                <p className="mt-1 text-xs text-muted">
-                  Invited by {invite.inviter.name} as {formatEnum(invite.role)}
-                </p>
-              </div>
-              <RoleBadge role={invite.role} />
-            </div>
-            {invite.message ? (
-              <p className="mt-2 text-sm text-muted">{invite.message}</p>
-            ) : null}
-            {invite.expiresAt ? (
-              <p className="mt-2 text-xs text-muted">
-                Sent {formatInviteDate(invite.createdAt)} · Expires{" "}
-                {formatInviteDate(invite.expiresAt)}
-              </p>
-            ) : null}
-            <div className="mt-3 flex flex-col gap-2 min-[360px]:flex-row">
+      <div className="mt-4">
+        <TeamInvitesTable
+          label="Received team invitations"
+          invites={pendingInvites}
+          received
+          renderActions={(invite) => (
+            <div className="flex flex-wrap gap-2">
               <button
-                className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-70"
+                type="button"
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-primary px-3 text-xs font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
                 disabled={
                   busyInviteId === invite.id ||
                   isInviteExpired(invite, currentTime)
                 }
                 onClick={() => void respond(invite.id, "accept")}
-                type="button"
               >
                 {busyInviteId === invite.id ? (
-                  <Loader2 className="size-4 animate-spin" />
+                  <Loader2 aria-hidden="true" className="size-4 animate-spin" />
                 ) : (
-                  <Check className="size-4" />
+                  <Check aria-hidden="true" className="size-4" />
                 )}
                 Accept
               </button>
               <button
-                className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-md border border-slate-300 bg-surface px-3 text-sm font-semibold text-slate-800 hover:bg-surface-muted disabled:opacity-70"
+                type="button"
+                className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-xs font-semibold hover:bg-surface-muted disabled:opacity-60"
                 disabled={
                   busyInviteId === invite.id ||
                   isInviteExpired(invite, currentTime)
                 }
                 onClick={() => void respond(invite.id, "reject")}
-                type="button"
               >
-                <X className="size-4" />
+                <X aria-hidden="true" className="size-4" />
                 Reject
               </button>
             </div>
-          </article>
-        ))}
+          )}
+        />
       </div>
       {expiredInvites.length > 0 ? (
-        <div className="mt-4 rounded-md border border-border bg-slate-100/70 p-3">
-          <div className="flex items-center justify-between gap-3">
-            <h4 className="text-sm font-semibold text-slate-700">
-              Expired invites
-            </h4>
-            <span className="rounded-md bg-slate-200 px-2 py-1 text-xs font-semibold text-muted">
-              No actions available
-            </span>
-          </div>
-          <div className="mt-3 grid gap-2 md:grid-cols-2">
-            {expiredInvites.map((invite) => (
-              <article
-                className="rounded-md border border-border bg-surface p-3"
-                key={invite.id}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-800">
-                      {invite.team.name}
-                    </p>
-                    <p className="mt-1 text-xs text-muted">
-                      Invited by {invite.inviter.name} as{" "}
-                      {formatEnum(invite.role)}
-                    </p>
-                  </div>
-                  <span className="shrink-0 rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-muted">
-                    Expired
-                  </span>
-                </div>
-                {invite.message ? (
-                  <p className="mt-2 text-sm text-muted">
-                    {invite.message}
-                  </p>
-                ) : null}
-                <p className="mt-2 text-xs text-muted">
-                  Sent {formatInviteDate(invite.createdAt)}
-                </p>
-                {invite.expiresAt ? (
-                  <p className="mt-2 text-xs text-muted">
-                    Expired {formatInviteDate(invite.expiresAt)}
-                  </p>
-                ) : (
-                  <p className="mt-2 text-xs text-muted">
-                    Expiry date unavailable
-                  </p>
-                )}
-              </article>
-            ))}
-          </div>
+        <div className="mt-6">
+          <h4 className="mb-3 text-sm font-semibold text-muted">
+            Expired invites
+          </h4>
+          <TeamInvitesTable
+            label="Expired received invitations"
+            invites={expiredInvites}
+            received
+            expired
+          />
         </div>
       ) : null}
     </section>

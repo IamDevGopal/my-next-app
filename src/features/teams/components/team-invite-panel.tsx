@@ -8,12 +8,9 @@ import type { PublicUserData } from "@/features/users/types/user.type";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 import { createTeamInvite, revokeTeamInvite } from "../api/teams.api";
 import type { TeamInviteData } from "../types/team.type";
+import { TeamInvitesTable } from "./team-invites-table";
 import { RoleBadge } from "./role-badge";
-import {
-  isInviteExpired,
-  formatEnum,
-  formatInviteDate,
-} from "../helpers/team-display.helper";
+import { isInviteExpired } from "../helpers/team-display.helper";
 
 export interface TeamInvitePanelProps {
   accessToken: string;
@@ -239,63 +236,48 @@ export function TeamInvitePanel({
           Only the team owner can revoke pending invites.
         </p>
       ) : null}
-      <div className="mt-4 space-y-2">
-        {pendingInvites.map((invite) => (
-          <div
-            className="flex min-w-0 items-center justify-between rounded-md border border-border bg-surface p-3"
-            key={invite.id}
-          >
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-foreground">
-                {invite.inviteeUser?.name ?? "Invited user"}
-              </p>
-              <div className="mt-0.5 flex items-center gap-2">
-                <RoleBadge role={invite.role} size="sm" />
-                <span className="text-xs text-slate-400">·</span>
-                <span className="text-xs text-muted">
-                  {formatEnum(invite.status)}
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-muted">
-                Sent {formatInviteDate(invite.createdAt)}
-                {invite.expiresAt
-                  ? ` · Expires ${formatInviteDate(invite.expiresAt)}`
-                  : ""}
-              </p>
-              {invite.message ? (
-                <p className="mt-1 break-words text-xs text-muted">
-                  {invite.message}
-                </p>
-              ) : null}
-            </div>
-            {canRevoke ? (
-              <button
-                className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-surface text-rose-500 transition hover:bg-rose-50 disabled:opacity-60"
-                disabled={
-                  revokingInviteId !== null ||
-                  isInviteExpired(invite, currentTime)
-                }
-                onClick={() => void handleRevoke(invite.id)}
-                title="Revoke invite"
-                type="button"
-              >
-                {revokingInviteId === invite.id ? (
-                  <Loader2 className="size-3.5 animate-spin" />
-                ) : (
-                  <X className="size-3.5" />
-                )}
-              </button>
-            ) : null}
-          </div>
-        ))}
+      <div className="mt-4">
+        <TeamInvitesTable
+          label="Pending team invitations"
+          invites={pendingInvites}
+          renderActions={
+            canRevoke
+              ? (invite) => (
+                  <button
+                    type="button"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-rose-200 bg-surface px-3 text-xs font-semibold text-danger hover:bg-danger-surface disabled:opacity-60"
+                    disabled={
+                      revokingInviteId !== null ||
+                      isInviteExpired(invite, currentTime)
+                    }
+                    onClick={() => void handleRevoke(invite.id)}
+                    aria-label={`Revoke invite for ${invite.inviteeUser?.name ?? "invited user"}`}
+                  >
+                    {revokingInviteId === invite.id ? (
+                      <Loader2
+                        aria-hidden="true"
+                        className="size-4 animate-spin"
+                      />
+                    ) : (
+                      <X aria-hidden="true" className="size-4" />
+                    )}
+                    Revoke
+                  </button>
+                )
+              : undefined
+          }
+        />
         {pendingInvites.length === 0 ? (
-          <div className="rounded-md border border-dashed border-border p-4 text-center">
-            <UserPlus className="mx-auto size-8 text-slate-300" />
+          <div className="rounded-xl border border-dashed border-border p-6 text-center">
+            <UserPlus
+              aria-hidden="true"
+              className="mx-auto size-8 text-slate-300"
+            />
             <p className="mt-2 text-sm font-medium text-muted">
               No pending invites
             </p>
             {canInvite ? (
-              <p className="mt-0.5 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-muted">
                 Search for a user above to send an invite.
               </p>
             ) : null}
@@ -303,54 +285,15 @@ export function TeamInvitePanel({
         ) : null}
       </div>
       {expiredInvites.length > 0 ? (
-        <div className="mt-4 rounded-md border border-border bg-slate-100/70 p-3">
-          <div className="flex items-center justify-between gap-3">
-            <h4 className="text-sm font-semibold text-slate-700">
-              Expired invites
-            </h4>
-            <span className="rounded-md bg-slate-200 px-2 py-1 text-xs font-semibold text-muted">
-              No actions available
-            </span>
-          </div>
-          <div className="mt-3 space-y-2">
-            {expiredInvites.map((invite) => (
-              <article
-                className="rounded-md border border-border bg-surface p-3"
-                key={invite.id}
-              >
-                <div className="flex min-w-0 items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-800">
-                      {invite.inviteeUser?.name ?? "Invited user"}
-                    </p>
-                    <div className="mt-1 flex flex-wrap items-center gap-2">
-                      <RoleBadge role={invite.role} size="sm" />
-                      <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-muted">
-                        Expired
-                      </span>
-                    </div>
-                  </div>
-                  <span className="shrink-0 text-xs text-muted">
-                    Sent {formatInviteDate(invite.createdAt)}
-                  </span>
-                </div>
-                {invite.message ? (
-                  <p className="mt-2 break-words text-sm text-muted">
-                    {invite.message}
-                  </p>
-                ) : null}
-                {invite.expiresAt ? (
-                  <p className="mt-2 text-xs text-muted">
-                    Expired {formatInviteDate(invite.expiresAt)}
-                  </p>
-                ) : (
-                  <p className="mt-2 text-xs text-muted">
-                    Expiry date unavailable
-                  </p>
-                )}
-              </article>
-            ))}
-          </div>
+        <div className="mt-6">
+          <h4 className="mb-3 text-sm font-semibold text-muted">
+            Expired invites
+          </h4>
+          <TeamInvitesTable
+            label="Expired sent invitations"
+            invites={expiredInvites}
+            expired
+          />
         </div>
       ) : null}
     </section>

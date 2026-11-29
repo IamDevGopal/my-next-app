@@ -1,5 +1,11 @@
 "use client";
 
+import {
+  DataTable,
+  DataTableCell,
+  DataTableRow,
+} from "@/components/ui/data-table";
+
 import { ChevronDown, Loader2, Trash2, UsersRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { OnlineIndicator } from "@/features/presence/components/online-indicator";
@@ -262,96 +268,120 @@ export function TeamMembersPanel({
           <UsersRound className="size-5 text-slate-400" />
         </div>
       </div>
-      <div className="mt-4 space-y-3">
+      <DataTable
+        className="mt-4"
+        label="Team members"
+        columns={["Member", "Role", "Joined", "Actions"]}
+      >
         {members.map((member) => (
-          <article
-            className="flex min-w-0 flex-col gap-3 rounded-md bg-surface-muted p-3 sm:flex-row sm:items-center sm:justify-between transition-all hover:bg-slate-100"
-            key={member.id}
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="relative shrink-0">
-                <UserAvatar
-                  avatarUrl={member.user.avatarUrl}
-                  name={member.user.name}
-                  size="sm"
-                />
-                {isUserOnline ? (
-                  <div className="absolute -bottom-0.5 -right-0.5">
-                    <OnlineIndicator
-                      isOnline={isUserOnline(member.user.id)}
-                      size="sm"
-                    />
-                  </div>
-                ) : null}
+          <DataTableRow key={member.id}>
+            <DataTableCell label="Member" primary>
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="relative shrink-0">
+                  <UserAvatar
+                    avatarUrl={member.user.avatarUrl}
+                    name={member.user.name}
+                    size="sm"
+                  />
+                  {isUserOnline ? (
+                    <div className="absolute -bottom-0.5 -right-0.5">
+                      <OnlineIndicator
+                        isOnline={isUserOnline(member.user.id)}
+                        size="sm"
+                      />
+                    </div>
+                  ) : null}
+                </div>
+                <div className="min-w-0">
+                  <h4 className="truncate text-sm font-semibold text-foreground">
+                    {member.user.name}
+                  </h4>
+                  <p className="truncate text-xs text-muted">
+                    {member.user.username
+                      ? `@${member.user.username}`
+                      : (member.user.profile?.headline ?? "Team member")}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <h4 className="truncate text-sm font-semibold text-foreground">
-                  {member.user.name}
-                </h4>
-                <p className="truncate text-xs text-muted">
-                  {member.user.username
-                    ? `@${member.user.username}`
-                    : (member.user.profile?.headline ?? "Team member")}
-                </p>
-              </div>
-            </div>
-            <div className="flex min-w-0 items-center gap-2">
+            </DataTableCell>
+            <DataTableCell label="Role">
               {canManage && member.role !== "OWNER" ? (
                 <button
-                  className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-surface-muted disabled:opacity-60"
+                  className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-surface-muted disabled:opacity-60"
                   disabled={removingMemberIds.size > 0 || isGovernanceBusy}
                   onClick={() => setRoleChangeMember(member)}
                   title="Change role"
                   type="button"
                 >
                   <RoleBadge role={member.role} showTooltip={false} />
-                  <ChevronDown className="size-3 text-slate-400" />
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="size-4 text-primary"
+                  />
                 </button>
               ) : (
                 <RoleBadge role={member.role} />
               )}
-              {canManage && member.role !== "OWNER" ? (
-                <>
-                  <button
-                    className="rounded-md border border-emerald-200 bg-surface px-2.5 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary-soft disabled:opacity-60"
-                    disabled={
-                      isGovernanceBusy ||
-                      isRoleChangeBusy ||
-                      removingMemberIds.size > 0
-                    }
-                    onClick={() => void handleTransferOwnership(member)}
-                    type="button"
-                  >
-                    Make owner
-                  </button>
-                  <button
-                    className="inline-flex size-9 items-center justify-center rounded-md border border-rose-200 bg-surface text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
-                    disabled={
-                      removingMemberIds.has(member.id) ||
-                      isGovernanceBusy ||
-                      isRoleChangeBusy ||
-                      isMembersLoading ||
-                      membersError !== null
-                    }
-                    onClick={() => void handleRemove(member.id)}
-                    title="Remove member"
-                    type="button"
-                  >
-                    {removingMemberIds.has(member.id) ? (
-                      <Loader2
-                        aria-label="Removing member"
-                        className="size-4 animate-spin"
-                      />
-                    ) : (
-                      <Trash2 className="size-4" />
-                    )}
-                  </button>
-                </>
-              ) : null}
-            </div>
-          </article>
+            </DataTableCell>
+            <DataTableCell label="Joined">
+              <time dateTime={member.joinedAt} className="text-xs text-muted">
+                {new Date(member.joinedAt).toLocaleDateString([], {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })}
+              </time>
+            </DataTableCell>
+            <DataTableCell label="Actions" wide>
+              <div className="flex flex-wrap items-center gap-2">
+                {canManage && member.role !== "OWNER" ? (
+                  <>
+                    <button
+                      className="min-h-10 rounded-md border border-emerald-200 bg-surface px-2.5 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary-soft disabled:opacity-60"
+                      disabled={
+                        isGovernanceBusy ||
+                        isRoleChangeBusy ||
+                        removingMemberIds.size > 0
+                      }
+                      onClick={() => void handleTransferOwnership(member)}
+                      type="button"
+                    >
+                      Make owner
+                    </button>
+                    <button
+                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-surface text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
+                      disabled={
+                        removingMemberIds.has(member.id) ||
+                        isGovernanceBusy ||
+                        isRoleChangeBusy ||
+                        isMembersLoading ||
+                        membersError !== null
+                      }
+                      onClick={() => void handleRemove(member.id)}
+                      title="Remove member"
+                      aria-label={`Remove ${member.user.name} from team`}
+                      type="button"
+                    >
+                      {removingMemberIds.has(member.id) ? (
+                        <Loader2
+                          aria-label="Removing member"
+                          className="size-4 animate-spin"
+                        />
+                      ) : (
+                        <Trash2 className="size-4" />
+                      )}
+                    </button>
+                  </>
+                ) : (
+                  <span className="text-xs text-muted">
+                    {member.role === "OWNER" ? "Workspace owner" : "No actions"}
+                  </span>
+                )}
+              </div>
+            </DataTableCell>
+          </DataTableRow>
         ))}
-      </div>
+      </DataTable>
 
       {membersError ? (
         <div className="mt-3 space-y-2">

@@ -72,9 +72,9 @@ const sizeClasses: Record<RoleBadgeSize, string> = {
 };
 
 const iconSizes: Record<RoleBadgeSize, string> = {
-  sm: "size-2.5",
-  md: "size-3.5",
-  lg: "size-4",
+  sm: "size-3.5",
+  md: "size-4",
+  lg: "size-5",
 };
 
 const dotSizes: Record<RoleBadgeSize, string> = {
@@ -96,7 +96,9 @@ export function RoleBadge({
     <span
       className={`group/badge relative inline-flex shrink-0 items-center rounded-full font-semibold ${config.bg} ${config.text} ${sizeClasses[size]}`}
     >
-      {showIcon ? <Icon className={iconSizes[size]} /> : null}
+      {showIcon ? (
+        <Icon aria-hidden="true" className={iconSizes[size] + " shrink-0"} />
+      ) : null}
       {config.label}
       <span
         className={`ml-0.5 inline-block rounded-full ${config.dot} ${dotSizes[size]}`}

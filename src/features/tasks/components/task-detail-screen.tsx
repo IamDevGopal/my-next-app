@@ -20,7 +20,11 @@ import { CommentsPanel } from "./comments-panel";
 import { TaskResourcesPanel } from "./task-resources-panel";
 import { TaskAssignmentsDialog } from "./task-assignments-dialog";
 import { TaskEditorDialog } from "./task-editor-dialog";
-import { statusOptions } from "../constants/task-options.constants";
+import {
+  statusOptions,
+  priorityOptions,
+} from "../constants/task-options.constants";
+import { InlineSelect } from "./task-controls";
 
 export function TaskDetailScreen({ taskId }: { taskId: string }) {
   const { accessToken, currentUser, sessionVersion, getRequestToken } =
@@ -204,50 +208,34 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
                 : "Off"}
             </p>
             <div className="flex flex-wrap items-end gap-3">
-              <label className="text-sm">
-                Status
-                <select
-                  className="ml-2 rounded-md border border-slate-300 px-3 py-2"
-                  value={task.status}
-                  disabled={!task.permissions.canUpdate || busy}
-                  onChange={(event) =>
-                    void change(() =>
-                      updateTaskStatus(accessToken, task.id, {
-                        status: event.target.value as TaskStatus,
-                      }),
-                    )
-                  }
-                >
-                  {statusOptions.map((value) => (
-                    <option key={value} value={value}>
-                      {value.toLowerCase().replaceAll("_", " ")}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="text-sm">
-                Priority
-                <select
-                  className="ml-2 rounded-md border border-slate-300 px-3 py-2"
-                  value={task.priority}
-                  disabled={!task.permissions.canUpdate || busy}
-                  onChange={(event) =>
-                    void change(() =>
-                      updateTask(accessToken, task.id, {
-                        priority: event.target.value as TaskPriority,
-                      }),
-                    )
-                  }
-                >
-                  {(["LOW", "MEDIUM", "HIGH", "URGENT"] as const).map(
-                    (value) => (
-                      <option key={value} value={value}>
-                        {value.toLowerCase()}
-                      </option>
-                    ),
-                  )}
-                </select>
-              </label>
+              <InlineSelect
+                label="Status"
+                wrapperClassName="min-w-40 flex-1"
+                value={task.status}
+                disabled={!task.permissions.canUpdate || busy}
+                options={statusOptions}
+                onChange={(value) =>
+                  void change(() =>
+                    updateTaskStatus(accessToken, task.id, {
+                      status: value as TaskStatus,
+                    }),
+                  )
+                }
+              />
+              <InlineSelect
+                label="Priority"
+                wrapperClassName="min-w-40 flex-1"
+                value={task.priority}
+                disabled={!task.permissions.canUpdate || busy}
+                options={priorityOptions}
+                onChange={(value) =>
+                  void change(() =>
+                    updateTask(accessToken, task.id, {
+                      priority: value as TaskPriority,
+                    }),
+                  )
+                }
+              />
               <button
                 type="button"
                 className="rounded-md border border-slate-300 px-3 py-2 text-sm"

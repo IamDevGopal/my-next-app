@@ -1,6 +1,20 @@
 "use client";
 
-import { ArrowUpRight, Compass, Inbox, LayoutGrid, ListTodo, Loader2, MessageSquare, Plus, RefreshCcw, Settings2, ShieldCheck, UsersRound, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Compass,
+  Inbox,
+  LayoutGrid,
+  ListTodo,
+  Loader2,
+  MessageSquare,
+  Plus,
+  RefreshCcw,
+  Settings2,
+  ShieldCheck,
+  UsersRound,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
@@ -57,17 +71,32 @@ export function TeamsWorkspace({
   const location = useWorkspaceLocation();
   const requestedTeamId = readWorkspaceId(location.params?.get("team") ?? null);
   const requestedView = location.params?.get("view");
-  const workspaceView = requestedView === "inbox" || requestedView === "discover" ? requestedView : "workspaces";
+  const workspaceView =
+    requestedView === "inbox" || requestedView === "discover"
+      ? requestedView
+      : "workspaces";
   const requestedTab = location.params?.get("tab") ?? "overview";
-  const teamTab = ["overview", "tasks", "chat", "members", "access", "settings"].includes(requestedTab) ? requestedTab : "overview";
+  const teamTab = [
+    "overview",
+    "tasks",
+    "chat",
+    "members",
+    "access",
+    "settings",
+  ].includes(requestedTab)
+    ? requestedTab
+    : "overview";
   const accountKey = sessionVersion ?? accessToken;
   const [status, setStatus] = useState<TeamLoadStatus>("idle");
   const [teams, setTeams] = useState<TeamSummaryData[]>([]);
   const [teamsPageInfo, setTeamsPageInfo] = useState<PageInfoData | null>(null);
   const [isLoadingMoreTeams, setIsLoadingMoreTeams] = useState(false);
   const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
-  const [selectedTeamState, setSelectedTeam] = useState<TeamDetailData | null>(null);
-  const selectedTeam = selectedTeamState?.id === requestedTeamId ? selectedTeamState : null;
+  const [selectedTeamState, setSelectedTeam] = useState<TeamDetailData | null>(
+    null,
+  );
+  const selectedTeam =
+    selectedTeamState?.id === requestedTeamId ? selectedTeamState : null;
   const [loadingTeamId, setLoadingTeamId] = useState<string | null>(null);
   const [receivedInvites, setReceivedInvites] = useState<TeamInviteData[]>([]);
   const [invites, setInvites] = useState<TeamInviteData[]>([]);
@@ -455,53 +484,479 @@ export function TeamsWorkspace({
     await loadTeamDetail(selectedTeamId, scope);
   }
 
-
   const teamTabs = [
     { value: "overview", label: "Overview", icon: LayoutGrid },
     { value: "tasks", label: "Tasks", icon: ListTodo },
     { value: "chat", label: "Chat", icon: MessageSquare },
     { value: "members", label: "Members", icon: UsersRound },
-    ...(canInviteMembers ? [{ value: "access", label: "Invites & access", icon: ShieldCheck }] : []),
-    ...(canEditTeamSettings ? [{ value: "settings", label: "Settings", icon: Settings2 }] : []),
-  ].map(tab => ({ ...tab, href: location.href({ tab: tab.value }) }));
+    ...(canInviteMembers
+      ? [{ value: "access", label: "Invites & access", icon: ShieldCheck }]
+      : []),
+    ...(canEditTeamSettings
+      ? [{ value: "settings", label: "Settings", icon: Settings2 }]
+      : []),
+  ].map((tab) => ({ ...tab, href: location.href({ tab: tab.value }) }));
 
-  return <section className="workspace-panel min-w-0 overflow-hidden">
-    <div className="workspace-toolbar"><div><h2 className="workspace-title">Team spaces</h2><p className="workspace-description">Work with your people. Keep each team&apos;s context together.</p></div><Button variant="primary" onClick={() => setIsCreateTeamOpen(true)}><Plus className="size-4" />Create team</Button></div>
-    <WorkspaceTabs label="Team workspace sections" active={workspaceView} items={[
-      { value: "workspaces", label: "My teams", icon: UsersRound, href: location.href({ view: null }) },
-      { value: "inbox", label: "Invitations & requests", icon: Inbox, count: receivedInvites.filter(invite => invite.status === "PENDING").length, href: location.href({ view: "inbox" }) },
-      { value: "discover", label: "Discover teams", icon: Compass, href: location.href({ view: "discover" }) },
-    ]} />
-    {message ? <div className="p-4"><Feedback>{message}</Feedback></div> : null}
-    {workspaceView === "inbox" ? <div className="space-y-6 p-4 sm:p-6">
-      <header><h3 className="workspace-title">Your team inbox</h3><p className="workspace-description">Review invitations and follow the join requests you have sent.</p></header>
-      {receivedInvites.length ? <ReceivedInvitesPanel accessToken={accessToken} currentTime={inviteDisplayTime} invites={receivedInvites} onChanged={async () => { if (renderScope !== accountScopeRef.current) return; await loadReceivedInvites(renderScope); await loadTeams(renderScope); }} /> : <div className="rounded-xl border border-dashed border-border p-8 text-center"><Inbox className="mx-auto mb-3 size-7 text-slate-300" /><p className="text-sm font-medium">No team invitations</p><p className="mt-1 text-sm text-muted">Invitations from other teams will appear here.</p></div>}
-      <MyJoinRequestsPanel accessToken={accessToken} isLoading={isMyJoinRequestsLoading} joinRequests={myJoinRequests} key={renderScope} pageInfo={myJoinRequestsPageInfo} onCancelled={request => {
-        if (renderScope !== accountScopeRef.current) return;
-        myJoinRequestsRequestRef.current += 1; setIsMyJoinRequestsLoading(false);
-        setMyJoinRequests(current => current.map(item => item.id === request.id ? request : item));
-        discoveryRequestRef.current += 1; setIsDiscoverLoading(false);
-        setDiscoverableTeams(current => current.map(team => team.pendingJoinRequestId === request.id ? { ...team, pendingJoinRequestId: null } : team));
-      }} onLoadMore={async () => { if (renderScope !== accountScopeRef.current || isMyJoinRequestsLoading || !myJoinRequestsPageInfo?.hasNextPage) return; await loadMyJoinRequests({ append: true, cursor: myJoinRequestsPageInfo.nextCursor }, renderScope); }} />
-    </div> : workspaceView === "discover" ? <div className="p-4 sm:p-6"><DiscoverTeamsPanel accessToken={accessToken} isLoading={isDiscoverLoading} pageInfo={discoverPageInfo} teams={discoverableTeams} onChanged={async () => { if (renderScope !== accountScopeRef.current) return; await loadDiscoverableTeams({ query: discoverQuery }, renderScope); await loadMyJoinRequests({}, renderScope); }} onLoadMore={async () => { if (renderScope !== accountScopeRef.current) return; await loadDiscoverableTeams({ append: true, cursor: discoverPageInfo?.nextCursor, query: discoverQuery }, renderScope); }} onSearch={async query => { if (renderScope !== accountScopeRef.current) return; setDiscoverQuery(query); await loadDiscoverableTeams({ query }, renderScope); }} /></div> :
-    <div className="grid min-h-[32rem] min-w-0 lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <aside aria-label="Your teams" className="min-w-0 border-b border-border bg-surface-muted/40 p-4 lg:border-b-0 lg:border-r"><div className="mb-3 flex items-center justify-between"><h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Your workspaces</h3><Button variant="ghost" className="size-9 min-h-9 px-0" aria-label="Refresh teams" title="Refresh teams" onClick={() => void refreshSelectedTeam(renderScope)}><RefreshCcw className="size-4" /></Button></div><TeamList isLoading={status === "loading"} onSelect={selectTeam} onCreate={() => setIsCreateTeamOpen(true)} selectedTeamId={selectedTeamId} teams={teams} />{teamsPageInfo?.hasNextPage ? <Button className="mt-4 w-full" disabled={isLoadingMoreTeams || status === "loading"} onClick={() => void loadTeams(renderScope, teamsPageInfo.nextCursor)}>{isLoadingMoreTeams ? "Loading…" : "Load more teams"}</Button> : null}</aside>
-      <div className="min-w-0">
-        {status === "error" ? <div className="p-6"><EmptyState icon={<X className="size-5" />} title="Teams could not load" text="Refresh the workspace to try again." /></div> : selectedTeam ? <>
-          <header className="flex flex-wrap items-center gap-4 p-5 sm:p-6"><span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary"><UsersRound className="size-6" /></span><div className="min-w-0 flex-1"><h3 className="break-words text-xl font-semibold tracking-tight">{selectedTeam.name}</h3><p className="mt-1 text-xs text-muted">{selectedTeam.membersCount} members<span className="mx-2 text-slate-300">/</span><span className="capitalize">{selectedTeam.currentUserRole.toLowerCase()}</span></p></div><span className="rounded-full border border-border px-2.5 py-1 text-xs font-medium capitalize text-muted">{selectedTeam.status.toLowerCase()}</span></header>
-          <WorkspaceTabs label="Selected team sections" active={teamTab} items={teamTabs} />
-          <div className="min-w-0 p-4 sm:p-6">
-            {teamTab === "overview" ? <div className="space-y-6"><div><h4 className="text-sm font-semibold">About this workspace</h4><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-muted">{selectedTeam.description || "Your team's shared space for tasks, conversations and collaboration."}</p></div><div className="grid gap-3 sm:grid-cols-3">{[{ tab: "tasks", title: "Team tasks", description: "Plan work and track progress", icon: ListTodo }, { tab: "chat", title: "Team chat", description: "Keep the conversation going", icon: MessageSquare }, { tab: "members", title: "People", description: "Meet your collaborators", icon: UsersRound }].map(item => <Link key={item.tab} href={location.href({ tab: item.tab })} scroll={false} className="group rounded-xl border border-border bg-surface p-4 transition hover:border-emerald-200 hover:bg-primary-soft/40"><item.icon className="mb-5 size-5 text-primary" /><div className="flex items-center justify-between gap-2"><h4 className="text-sm font-semibold">{item.title}</h4><ArrowUpRight className="size-4 text-slate-400 group-hover:text-primary" /></div><p className="mt-1 text-xs leading-5 text-muted">{item.description}</p></Link>)}</div><dl className="grid gap-4 rounded-xl bg-surface-muted p-4 text-sm sm:grid-cols-2"><div><dt className="text-xs text-muted">Workspace owner</dt><dd className="mt-1 font-medium">{selectedTeam.owner.name}</dd></div><div><dt className="text-xs text-muted">Visibility</dt><dd className="mt-1 font-medium capitalize">{selectedTeam.visibility.toLowerCase()}</dd></div></dl></div> : null}
-            {teamTab === "tasks" ? <TeamTasksPanel accessToken={accessToken} currentUserId={currentUserId} currentUserRole={selectedTeam.currentUserRole} teamId={selectedTeam.id} teamName={selectedTeam.name} /> : null}
-            {teamTab === "chat" ? selectedTeam.status === "ACTIVE" ? <TeamChatPanel accessToken={accessToken} teamId={selectedTeam.id} teamName={selectedTeam.name} currentUserId={currentUserId} /> : <Feedback tone="neutral">Chat is unavailable while the team is inactive.</Feedback> : null}
-            {teamTab === "members" ? <TeamMembersPanel key={renderScope + ":" + selectedTeam.id} accessToken={accessToken} canManage={canManageMembers} currentUserRole={selectedTeam.currentUserRole} isUserOnline={isUserOnline} onLeft={() => void handleTeamDeleted(renderScope, selectedTeam.id)} onMembershipChanged={() => loadTeamDetail(selectedTeam.id, renderScope, { preserveOnError: true })} onTeamUpdated={team => handleTeamUpdated(team, renderScope)} teamId={selectedTeam.id} /> : null}
-            {teamTab === "access" && canInviteMembers ? <div className="space-y-6"><TeamInvitePanel accessToken={accessToken} canInvite={canInviteMembers} canRevoke={canRevokeInvites} currentTime={inviteDisplayTime} invites={invites} teamId={selectedTeam.id} onInviteCreated={invite => { if (renderScope === accountScopeRef.current) setInvites(current => [invite, ...current]); }} onInviteRevoked={inviteId => { if (renderScope === accountScopeRef.current) setInvites(current => current.filter(invite => invite.id !== inviteId)); }} />{canManageMembers ? <JoinRequestsPanel accessToken={accessToken} canManage={canManageMembers} joinRequests={joinRequests} key={renderScope + ":" + selectedTeam.id} teamId={selectedTeam.id} onReviewed={request => { if (renderScope !== accountScopeRef.current || selectedTeamIdRef.current !== selectedTeam.id) return; teamDetailRequestRef.current += 1; setJoinRequests(current => current.map(item => item.id === request.id ? request : item)); }} onChanged={() => loadTeamDetail(selectedTeam.id, renderScope, { preserveOnError: true })} /> : null}</div> : null}
-            {teamTab === "settings" && canEditTeamSettings ? <TeamOverview accessToken={accessToken} canEdit={canEditTeamSettings} canDelete={canManageMembers} key={selectedTeam.id} onDeleted={() => void handleTeamDeleted(renderScope, selectedTeam.id)} onUpdated={team => handleTeamUpdated(team, renderScope)} team={selectedTeam} /> : null}
-            {(teamTab === "settings" && !canEditTeamSettings) || (teamTab === "access" && !canInviteMembers) ? <Feedback tone="neutral">Your role does not provide access to this section.</Feedback> : null}
-          </div>
-        </> : selectedTeamId && loadingTeamId === selectedTeamId ? <div role="status" className="workspace-empty"><Loader2 className="size-6 animate-spin text-primary" /><p className="text-sm text-muted">Opening workspace…</p></div> : selectedTeamId ? <div className="p-6"><EmptyState icon={<X className="size-5" />} title="Team unavailable" text="Your access may have changed. Refresh or choose another team." /></div> : status === "loading" ? <div role="status" className="workspace-empty"><Loader2 className="size-6 animate-spin text-primary" /><p className="text-sm text-muted">Loading your workspaces…</p></div> : <div className="workspace-empty"><span className="flex size-16 items-center justify-center rounded-2xl bg-primary-soft text-primary"><UsersRound className="size-7" /></span><h3 className="mt-2 text-lg font-semibold">{teams.length ? "Choose your workspace" : "Great work starts with a team"}</h3><p className="max-w-sm text-sm leading-6 text-muted">{teams.length ? "Select a team to find its tasks, conversations, people and settings in one organized space." : "Create a team or discover an existing one to start collaborating."}</p>{!teams.length ? <Button variant="primary" onClick={() => setIsCreateTeamOpen(true)}><Plus className="size-4" />Create a team</Button> : null}</div>}
+  return (
+    <section className="workspace-panel min-w-0 overflow-hidden">
+      <div className="workspace-toolbar">
+        <div>
+          <h2 className="workspace-title">Team spaces</h2>
+          <p className="workspace-description">
+            Work with your people. Keep each team&apos;s context together.
+          </p>
+        </div>
+        <Button variant="primary" onClick={() => setIsCreateTeamOpen(true)}>
+          <Plus className="size-4" />
+          Create team
+        </Button>
       </div>
-    </div>}
-    <CreateTeamDialog accessToken={accessToken} isOpen={isCreateTeamOpen} onClose={() => setIsCreateTeamOpen(false)} onCreated={team => handleTeamCreated(team, renderScope)} />
-  </section>;
+      <WorkspaceTabs
+        label="Team workspace sections"
+        active={workspaceView}
+        items={[
+          {
+            value: "workspaces",
+            label: "My teams",
+            icon: UsersRound,
+            href: location.href({ view: null }),
+          },
+          {
+            value: "inbox",
+            label: "Invitations & requests",
+            icon: Inbox,
+            count: receivedInvites.filter(
+              (invite) => invite.status === "PENDING",
+            ).length,
+            href: location.href({ view: "inbox" }),
+          },
+          {
+            value: "discover",
+            label: "Discover teams",
+            icon: Compass,
+            href: location.href({ view: "discover" }),
+          },
+        ]}
+      />
+      {message ? (
+        <div className="p-4">
+          <Feedback>{message}</Feedback>
+        </div>
+      ) : null}
+      {workspaceView === "inbox" ? (
+        <div className="space-y-6 p-4 sm:p-6">
+          <header>
+            <h3 className="workspace-title">Your team inbox</h3>
+            <p className="workspace-description">
+              Review invitations and follow the join requests you have sent.
+            </p>
+          </header>
+          {receivedInvites.length ? (
+            <ReceivedInvitesPanel
+              accessToken={accessToken}
+              currentTime={inviteDisplayTime}
+              invites={receivedInvites}
+              onChanged={async () => {
+                if (renderScope !== accountScopeRef.current) return;
+                await loadReceivedInvites(renderScope);
+                await loadTeams(renderScope);
+              }}
+            />
+          ) : (
+            <div className="rounded-xl border border-dashed border-border p-8 text-center">
+              <Inbox className="mx-auto mb-3 size-7 text-slate-300" />
+              <p className="text-sm font-medium">No team invitations</p>
+              <p className="mt-1 text-sm text-muted">
+                Invitations from other teams will appear here.
+              </p>
+            </div>
+          )}
+          <MyJoinRequestsPanel
+            accessToken={accessToken}
+            isLoading={isMyJoinRequestsLoading}
+            joinRequests={myJoinRequests}
+            key={renderScope}
+            pageInfo={myJoinRequestsPageInfo}
+            onCancelled={(request) => {
+              if (renderScope !== accountScopeRef.current) return;
+              myJoinRequestsRequestRef.current += 1;
+              setIsMyJoinRequestsLoading(false);
+              setMyJoinRequests((current) =>
+                current.map((item) =>
+                  item.id === request.id ? request : item,
+                ),
+              );
+              discoveryRequestRef.current += 1;
+              setIsDiscoverLoading(false);
+              setDiscoverableTeams((current) =>
+                current.map((team) =>
+                  team.pendingJoinRequestId === request.id
+                    ? { ...team, pendingJoinRequestId: null }
+                    : team,
+                ),
+              );
+            }}
+            onLoadMore={async () => {
+              if (
+                renderScope !== accountScopeRef.current ||
+                isMyJoinRequestsLoading ||
+                !myJoinRequestsPageInfo?.hasNextPage
+              )
+                return;
+              await loadMyJoinRequests(
+                { append: true, cursor: myJoinRequestsPageInfo.nextCursor },
+                renderScope,
+              );
+            }}
+          />
+        </div>
+      ) : workspaceView === "discover" ? (
+        <div className="p-4 sm:p-6">
+          <DiscoverTeamsPanel
+            accessToken={accessToken}
+            isLoading={isDiscoverLoading}
+            pageInfo={discoverPageInfo}
+            teams={discoverableTeams}
+            onChanged={async () => {
+              if (renderScope !== accountScopeRef.current) return;
+              await loadDiscoverableTeams(
+                { query: discoverQuery },
+                renderScope,
+              );
+              await loadMyJoinRequests({}, renderScope);
+            }}
+            onLoadMore={async () => {
+              if (renderScope !== accountScopeRef.current) return;
+              await loadDiscoverableTeams(
+                {
+                  append: true,
+                  cursor: discoverPageInfo?.nextCursor,
+                  query: discoverQuery,
+                },
+                renderScope,
+              );
+            }}
+            onSearch={async (query) => {
+              if (renderScope !== accountScopeRef.current) return;
+              setDiscoverQuery(query);
+              await loadDiscoverableTeams({ query }, renderScope);
+            }}
+          />
+        </div>
+      ) : (
+        <div className="min-h-[32rem] min-w-0">
+          <aside
+            aria-label="Your teams"
+            className="min-w-0 border-b border-border bg-surface-muted/40 p-4 sm:p-6"
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
+                Your workspaces
+              </h3>
+              <Button
+                variant="ghost"
+                className="size-9 min-h-9 px-0"
+                aria-label="Refresh teams"
+                title="Refresh teams"
+                onClick={() => void refreshSelectedTeam(renderScope)}
+              >
+                <RefreshCcw className="size-4" />
+              </Button>
+            </div>
+            <TeamList
+              isLoading={status === "loading"}
+              onSelect={selectTeam}
+              onCreate={() => setIsCreateTeamOpen(true)}
+              selectedTeamId={selectedTeamId}
+              teams={teams}
+            />
+            {teamsPageInfo?.hasNextPage ? (
+              <Button
+                className="mt-4 w-full"
+                disabled={isLoadingMoreTeams || status === "loading"}
+                onClick={() =>
+                  void loadTeams(renderScope, teamsPageInfo.nextCursor)
+                }
+              >
+                {isLoadingMoreTeams ? "Loading…" : "Load more teams"}
+              </Button>
+            ) : null}
+          </aside>
+          <div className="min-w-0">
+            {status === "error" ? (
+              <div className="p-6">
+                <EmptyState
+                  icon={<X className="size-5" />}
+                  title="Teams could not load"
+                  text="Refresh the workspace to try again."
+                />
+              </div>
+            ) : selectedTeam ? (
+              <>
+                <header className="flex flex-wrap items-center gap-4 p-5 sm:p-6">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                    <UsersRound className="size-6" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="break-words text-xl font-semibold tracking-tight">
+                      {selectedTeam.name}
+                    </h3>
+                    <p className="mt-1 text-xs text-muted">
+                      {selectedTeam.membersCount} members
+                      <span className="mx-2 text-slate-300">/</span>
+                      <span className="capitalize">
+                        {selectedTeam.currentUserRole.toLowerCase()}
+                      </span>
+                    </p>
+                  </div>
+                  <span className="rounded-full border border-border px-2.5 py-1 text-xs font-medium capitalize text-muted">
+                    {selectedTeam.status.toLowerCase()}
+                  </span>
+                </header>
+                <WorkspaceTabs
+                  label="Selected team sections"
+                  active={teamTab}
+                  items={teamTabs}
+                />
+                <div className="min-w-0 p-4 sm:p-6">
+                  {teamTab === "overview" ? (
+                    <div className="space-y-6">
+                      <div>
+                        <h4 className="text-sm font-semibold">
+                          About this workspace
+                        </h4>
+                        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-muted">
+                          {selectedTeam.description ||
+                            "Your team's shared space for tasks, conversations and collaboration."}
+                        </p>
+                      </div>
+                      <div className="grid gap-3 sm:grid-cols-3">
+                        {[
+                          {
+                            tab: "tasks",
+                            title: "Team tasks",
+                            description: "Plan work and track progress",
+                            icon: ListTodo,
+                          },
+                          {
+                            tab: "chat",
+                            title: "Team chat",
+                            description: "Keep the conversation going",
+                            icon: MessageSquare,
+                          },
+                          {
+                            tab: "members",
+                            title: "People",
+                            description: "Meet your collaborators",
+                            icon: UsersRound,
+                          },
+                        ].map((item) => (
+                          <Link
+                            key={item.tab}
+                            href={location.href({ tab: item.tab })}
+                            scroll={false}
+                            className="group rounded-xl border border-border bg-surface p-4 transition hover:border-emerald-200 hover:bg-primary-soft/40"
+                          >
+                            <item.icon className="mb-5 size-5 text-primary" />
+                            <div className="flex items-center justify-between gap-2">
+                              <h4 className="text-sm font-semibold">
+                                {item.title}
+                              </h4>
+                              <ArrowUpRight className="size-4 text-slate-400 group-hover:text-primary" />
+                            </div>
+                            <p className="mt-1 text-xs leading-5 text-muted">
+                              {item.description}
+                            </p>
+                          </Link>
+                        ))}
+                      </div>
+                      <dl className="grid gap-4 rounded-xl bg-surface-muted p-4 text-sm sm:grid-cols-2">
+                        <div>
+                          <dt className="text-xs text-muted">
+                            Workspace owner
+                          </dt>
+                          <dd className="mt-1 font-medium">
+                            {selectedTeam.owner.name}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs text-muted">Visibility</dt>
+                          <dd className="mt-1 font-medium capitalize">
+                            {selectedTeam.visibility.toLowerCase()}
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
+                  ) : null}
+                  {teamTab === "tasks" ? (
+                    <TeamTasksPanel
+                      accessToken={accessToken}
+                      currentUserId={currentUserId}
+                      currentUserRole={selectedTeam.currentUserRole}
+                      teamId={selectedTeam.id}
+                      teamName={selectedTeam.name}
+                    />
+                  ) : null}
+                  {teamTab === "chat" ? (
+                    selectedTeam.status === "ACTIVE" ? (
+                      <TeamChatPanel
+                        accessToken={accessToken}
+                        teamId={selectedTeam.id}
+                        teamName={selectedTeam.name}
+                        currentUserId={currentUserId}
+                      />
+                    ) : (
+                      <Feedback tone="neutral">
+                        Chat is unavailable while the team is inactive.
+                      </Feedback>
+                    )
+                  ) : null}
+                  {teamTab === "members" ? (
+                    <TeamMembersPanel
+                      key={renderScope + ":" + selectedTeam.id}
+                      accessToken={accessToken}
+                      canManage={canManageMembers}
+                      currentUserRole={selectedTeam.currentUserRole}
+                      isUserOnline={isUserOnline}
+                      onLeft={() =>
+                        void handleTeamDeleted(renderScope, selectedTeam.id)
+                      }
+                      onMembershipChanged={() =>
+                        loadTeamDetail(selectedTeam.id, renderScope, {
+                          preserveOnError: true,
+                        })
+                      }
+                      onTeamUpdated={(team) =>
+                        handleTeamUpdated(team, renderScope)
+                      }
+                      teamId={selectedTeam.id}
+                    />
+                  ) : null}
+                  {teamTab === "access" && canInviteMembers ? (
+                    <div className="space-y-6">
+                      <TeamInvitePanel
+                        accessToken={accessToken}
+                        canInvite={canInviteMembers}
+                        canRevoke={canRevokeInvites}
+                        currentTime={inviteDisplayTime}
+                        invites={invites}
+                        teamId={selectedTeam.id}
+                        onInviteCreated={(invite) => {
+                          if (renderScope === accountScopeRef.current)
+                            setInvites((current) => [invite, ...current]);
+                        }}
+                        onInviteRevoked={(inviteId) => {
+                          if (renderScope === accountScopeRef.current)
+                            setInvites((current) =>
+                              current.filter(
+                                (invite) => invite.id !== inviteId,
+                              ),
+                            );
+                        }}
+                      />
+                      {canManageMembers ? (
+                        <JoinRequestsPanel
+                          accessToken={accessToken}
+                          canManage={canManageMembers}
+                          joinRequests={joinRequests}
+                          key={renderScope + ":" + selectedTeam.id}
+                          teamId={selectedTeam.id}
+                          onReviewed={(request) => {
+                            if (
+                              renderScope !== accountScopeRef.current ||
+                              selectedTeamIdRef.current !== selectedTeam.id
+                            )
+                              return;
+                            teamDetailRequestRef.current += 1;
+                            setJoinRequests((current) =>
+                              current.map((item) =>
+                                item.id === request.id ? request : item,
+                              ),
+                            );
+                          }}
+                          onChanged={() =>
+                            loadTeamDetail(selectedTeam.id, renderScope, {
+                              preserveOnError: true,
+                            })
+                          }
+                        />
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {teamTab === "settings" && canEditTeamSettings ? (
+                    <TeamOverview
+                      accessToken={accessToken}
+                      canEdit={canEditTeamSettings}
+                      canDelete={canManageMembers}
+                      key={selectedTeam.id}
+                      onDeleted={() =>
+                        void handleTeamDeleted(renderScope, selectedTeam.id)
+                      }
+                      onUpdated={(team) => handleTeamUpdated(team, renderScope)}
+                      team={selectedTeam}
+                    />
+                  ) : null}
+                  {(teamTab === "settings" && !canEditTeamSettings) ||
+                  (teamTab === "access" && !canInviteMembers) ? (
+                    <Feedback tone="neutral">
+                      Your role does not provide access to this section.
+                    </Feedback>
+                  ) : null}
+                </div>
+              </>
+            ) : selectedTeamId && loadingTeamId === selectedTeamId ? (
+              <div role="status" className="workspace-empty">
+                <Loader2 className="size-6 animate-spin text-primary" />
+                <p className="text-sm text-muted">Opening workspace…</p>
+              </div>
+            ) : selectedTeamId ? (
+              <div className="p-6">
+                <EmptyState
+                  icon={<X className="size-5" />}
+                  title="Team unavailable"
+                  text="Your access may have changed. Refresh or choose another team."
+                />
+              </div>
+            ) : status === "loading" ? (
+              <div role="status" className="workspace-empty">
+                <Loader2 className="size-6 animate-spin text-primary" />
+                <p className="text-sm text-muted">Loading your workspaces…</p>
+              </div>
+            ) : (
+              <div className="workspace-empty">
+                <span className="flex size-16 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+                  <UsersRound className="size-7" />
+                </span>
+                <h3 className="mt-2 text-lg font-semibold">
+                  {teams.length
+                    ? "Choose your workspace"
+                    : "Great work starts with a team"}
+                </h3>
+                <p className="max-w-sm text-sm leading-6 text-muted">
+                  {teams.length
+                    ? "Select a team to find its tasks, conversations, people and settings in one organized space."
+                    : "Create a team or discover an existing one to start collaborating."}
+                </p>
+                {!teams.length ? (
+                  <Button
+                    variant="primary"
+                    onClick={() => setIsCreateTeamOpen(true)}
+                  >
+                    <Plus className="size-4" />
+                    Create a team
+                  </Button>
+                ) : null}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      <CreateTeamDialog
+        accessToken={accessToken}
+        isOpen={isCreateTeamOpen}
+        onClose={() => setIsCreateTeamOpen(false)}
+        onCreated={(team) => handleTeamCreated(team, renderScope)}
+      />
+    </section>
+  );
 }

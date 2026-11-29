@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { Select } from "@/components/ui/select";
 import { formatEnum } from "../helpers/team-display.helper";
 
 export interface TextFieldProps {
@@ -45,21 +46,16 @@ export function SelectField({
   value,
 }: SelectFieldProps) {
   return (
-    <label className="block min-w-0 text-xs font-semibold text-muted">
-      {label}
-      <select
-        className="workspace-field mt-2"
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-        value={value}
-      >
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {formatEnum(option)}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      label={label}
+      disabled={disabled}
+      onChange={onChange}
+      value={value}
+      options={options.map((option) => ({
+        value: option,
+        label: formatEnum(option),
+      }))}
+    />
   );
 }
 
@@ -92,7 +88,9 @@ export function EmptyState({
         <div className="mx-auto flex size-11 items-center justify-center rounded-md bg-surface text-muted">
           {icon}
         </div>
-        <h3 className="mt-3 text-base font-semibold text-foreground">{title}</h3>
+        <h3 className="mt-3 text-base font-semibold text-foreground">
+          {title}
+        </h3>
         <p className="mt-1 max-w-sm text-sm text-muted">{text}</p>
         {actionLabel && onAction ? (
           <button
