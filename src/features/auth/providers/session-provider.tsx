@@ -10,6 +10,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { Loader2 } from "lucide-react";
+import { Brand } from "@/components/shell/brand";
 import { useRouter } from "next/navigation";
 import { getCurrentUser } from "@/features/users/api/users.api";
 import type { CurrentUserData } from "@/features/users/types/user.type";
@@ -176,27 +178,27 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-8">
         {state.status === "error" ? (
-          <section className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-            <h1 className="text-xl font-semibold text-slate-950">
+          <section className="w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-sm">
+            <h1 className="text-xl font-semibold text-foreground">
               Unable to load your workspace
             </h1>
-            <p role="alert" className="mt-2 text-sm leading-6 text-slate-600">
+            <p role="alert" className="mt-2 text-sm leading-6 text-muted">
               {state.message}
             </p>
             <button
               type="button"
-              className="mt-5 h-11 w-full rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800"
+              className="mt-5 h-11 w-full rounded-md bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover"
               onClick={() => setAttempt((previous) => previous + 1)}
             >
               Try again
             </button>
           </section>
         ) : (
-          <p role="status" className="text-sm text-slate-600">
+          <div className="flex flex-col items-center gap-6"><Brand /><Loader2 aria-hidden="true" className="size-6 animate-spin text-primary" /><p role="status" className="text-sm text-muted">
             {state.status === "anonymous"
               ? "Returning to sign in…"
               : "Loading your workspace…"}
-          </p>
+          </p></div>
         )}
       </main>
     );

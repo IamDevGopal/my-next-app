@@ -10,7 +10,7 @@ export interface OnlineIndicatorProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  ONLINE: "bg-emerald-500",
+  ONLINE: "bg-primary-soft0",
   AWAY: "bg-amber-400",
   BUSY: "bg-red-500",
   OFFLINE: "bg-neutral-400",

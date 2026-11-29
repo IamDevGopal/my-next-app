@@ -238,6 +238,7 @@ export function ProfileForm({
           className="min-w-0 space-y-5 border-0 p-0"
           disabled={isSubmitting}
         >
+          <div><h4 className="text-sm font-semibold">Personal & professional details</h4><p className="mt-1 text-xs leading-5 text-muted">Help your teammates recognize you and understand your work.</p></div>
           <div className="grid gap-4 md:grid-cols-2">
             <ProfileInput
               error={errors.name?.message}
@@ -305,7 +306,7 @@ export function ProfileForm({
               id="bio"
               aria-describedby={errors.bio?.message ? "bio-error" : undefined}
               aria-invalid={Boolean(errors.bio?.message)}
-              className="min-h-24 w-full resize-none rounded-md border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:ring-3 focus:ring-emerald-100"
+              className="workspace-field min-h-28 resize-y"
               placeholder="Short professional intro"
               {...register("bio")}
             />
@@ -326,12 +327,12 @@ export function ProfileForm({
 
           <div className="flex justify-end">
             <button
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
               disabled={isSubmitting || isAvatarSaving || !isDirty}
               type="submit"
             >
               <Save className="size-4" />
-              {isSubmitting ? "Saving" : "Save"}
+              {isSubmitting ? "Saving changes…" : "Save changes"}
             </button>
           </div>
         </fieldset>
@@ -357,7 +358,7 @@ function ProfileInput({ error, label, ...props }: ProfileInputProps) {
       </label>
       <input
         id={inputId}
-        className="h-10 w-full rounded-md border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:ring-3 focus:ring-emerald-100"
+        className="workspace-field"
         {...props}
         aria-describedby={error ? errorId : undefined}
         aria-invalid={Boolean(error)}

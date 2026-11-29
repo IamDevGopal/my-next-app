@@ -163,17 +163,17 @@ export function TeamInvitePanel({
   );
 
   return (
-    <section className="min-w-0 rounded-lg border border-slate-200 p-3 sm:p-4">
+    <section className="min-w-0 rounded-lg border border-border p-3 sm:p-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-semibold text-slate-950">Invites</h3>
+        <h3 className="text-base font-semibold text-foreground">Invites</h3>
         <UserPlus className="size-5 text-slate-400" />
       </div>
 
       {canInvite ? (
-        <div className="mt-4 rounded-md bg-slate-50 p-3">
+        <div className="mt-4 rounded-md bg-surface-muted p-3">
           <form className="flex gap-2" onSubmit={handleSearch}>
             <input
-              className="h-10 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-3 text-sm outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100"
+              className="h-10 min-w-0 flex-1 rounded-md border border-border bg-surface px-3 text-sm outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100"
               maxLength={80}
               onChange={(event) => {
                 searchControllerRef.current?.abort();
@@ -196,8 +196,8 @@ export function TeamInvitePanel({
               <button
                 className={`flex w-full min-w-0 items-center gap-2 rounded-md border p-2 text-left ${
                   selectedUser?.id === user.id
-                    ? "border-emerald-300 bg-emerald-50"
-                    : "border-slate-200 bg-white"
+                    ? "border-emerald-300 bg-primary-soft"
+                    : "border-border bg-surface"
                 }`}
                 key={user.id}
                 onClick={() => setSelectedUser(user)}
@@ -219,7 +219,7 @@ export function TeamInvitePanel({
               <RoleBadge role="VIEWER" size="md" />
             </div>
             <button
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-emerald-700 px-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-70"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-70"
               disabled={isBusy}
               onClick={() => void handleInvite()}
               type="button"
@@ -229,48 +229,48 @@ export function TeamInvitePanel({
             </button>
           </div>
           {message ? (
-            <p className="mt-2 text-xs font-medium text-slate-500">{message}</p>
+            <p className="mt-2 text-xs font-medium text-muted">{message}</p>
           ) : null}
         </div>
       ) : null}
 
       {canInvite && !canRevoke ? (
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-muted">
           Only the team owner can revoke pending invites.
         </p>
       ) : null}
       <div className="mt-4 space-y-2">
         {pendingInvites.map((invite) => (
           <div
-            className="flex min-w-0 items-center justify-between rounded-md border border-slate-200 bg-white p-3"
+            className="flex min-w-0 items-center justify-between rounded-md border border-border bg-surface p-3"
             key={invite.id}
           >
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-950">
+              <p className="truncate text-sm font-semibold text-foreground">
                 {invite.inviteeUser?.name ?? "Invited user"}
               </p>
               <div className="mt-0.5 flex items-center gap-2">
                 <RoleBadge role={invite.role} size="sm" />
                 <span className="text-xs text-slate-400">·</span>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-muted">
                   {formatEnum(invite.status)}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-muted">
                 Sent {formatInviteDate(invite.createdAt)}
                 {invite.expiresAt
                   ? ` · Expires ${formatInviteDate(invite.expiresAt)}`
                   : ""}
               </p>
               {invite.message ? (
-                <p className="mt-1 break-words text-xs text-slate-600">
+                <p className="mt-1 break-words text-xs text-muted">
                   {invite.message}
                 </p>
               ) : null}
             </div>
             {canRevoke ? (
               <button
-                className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-white text-rose-500 transition hover:bg-rose-50 disabled:opacity-60"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-surface text-rose-500 transition hover:bg-rose-50 disabled:opacity-60"
                 disabled={
                   revokingInviteId !== null ||
                   isInviteExpired(invite, currentTime)
@@ -289,9 +289,9 @@ export function TeamInvitePanel({
           </div>
         ))}
         {pendingInvites.length === 0 ? (
-          <div className="rounded-md border border-dashed border-slate-200 p-4 text-center">
+          <div className="rounded-md border border-dashed border-border p-4 text-center">
             <UserPlus className="mx-auto size-8 text-slate-300" />
-            <p className="mt-2 text-sm font-medium text-slate-500">
+            <p className="mt-2 text-sm font-medium text-muted">
               No pending invites
             </p>
             {canInvite ? (
@@ -303,19 +303,19 @@ export function TeamInvitePanel({
         ) : null}
       </div>
       {expiredInvites.length > 0 ? (
-        <div className="mt-4 rounded-md border border-slate-200 bg-slate-100/70 p-3">
+        <div className="mt-4 rounded-md border border-border bg-slate-100/70 p-3">
           <div className="flex items-center justify-between gap-3">
             <h4 className="text-sm font-semibold text-slate-700">
               Expired invites
             </h4>
-            <span className="rounded-md bg-slate-200 px-2 py-1 text-xs font-semibold text-slate-600">
+            <span className="rounded-md bg-slate-200 px-2 py-1 text-xs font-semibold text-muted">
               No actions available
             </span>
           </div>
           <div className="mt-3 space-y-2">
             {expiredInvites.map((invite) => (
               <article
-                className="rounded-md border border-slate-200 bg-white p-3"
+                className="rounded-md border border-border bg-surface p-3"
                 key={invite.id}
               >
                 <div className="flex min-w-0 items-start justify-between gap-3">
@@ -325,26 +325,26 @@ export function TeamInvitePanel({
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
                       <RoleBadge role={invite.role} size="sm" />
-                      <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">
+                      <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-muted">
                         Expired
                       </span>
                     </div>
                   </div>
-                  <span className="shrink-0 text-xs text-slate-500">
+                  <span className="shrink-0 text-xs text-muted">
                     Sent {formatInviteDate(invite.createdAt)}
                   </span>
                 </div>
                 {invite.message ? (
-                  <p className="mt-2 break-words text-sm text-slate-600">
+                  <p className="mt-2 break-words text-sm text-muted">
                     {invite.message}
                   </p>
                 ) : null}
                 {invite.expiresAt ? (
-                  <p className="mt-2 text-xs text-slate-500">
+                  <p className="mt-2 text-xs text-muted">
                     Expired {formatInviteDate(invite.expiresAt)}
                   </p>
                 ) : (
-                  <p className="mt-2 text-xs text-slate-500">
+                  <p className="mt-2 text-xs text-muted">
                     Expiry date unavailable
                   </p>
                 )}

@@ -1,7 +1,10 @@
 "use client";
 
-import { MessageCircle, MessageSquare } from "lucide-react";
+import { Inbox, MessageCircle, MessageSquare, ShieldOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
+import { useWorkspaceLocation } from "@/lib/navigation/use-workspace-location";
+import { readWorkspaceId } from "@/lib/navigation/workspace-id";
 import { Feedback } from "@/components/ui/feedback";
 import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
 import { getErrorMessage } from "@/lib/http/get-error-message";
@@ -18,7 +21,6 @@ interface ChatWorkspaceProps {
   isUserOnline: (userId: string) => boolean;
 }
 
-type ActiveView = "list" | "chat";
 
 export function ChatWorkspace({
   accessToken,
@@ -28,8 +30,10 @@ export function ChatWorkspace({
   const [chats, setChats] = useState<DirectChatSummaryData[]>([]);
   const [pageInfo, setPageInfo] = useState<PageInfoData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
-  const [activeView, setActiveView] = useState<ActiveView>("list");
+  const location = useWorkspaceLocation();
+  const selectedChatId = readWorkspaceId(location.params?.get("chat") ?? null);
+  const requestedView = location.params?.get("view");
+  const activeView = requestedView === "requests" || requestedView === "blocked" ? requestedView : "messages";
   const [message, setMessage] = useState<string | null>(null);
   const requests = useRef(0);
   const abort = useRef<AbortController | null>(null);
@@ -105,106 +109,31 @@ export function ChatWorkspace({
   }, [loadChats]);
 
   function handleSelectChat(chatId: string) {
-    setSelectedChatId(chatId);
+    location.update({ chat: chatId, view: null });
     setSelectedSummary(chats.find((chat) => chat.id === chatId) ?? null);
-    setActiveView("chat");
   }
 
   function handleBack() {
-    setActiveView("list");
-    setSelectedChatId(null);
+    location.update({ chat: null, view: null });
   }
 
-  const selectedChat = selectedSummary;
+  const selectedChat = chats.find(chat => chat.id === selectedChatId) ?? (selectedSummary?.id === selectedChatId ? selectedSummary : null);
 
-  return (
-    <section className="min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-      {/* Header */}
-      <div className="border-b border-slate-200 px-3 py-3 sm:px-5 sm:py-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
-              <MessageSquare className="size-4" />
-              {selectedChatId && activeView === "chat"
-                ? "Direct Chat"
-                : "Messages"}
-            </div>
-            <h2 className="mt-1 text-xl font-semibold text-slate-950">
-              {selectedChatId && activeView === "chat"
-                ? (selectedChat?.participant.name ?? "Chat")
-                : "Connect & Collaborate"}
-            </h2>
-          </div>
-          {message ? <Feedback>{message}</Feedback> : null}
-        </div>
+
+  return <section className="workspace-panel min-w-0 overflow-hidden">
+    <div className="workspace-toolbar"><div><h2 className="workspace-title">Your conversations</h2><p className="workspace-description">The right conversation, without the noise.</p></div></div>
+    <WorkspaceTabs label="Messaging sections" active={activeView} items={[
+      { value: "messages", label: "Messages", icon: MessageSquare, href: location.href({ view: null }) },
+      { value: "requests", label: "Chat requests", icon: Inbox, href: location.href({ view: "requests" }) },
+      { value: "blocked", label: "Blocked people", icon: ShieldOff, href: location.href({ view: "blocked" }) },
+    ]} />
+    {message ? <div className="p-4"><Feedback>{message}</Feedback></div> : null}
+    {activeView === "requests" ? <div className="p-4 sm:p-6"><ChatRequestPanel accessToken={accessToken} onChatCreated={handleChatCreated} onError={setMessage} /></div> : activeView === "blocked" ? <div className="p-4 sm:p-6"><UserBlocksPanel accessToken={accessToken} onError={setMessage} /></div> :
+    <div className="grid min-w-0 lg:grid-cols-[19rem_minmax(0,1fr)]">
+      <aside aria-label="Conversation list" className={(selectedChatId ? "hidden lg:block " : "block ") + "min-w-0 border-r border-border bg-surface-muted/30 p-4"}><DirectChatList chats={chats} hasMore={pageInfo?.hasNextPage ?? false} isLoading={isLoading} isRequestsLoading={false} selectedChatId={selectedChatId} isUserOnline={isUserOnline} onLoadMore={() => loadChats({ append: true, cursor: pageInfo?.nextCursor })} onRefresh={() => loadChats()} onSelect={handleSelectChat} /></aside>
+      <div className={(selectedChatId ? "block " : "hidden lg:block ") + "min-w-0"}>
+        {selectedChatId ? <MessageWindow key={selectedChatId} accessToken={accessToken} chatId={selectedChatId} currentUserId={currentUserId} participantName={selectedChat?.participant.name ?? "Conversation"} participantAvatar={selectedChat?.participant.avatarUrl ?? null} participantId={selectedChat?.participant.id ?? ""} canSend={!selectedChat || selectedChat.status === "ACTIVE"} onActivity={handleChatCreated} isUserOnline={isUserOnline} onBack={handleBack} onError={setMessage} /> : <div className="workspace-empty min-h-[32rem]"><span className="flex size-16 items-center justify-center rounded-2xl bg-primary-soft text-primary"><MessageCircle className="size-7" /></span><h3 className="mt-2 text-lg font-semibold">Make room for a conversation</h3><p className="max-w-sm text-sm leading-6 text-muted">Choose a conversation to pick up where you left off, or connect with someone new.</p><a href={location.href({ view: "requests" })} className="mt-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white">Start a conversation</a></div>}
       </div>
-
-      {/* Responsive layout shares one message screen and its effects. */}
-      <div className="grid min-w-0 gap-0 lg:grid-cols-[minmax(0,1fr)_2fr]">
-        <aside
-          className={`${activeView === "chat" && selectedChat ? "hidden lg:block" : "block"} min-w-0 space-y-4 border-r border-slate-200 p-3 sm:p-4`}
-        >
-          <DirectChatList
-            chats={chats}
-            hasMore={pageInfo?.hasNextPage ?? false}
-            isLoading={isLoading}
-            isRequestsLoading={false}
-            selectedChatId={selectedChatId}
-            isUserOnline={isUserOnline}
-            onLoadMore={() =>
-              loadChats({ append: true, cursor: pageInfo?.nextCursor })
-            }
-            onRefresh={() => loadChats()}
-            onSelect={handleSelectChat}
-          />
-          <UserBlocksPanel accessToken={accessToken} onError={setMessage} />
-        </aside>
-
-        <div
-          className={`${activeView === "chat" && selectedChat ? "block" : "hidden lg:block"} min-w-0`}
-        >
-          {activeView === "chat" && selectedChat ? (
-            <MessageWindow
-              key={selectedChat.id}
-              accessToken={accessToken}
-              chatId={selectedChat.id}
-              currentUserId={currentUserId}
-              participantName={selectedChat.participant.name}
-              participantAvatar={selectedChat.participant.avatarUrl}
-              participantId={selectedChat.participant.id}
-              canSend={selectedChat.status === "ACTIVE"}
-              onActivity={handleChatCreated}
-              isUserOnline={isUserOnline}
-              onBack={handleBack}
-              onError={setMessage}
-            />
-          ) : (
-            <div className="flex min-h-136 items-center justify-center p-6">
-              <div className="text-center">
-                <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-50">
-                  <MessageCircle className="size-7 text-emerald-500" />
-                </div>
-                <h3 className="mt-4 text-lg font-semibold text-slate-950">
-                  Select a conversation
-                </h3>
-                <p className="mt-2 max-w-sm text-sm text-slate-500">
-                  Choose a chat from the left to view messages, or send a new
-                  chat request to start a conversation.
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Chat Request Panel */}
-      <div className="border-t border-slate-200 p-3 sm:p-4">
-        <ChatRequestPanel
-          accessToken={accessToken}
-          onChatCreated={handleChatCreated}
-          onError={setMessage}
-        />
-      </div>
-    </section>
-  );
+    </div>}
+  </section>;
 }

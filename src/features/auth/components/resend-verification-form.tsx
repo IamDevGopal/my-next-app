@@ -59,7 +59,7 @@ export function ResendVerificationForm() {
           Dev verification token: {devToken}
           <br />
           <Link
-            className="font-semibold text-emerald-700 underline"
+            className="font-semibold text-primary underline"
             href={`/verify-email?token=${encodeURIComponent(devToken)}`}
           >
             Open verification page →

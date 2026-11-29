@@ -257,16 +257,16 @@ function TaskAssignmentsDialogContent({
 
   return (
     <TaskDialogShell label="Manage task assignments" onClose={onClose}>
-      <section className="w-full max-w-2xl rounded-lg bg-white shadow-xl">
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-4 py-4 sm:px-5">
+      <section className="w-full max-w-2xl rounded-lg bg-surface shadow-xl">
+        <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-4 sm:px-5">
           <div>
-            <h3 className="text-lg font-semibold text-slate-950">
+            <h3 className="text-lg font-semibold text-foreground">
               Task assignments
             </h3>
-            <p className="mt-1 text-sm text-slate-500">{task.title}</p>
+            <p className="mt-1 text-sm text-muted">{task.title}</p>
           </div>
           <button
-            className="inline-flex size-9 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+            className="inline-flex size-9 items-center justify-center rounded-md border border-border text-muted transition hover:bg-surface-muted"
             onClick={onClose}
             title="Close"
             type="button"
@@ -304,12 +304,12 @@ function TaskAssignmentsDialogContent({
             />
           ) : (
             <>
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <div className="rounded-lg border border-border bg-surface-muted p-4">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
                   {canAssign ? (
                     <input
                       aria-label="Search active team members"
-                      className="h-11 min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+                      className="h-11 min-w-0 flex-1 rounded-md border border-slate-300 bg-surface px-3 text-sm text-slate-800 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
                       onChange={(event) =>
                         setEligibleSearch(event.target.value)
                       }
@@ -350,7 +350,7 @@ function TaskAssignmentsDialogContent({
                     wrapperClassName="min-w-0 flex-1"
                   />
                   <button
-                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
+                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
                     disabled={
                       !canAssign ||
                       !selectedUserId ||
@@ -388,7 +388,7 @@ function TaskAssignmentsDialogContent({
                   </button>
                 ) : null}
 
-                <p className="mt-3 text-sm text-slate-500">
+                <p className="mt-3 text-sm text-muted">
                   {isPersonalTask
                     ? "Personal tasks stay with their creator. Assignments are available for team tasks."
                     : canAssign
@@ -401,19 +401,19 @@ function TaskAssignmentsDialogContent({
                 <div className="space-y-3">
                   {assignments.map((assignment) => (
                     <div
-                      className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between"
                       key={assignment.id}
                     >
                       <div className="min-w-0">
                         <TaskAssigneeChip assignment={assignment} />
-                        <p className="mt-2 text-xs text-slate-500">
+                        <p className="mt-2 text-xs text-muted">
                           Assigned by {assignment.assignedBy.name} on{" "}
                           {formatDateTime(assignment.assignedAt)}
                         </p>
                       </div>
                       {canAssign ? (
                         <button
-                          className="inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-white px-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-70"
+                          className="inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-surface px-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-70"
                           disabled={
                             isSubmitting ||
                             busyAssignmentId !== null ||

@@ -19,8 +19,8 @@ export function TaskMetaBlock({
   value: string;
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-md bg-slate-50 px-3 py-2.5">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-white text-slate-500">
+    <div className="flex min-w-0 items-center gap-3 rounded-md bg-surface-muted px-3 py-2.5">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-md bg-surface text-muted">
         {avatar ?? icon}
       </div>
       <div className="min-w-0">
@@ -37,7 +37,7 @@ export function TaskStatusBadge({ status }: { status: TaskStatus }) {
   const styles: Record<TaskStatus, string> = {
     TODO: "bg-slate-100 text-slate-700",
     IN_PROGRESS: "bg-sky-50 text-sky-700",
-    DONE: "bg-emerald-50 text-emerald-700",
+    DONE: "bg-primary-soft text-primary",
     CANCELLED: "bg-rose-50 text-rose-700",
   };
 
@@ -52,7 +52,7 @@ export function TaskStatusBadge({ status }: { status: TaskStatus }) {
 
 export function TaskPriorityBadge({ priority }: { priority: TaskPriority }) {
   const styles: Record<TaskPriority, string> = {
-    LOW: "bg-slate-100 text-slate-600",
+    LOW: "bg-slate-100 text-muted",
     MEDIUM: "bg-amber-50 text-amber-700",
     HIGH: "bg-orange-50 text-orange-700",
     URGENT: "bg-rose-50 text-rose-700",
@@ -88,7 +88,7 @@ export function TaskAssigneeChip({
       {user ? (
         <UserAvatar avatarUrl={user.avatarUrl} name={user.name} size="sm" />
       ) : (
-        <div className="flex size-7 items-center justify-center rounded-full bg-white text-slate-500">
+        <div className="flex size-7 items-center justify-center rounded-full bg-surface text-muted">
           <UsersRound className="size-3.5" />
         </div>
       )}

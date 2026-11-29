@@ -1,22 +1,5 @@
-import { env } from "@/config/env";
-
-interface AuthCardProps {
-  title: string;
-  subtitle: string;
-  children: React.ReactNode;
-}
+interface AuthCardProps { title: string; subtitle: string; children: React.ReactNode }
 
 export function AuthCard({ title, subtitle, children }: AuthCardProps) {
-  return (
-    <section className="w-full max-w-md rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="mb-6">
-        <p className="text-sm font-semibold text-emerald-700">
-          {env.NEXT_PUBLIC_APP_NAME}
-        </p>
-        <h1 className="mt-2 text-2xl font-semibold text-slate-950">{title}</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600">{subtitle}</p>
-      </div>
-      {children}
-    </section>
-  );
+  return <section className="w-full rounded-2xl border border-border bg-surface p-6 shadow-[0_8px_32px_-16px_#0f172a25] sm:p-9"><div className="mb-7"><h1 className="text-[1.65rem] font-semibold tracking-tight text-foreground">{title}</h1><p className="mt-2 text-sm leading-6 text-muted">{subtitle}</p></div>{children}</section>;
 }

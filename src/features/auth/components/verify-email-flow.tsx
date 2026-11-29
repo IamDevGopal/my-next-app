@@ -112,7 +112,7 @@ export function VerifyEmailFlow() {
         </FormMessage>
         <button
           type="button"
-          className="rounded-md bg-emerald-700 px-4 py-2 text-white"
+          className="rounded-md bg-primary px-4 py-2 text-white"
           onClick={() => setConfirmedToken(token)}
         >
           Verify and sign in to that account

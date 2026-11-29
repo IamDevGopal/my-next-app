@@ -1,5 +1,6 @@
 "use client";
 
+import { Laptop, LogOut, RefreshCcw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { listSessions } from "../api/auth.api";
@@ -73,7 +74,7 @@ export function ActiveSessionsPanel() {
 
   if (status === "loading") {
     return (
-      <div className="rounded-md border border-slate-200 bg-white p-6 text-sm text-slate-600">
+      <div className="rounded-md border border-border bg-surface p-6 text-sm text-muted">
         Loading active sessions…
       </div>
     );
@@ -83,20 +84,20 @@ export function ActiveSessionsPanel() {
     <div className="space-y-4">
       <header className="flex items-start justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-slate-950">
+          <h2 className="text-lg font-semibold text-foreground">
             Active sessions
           </h2>
-          <p className="mt-1 text-sm leading-6 text-slate-600">
+          <p className="mt-1 text-sm leading-6 text-muted">
             Devices currently signed in to your account. Revoking a session ends
             access from that device immediately.
           </p>
         </div>
         <button
-          className="rounded-md border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+          className="rounded-md border border-border px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-surface-muted"
           onClick={() => void load()}
           type="button"
         >
-          Refresh
+          <RefreshCcw aria-hidden="true" className="mr-2 inline size-4" />Refresh
         </button>
       </header>
 
@@ -107,7 +108,7 @@ export function ActiveSessionsPanel() {
       ) : null}
 
       {sessions.length === 0 ? (
-        <p className="rounded-md border border-slate-200 bg-white px-4 py-6 text-center text-sm text-slate-600">
+        <p className="rounded-md border border-border bg-surface px-4 py-6 text-center text-sm text-muted">
           No active sessions found.
         </p>
       ) : (
@@ -115,20 +116,20 @@ export function ActiveSessionsPanel() {
           {sessions.map((session) => (
             <li
               key={session.id}
-              className="flex flex-col gap-3 rounded-md border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between"
             >
-              <div className="min-w-0 space-y-1">
+              <Laptop aria-hidden="true" className="size-6 shrink-0 text-primary" /><div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold text-slate-950">
+                  <span className="text-sm font-semibold text-foreground">
                     {session.deviceName ?? "Unknown device"}
                   </span>
                   {session.isCurrent ? (
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-primary">
                       This device
                     </span>
                   ) : null}
                 </div>
-                <p className="truncate text-xs text-slate-500">
+                <p className="truncate text-xs text-muted">
                   {session.ipAddress ?? "Unknown IP"} ·{" "}
                   {formatDate(session.createdAt)}
                 </p>
@@ -144,7 +145,7 @@ export function ActiveSessionsPanel() {
                 onClick={() => void handleRevoke(session)}
                 type="button"
               >
-                {revokingId === session.id
+                <LogOut aria-hidden="true" className="mr-2 inline size-3.5" />{revokingId === session.id
                   ? "Revoking…"
                   : session.isCurrent
                     ? "Sign out this device"

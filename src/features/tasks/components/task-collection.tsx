@@ -250,26 +250,26 @@ export function TaskCollection({
 
   return (
     <section
-      className={`min-w-0 rounded-lg border border-slate-200 ${
-        compact ? "p-3 sm:p-4" : "p-4 sm:p-5"
+      className={`min-w-0 rounded-xl border border-border ${
+        compact ? "p-3 sm:p-4" : "p-0 border-0"
       }`}
     >
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-lg font-semibold text-slate-950">{heading}</h3>
+            <h3 className="text-lg font-semibold text-foreground">{heading}</h3>
             {scope === "TEAM" && team ? (
               <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
                 {formatEnum(team.role ?? "VIEWER")}
               </span>
             ) : null}
           </div>
-          <p className="mt-1 text-sm text-slate-500">{subheading}</p>
+          <p className="mt-1 text-sm text-muted">{subheading}</p>
         </div>
 
         <div className="flex flex-col gap-2 min-[360px]:flex-row">
           <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-70"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-slate-300 bg-surface px-4 text-sm font-semibold text-slate-800 transition hover:bg-surface-muted disabled:opacity-70"
             disabled={isRefreshing || status === "loading"}
             onClick={() => void refreshTasks()}
             type="button"
@@ -282,7 +282,7 @@ export function TaskCollection({
             Refresh
           </button>
           <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
             disabled={!canCreateTask || emptyTeamContext}
             onClick={() => {
               setEditingTask(null);
@@ -297,14 +297,14 @@ export function TaskCollection({
       </div>
 
       {scope === "TEAM" && team?.role === "VIEWER" ? (
-        <div className="mt-4 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+        <div className="mt-4 rounded-md border border-border bg-surface-muted px-4 py-3 text-sm text-slate-700">
           You can review team tasks here, but changes stay disabled because this
           membership is read-only.
         </div>
       ) : null}
 
       <form
-        className="mt-4 grid gap-3 rounded-lg bg-slate-50 p-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.75fr)_minmax(0,0.75fr)_minmax(0,0.8fr)]"
+        className="mt-5 grid gap-3 rounded-xl border border-border bg-surface-muted/60 p-4 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.75fr)_minmax(0,0.75fr)_minmax(0,0.8fr)]"
         onSubmit={(event) => {
           event.preventDefault();
           setAppliedFilters({
@@ -315,9 +315,9 @@ export function TaskCollection({
           });
         }}
       >
-        <label className="min-w-0 text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <label className="min-w-0 text-xs font-semibold uppercase tracking-wide text-muted">
           Search
-          <div className="mt-1 flex h-11 items-center gap-2 rounded-md border border-slate-200 bg-white px-3">
+          <div className="mt-1 flex h-11 items-center gap-2 rounded-md border border-border bg-surface px-3">
             <Filter className="size-4 text-slate-400" />
             <input
               className="w-full min-w-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
@@ -346,13 +346,13 @@ export function TaskCollection({
         />
 
         <div className="flex min-w-0 flex-col gap-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Actions
           </p>
           <label className="inline-flex h-11 min-w-0 items-center gap-2 rounded-md border border-transparent px-1 text-sm font-medium text-slate-700">
             <input
               checked={includeArchived}
-              className="size-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+              className="size-4 rounded border-slate-300 text-primary focus:ring-emerald-600"
               onChange={(event) => setIncludeArchived(event.target.checked)}
               type="checkbox"
             />
@@ -446,7 +446,7 @@ export function TaskCollection({
           {pageInfo?.hasNextPage ? (
             <div className="mt-4 flex justify-center">
               <button
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-slate-300 bg-surface px-4 text-sm font-semibold text-slate-800 transition hover:bg-surface-muted"
                 disabled={isRefreshing || busyTaskId !== null}
                 onClick={() =>
                   void loadTasks({
@@ -515,7 +515,7 @@ export function TaskCollection({
           label="Task tools"
           onClose={() => setResourcesTask(null)}
         >
-          <section className="max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white p-5 shadow-xl">
+          <section className="max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-xl bg-surface p-5 shadow-xl">
             <div className="mb-5 flex items-center justify-between gap-3">
               <h3 className="text-lg font-semibold">{resourcesTask.title}</h3>
               <button

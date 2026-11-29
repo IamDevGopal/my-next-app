@@ -60,11 +60,11 @@ export function DirectChatList({
   return (
     <section className="min-w-0">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-slate-950">
+        <h3 className="text-sm font-semibold text-foreground">
           Direct Messages
         </h3>
         <button
-          className="inline-flex size-10 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          className="inline-flex size-10 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-muted"
           disabled={isLoading || isRequestsLoading}
           onClick={() => void onRefresh()}
           title="Refresh"
@@ -81,14 +81,14 @@ export function DirectChatList({
         className="mt-3 space-y-1 max-h-96 overflow-y-auto pr-1"
       >
         {isLoading ? (
-          <p role="status" className="py-2 text-sm text-slate-600">
+          <p role="status" className="py-2 text-sm text-muted">
             Loading conversations…
           </p>
         ) : null}
         {chats.length === 0 && !isLoading ? (
-          <div className="rounded-md border border-dashed border-slate-200 p-4 text-center">
+          <div className="rounded-md border border-dashed border-border p-4 text-center">
             <MessageCircle className="mx-auto size-8 text-slate-300" />
-            <p className="mt-2 text-sm font-medium text-slate-500">
+            <p className="mt-2 text-sm font-medium text-muted">
               No conversations yet
             </p>
             <p className="mt-0.5 text-xs text-slate-400">
@@ -100,8 +100,8 @@ export function DirectChatList({
             <button
               className={`flex w-full min-w-0 items-center gap-3 rounded-md border p-2.5 text-left transition ${
                 selectedChatId === chat.id
-                  ? "border-emerald-300 bg-emerald-50"
-                  : "border-slate-200 bg-white hover:bg-slate-50"
+                  ? "border-emerald-300 bg-primary-soft"
+                  : "border-border bg-surface hover:bg-surface-muted"
               }`}
               aria-current={selectedChatId === chat.id ? "true" : undefined}
               key={chat.id}
@@ -123,7 +123,7 @@ export function DirectChatList({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="truncate text-xs font-semibold text-slate-950">
+                  <p className="truncate text-xs font-semibold text-foreground">
                     {chat.participant.name}
                   </p>
                   {chat.lastMessage ? (
@@ -133,7 +133,7 @@ export function DirectChatList({
                   ) : null}
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="truncate text-xs text-slate-500">
+                  <p className="truncate text-xs text-muted">
                     {getPreview(chat.lastMessage)}
                   </p>
                   {chat.unreadCount > 0 ? (
@@ -149,7 +149,7 @@ export function DirectChatList({
 
         {hasMore ? (
           <button
-            className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50"
+            className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-border bg-surface text-xs font-semibold text-muted hover:bg-surface-muted"
             disabled={isLoading}
             onClick={() => void onLoadMore()}
             type="button"

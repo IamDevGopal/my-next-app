@@ -179,7 +179,7 @@ export function NotificationBell({ accessToken }: { accessToken: string }) {
                       className={
                         "flex items-start gap-2 p-3 " +
                         (notification.status === "UNREAD"
-                          ? "bg-emerald-50/60"
+                          ? "bg-primary-soft/60"
                           : "")
                       }
                     >

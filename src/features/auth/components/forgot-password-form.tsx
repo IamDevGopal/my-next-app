@@ -59,7 +59,7 @@ export function ForgotPasswordForm() {
           Dev reset token: {devToken}
           <br />
           <Link
-            className="font-semibold text-emerald-700 underline"
+            className="font-semibold text-primary underline"
             href={`/reset-password?token=${encodeURIComponent(devToken)}`}
           >
             Open reset page

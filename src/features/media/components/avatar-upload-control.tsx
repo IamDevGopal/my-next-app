@@ -97,7 +97,7 @@ export function AvatarUploadControl({
       <div className="flex flex-wrap items-center gap-3">
         <div
           aria-label={name}
-          className="flex size-16 shrink-0 items-center justify-center rounded-md bg-emerald-700 bg-cover bg-center text-lg font-semibold text-white"
+          className="flex size-16 shrink-0 items-center justify-center rounded-md bg-primary bg-cover bg-center text-lg font-semibold text-white"
           role="img"
           style={
             displayUrl ? { backgroundImage: `url("${displayUrl}")` } : undefined
@@ -122,7 +122,7 @@ export function AvatarUploadControl({
             type="file"
           />
           <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800 transition hover:border-emerald-300 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-70"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border bg-surface px-3 text-sm font-semibold text-slate-800 transition hover:border-emerald-300 hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-70"
             disabled={disabled}
             onClick={() => inputRef.current?.click()}
             type="button"
@@ -131,7 +131,7 @@ export function AvatarUploadControl({
             {busy ? "Uploading" : "Upload"}
           </button>
           <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800 transition hover:border-rose-300 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-70"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border bg-surface px-3 text-sm font-semibold text-slate-800 transition hover:border-rose-300 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-70"
             disabled={disabled || !avatarUrl}
             onClick={handleRemove}
             type="button"

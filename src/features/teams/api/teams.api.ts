@@ -62,12 +62,13 @@ export function createTeam(accessToken: string, payload: CreateTeamPayload) {
   });
 }
 
-export function listTeams(accessToken: string, query: TeamListQuery = {}) {
+export function listTeams(accessToken: string, query: TeamListQuery = {}, signal?: AbortSignal) {
   const params = toSearchParams({ limit: 20, ...query });
 
   return apiRequest<TeamsResponseData>(`/teams?${params}`, {
     method: "GET",
     accessToken,
+    signal,
   });
 }
 

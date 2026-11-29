@@ -245,13 +245,13 @@ export function TeamMembersPanel({
   }
 
   return (
-    <section className="min-w-0 rounded-lg border border-slate-200 p-3 sm:p-4">
+    <section className="min-w-0 rounded-lg border border-border p-3 sm:p-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-semibold text-slate-950">Members</h3>
+        <h3 className="text-base font-semibold text-foreground">Members</h3>
         <div className="flex items-center gap-2">
           {currentUserRole !== "OWNER" ? (
             <button
-              className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-60"
+              className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-60"
               disabled={isGovernanceBusy}
               onClick={() => void handleLeaveTeam()}
               type="button"
@@ -265,7 +265,7 @@ export function TeamMembersPanel({
       <div className="mt-4 space-y-3">
         {members.map((member) => (
           <article
-            className="flex min-w-0 flex-col gap-3 rounded-md bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between transition-all hover:bg-slate-100"
+            className="flex min-w-0 flex-col gap-3 rounded-md bg-surface-muted p-3 sm:flex-row sm:items-center sm:justify-between transition-all hover:bg-slate-100"
             key={member.id}
           >
             <div className="flex min-w-0 items-center gap-3">
@@ -285,10 +285,10 @@ export function TeamMembersPanel({
                 ) : null}
               </div>
               <div className="min-w-0">
-                <h4 className="truncate text-sm font-semibold text-slate-950">
+                <h4 className="truncate text-sm font-semibold text-foreground">
                   {member.user.name}
                 </h4>
-                <p className="truncate text-xs text-slate-500">
+                <p className="truncate text-xs text-muted">
                   {member.user.username
                     ? `@${member.user.username}`
                     : (member.user.profile?.headline ?? "Team member")}
@@ -298,7 +298,7 @@ export function TeamMembersPanel({
             <div className="flex min-w-0 items-center gap-2">
               {canManage && member.role !== "OWNER" ? (
                 <button
-                  className="inline-flex h-9 items-center gap-2 rounded-md border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+                  className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-xs font-semibold text-slate-700 transition hover:bg-surface-muted disabled:opacity-60"
                   disabled={removingMemberIds.size > 0 || isGovernanceBusy}
                   onClick={() => setRoleChangeMember(member)}
                   title="Change role"
@@ -313,7 +313,7 @@ export function TeamMembersPanel({
               {canManage && member.role !== "OWNER" ? (
                 <>
                   <button
-                    className="rounded-md border border-emerald-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-60"
+                    className="rounded-md border border-emerald-200 bg-surface px-2.5 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary-soft disabled:opacity-60"
                     disabled={
                       isGovernanceBusy ||
                       isRoleChangeBusy ||
@@ -325,7 +325,7 @@ export function TeamMembersPanel({
                     Make owner
                   </button>
                   <button
-                    className="inline-flex size-9 items-center justify-center rounded-md border border-rose-200 bg-white text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
+                    className="inline-flex size-9 items-center justify-center rounded-md border border-rose-200 bg-surface text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
                     disabled={
                       removingMemberIds.has(member.id) ||
                       isGovernanceBusy ||
@@ -359,7 +359,7 @@ export function TeamMembersPanel({
             {membersError}
           </p>
           <button
-            className="text-sm font-semibold text-emerald-700 disabled:opacity-60"
+            className="text-sm font-semibold text-primary disabled:opacity-60"
             disabled={isMembersLoading || removingMemberIds.size > 0}
             onClick={() => void refreshMembers()}
             type="button"
@@ -382,7 +382,7 @@ export function TeamMembersPanel({
 
       {pageInfo?.hasNextPage ? (
         <button
-          className="mt-4 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-60"
+          className="mt-4 rounded-md border border-border bg-surface px-3 py-2 text-sm font-semibold text-slate-700 disabled:opacity-60"
           disabled={
             isMembersLoading ||
             removingMemberIds.size > 0 ||
@@ -398,7 +398,7 @@ export function TeamMembersPanel({
       ) : null}
 
       {isMembersLoading && members.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-500">Loading members…</p>
+        <p className="mt-4 text-sm text-muted">Loading members…</p>
       ) : null}
 
       {roleChangeError ? (

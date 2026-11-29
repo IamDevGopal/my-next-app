@@ -1,15 +1,17 @@
 "use client";
 
-import { CheckCircle2, ShieldCheck, UserRound, UsersRound } from "lucide-react";
+import { ShieldCheck, UserRound, UsersRound } from "lucide-react";
 
+import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
+import { useWorkspaceLocation } from "@/lib/navigation/use-workspace-location";
+import { readWorkspaceId } from "@/lib/navigation/workspace-id";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { listTeams } from "@/features/teams/api/teams.api";
+import { getTeam, listTeams } from "@/features/teams/api/teams.api";
 import type { TeamSummaryData } from "@/features/teams/types/team.type";
 import { getErrorMessage } from "@/lib/http/get-error-message";
-import type { ScopeView } from "../types/task-workspace.type";
 import { TaskCollection } from "./task-collection";
-import { ToggleButton, InlineSelect } from "./task-controls";
+import { InlineSelect } from "./task-controls";
 import { formatEnum } from "../helpers/task-display.helper";
 
 interface TasksWorkspaceProps {
@@ -24,8 +26,12 @@ export function TasksWorkspace({
   const [teams, setTeams] = useState<TeamSummaryData[]>([]);
   const [teamsMessage, setTeamsMessage] = useState<string | null>(null);
   const [isTeamsLoading, setIsTeamsLoading] = useState(true);
-  const [activeView, setActiveView] = useState<ScopeView>("personal");
-  const [selectedTeamId, setSelectedTeamId] = useState("");
+  const location = useWorkspaceLocation();
+  const requestedView = location.params?.get("view");
+  const activeView = requestedView === "team" || requestedView === "shared" ? requestedView : "personal";
+  const requestedTeam = readWorkspaceId(location.params?.get("team") ?? null);
+  const [fallbackTeamId, setSelectedTeamId] = useState("");
+  const selectedTeamId = requestedTeam ?? fallbackTeamId;
   const [nextTeamsCursor, setNextTeamsCursor] = useState<string | null>(null);
   const teamsRequestScope = useRef(0);
 
@@ -98,55 +104,35 @@ export function TasksWorkspace({
     }
   }
 
+  useEffect(() => {
+    if (!requestedTeam || isTeamsLoading || teams.some(team => team.id === requestedTeam)) return;
+    const controller = new AbortController();
+    void getTeam(accessToken, requestedTeam, controller.signal).then(response => {
+      if (!controller.signal.aborted) setTeams(current => current.some(team => team.id === response.data.team.id) ? current : [...current, response.data.team]);
+    }).catch(cause => {
+      if (!controller.signal.aborted) setTeamsMessage(getErrorMessage(cause));
+    });
+    return () => controller.abort();
+  }, [accessToken, isTeamsLoading, requestedTeam, teams]);
+
   const selectedTeam = useMemo(
     () => teams.find((team) => team.id === selectedTeamId) ?? null,
     [selectedTeamId, teams],
   );
 
+
   return (
-    <section className="min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-      <div className="border-b border-slate-200 px-3 py-4 sm:px-5">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
-              <CheckCircle2 className="size-4" />
-              Tasks
-            </div>
-            <h2 className="mt-1 text-xl font-semibold text-slate-950">
-              Work tracker
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Create, update, and review personal or team work without leaving
-              the dashboard.
-            </p>
-          </div>
-
-          <div className="grid gap-2 sm:grid-cols-3">
-            <ToggleButton
-              active={activeView === "personal"}
-              icon={<UserRound className="size-4" />}
-              label="Personal"
-              onClick={() => setActiveView("personal")}
-            />
-            <ToggleButton
-              active={activeView === "team"}
-              icon={<ShieldCheck className="size-4" />}
-              label="Team"
-              onClick={() => setActiveView("team")}
-            />
-            <ToggleButton
-              active={activeView === "shared"}
-              icon={<UsersRound className="size-4" />}
-              label="Shared with me"
-              onClick={() => setActiveView("shared")}
-            />
-          </div>
-        </div>
-
+    <section className="workspace-panel min-w-0 overflow-hidden">
+      <WorkspaceTabs label="Task workspaces" active={activeView} items={[
+        { value: "personal", label: "My tasks", icon: UserRound, href: location.href({ view: null, team: null }) },
+        { value: "team", label: "Team tasks", icon: ShieldCheck, href: location.href({ view: "team" }) },
+        { value: "shared", label: "Shared with me", icon: UsersRound, href: location.href({ view: "shared", team: null }) },
+      ]} />
+      <div className={activeView === "team" || teamsMessage ? "border-b border-border px-4 py-4 sm:px-6" : ""}>
         {activeView === "team" ? (
           <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <p className="text-sm font-medium text-slate-600">
+              <p className="text-sm font-medium text-muted">
                 Pick a team workspace to manage shared tasks under team
                 permissions.
               </p>
@@ -155,7 +141,7 @@ export function TasksWorkspace({
             <InlineSelect
               disabled={isTeamsLoading || teams.length === 0}
               label="Team workspace"
-              onChange={setSelectedTeamId}
+              onChange={teamId => { setSelectedTeamId(teamId); location.update({ team: teamId }); }}
               options={
                 teams.length === 0
                   ? [isTeamsLoading ? "Loading teams" : "No teams yet"]
@@ -194,7 +180,7 @@ export function TasksWorkspace({
         ) : null}
       </div>
 
-      <div className="p-3 sm:p-5">
+      <div className="p-4 sm:p-6">
         {activeView === "personal" ? (
           <TaskCollection
             accessToken={accessToken}

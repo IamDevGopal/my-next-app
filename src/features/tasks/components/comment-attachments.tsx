@@ -73,7 +73,7 @@ export function CommentAttachments({
       {links.map((link) => (
         <div
           key={link.id}
-          className="flex flex-wrap items-center gap-2 rounded border border-slate-200 px-3 py-2 text-sm"
+          className="flex flex-wrap items-center gap-2 rounded border border-border px-3 py-2 text-sm"
         >
           <button
             type="button"
@@ -82,7 +82,7 @@ export function CommentAttachments({
             onClick={() => void download(link)}
           >
             {link.file.originalName}{" "}
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-muted">
               ({formatFileSize(link.file.sizeBytes)})
             </span>
           </button>

@@ -435,24 +435,24 @@ export function NotificationSettings({
       <div className="mb-4 flex items-center gap-3">
         <button
           aria-label="Back to notifications"
-          className="rounded-md border border-slate-200 px-2.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          className="rounded-md border border-border px-2.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-surface-muted"
           onClick={onBack}
           type="button"
         >
           Back
         </button>
-        <h3 className="text-sm font-semibold text-slate-950">
+        <h3 className="text-sm font-semibold text-foreground">
           Notification settings
         </h3>
       </div>
 
-      <div className="mb-5 rounded-lg border border-slate-200 bg-slate-50 p-3">
+      <div className="mb-5 rounded-lg border border-border bg-surface-muted p-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-slate-900">
               Browser push on this device
             </p>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="mt-1 text-xs text-muted">
               {isSupported
                 ? `${subscriptions.length} device subscription${subscriptions.length === 1 ? "" : "s"} on this account. Browser permission: ${permission ?? "unknown"}.`
                 : "Browser push ke liye HTTPS aur service worker support wala browser chahiye."}
@@ -502,7 +502,7 @@ export function NotificationSettings({
       ) : null}
       {message ? (
         <p
-          className="mb-3 rounded-md bg-emerald-50 p-3 text-xs text-emerald-800"
+          className="mb-3 rounded-md bg-primary-soft p-3 text-xs text-emerald-800"
           role="status"
         >
           {message}
@@ -514,9 +514,9 @@ export function NotificationSettings({
           {subscriptions.map((device) => (
             <li
               key={device.id}
-              className="rounded-md border border-slate-200 p-2 text-xs"
+              className="rounded-md border border-border p-2 text-xs"
             >
-              <p className="break-words text-slate-600">
+              <p className="break-words text-muted">
                 {device.endpoint === currentEndpoint
                   ? "This browser"
                   : (device.userAgent?.slice(0, 100) ?? "Browser device")}
@@ -542,7 +542,7 @@ export function NotificationSettings({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[430px] border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-slate-200 text-slate-500">
+            <tr className="border-b border-border text-muted">
               <th className="py-2 pr-3 font-semibold">Notification type</th>
               {channelLabels.map((channel) => (
                 <th

@@ -115,9 +115,9 @@ export function JoinRequestsPanel({
   }
 
   return (
-    <section className="min-w-0 rounded-lg border border-slate-200 p-3 sm:p-4">
+    <section className="min-w-0 rounded-lg border border-border p-3 sm:p-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-semibold text-slate-950">
+        <h3 className="text-base font-semibold text-foreground">
           Join requests
         </h3>
         <Shield className="size-5 text-slate-400" />
@@ -139,7 +139,7 @@ export function JoinRequestsPanel({
             {refreshError}
           </p>
           <button
-            className="text-sm font-semibold text-emerald-700 disabled:opacity-60"
+            className="text-sm font-semibold text-primary disabled:opacity-60"
             disabled={isRefreshing || Object.keys(pendingReviews).length > 0}
             onClick={() => void refreshRequests()}
             type="button"
@@ -151,7 +151,7 @@ export function JoinRequestsPanel({
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         {pendingRequests.map((request) => (
           <article
-            className="min-w-0 rounded-md border border-slate-200 bg-slate-50 p-3"
+            className="min-w-0 rounded-md border border-border bg-surface-muted p-3"
             key={request.id}
           >
             <div className="flex min-w-0 items-center gap-3">
@@ -161,10 +161,10 @@ export function JoinRequestsPanel({
                 size="sm"
               />
               <div className="min-w-0">
-                <h4 className="truncate text-sm font-semibold text-slate-950">
+                <h4 className="truncate text-sm font-semibold text-foreground">
                   {request.user.name}
                 </h4>
-                <p className="truncate text-xs text-slate-500">
+                <p className="truncate text-xs text-muted">
                   {request.message ?? "Wants to join this team"}
                 </p>
               </div>
@@ -172,7 +172,7 @@ export function JoinRequestsPanel({
             {canManage ? (
               <div className="mt-3 flex flex-col gap-2 min-[360px]:flex-row">
                 <button
-                  className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-md bg-emerald-700 px-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+                  className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
                   disabled={
                     !!pendingReviews[request.id] ||
                     isRefreshing ||
@@ -192,7 +192,7 @@ export function JoinRequestsPanel({
                   Approve
                 </button>
                 <button
-                  className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60"
+                  className="inline-flex h-9 min-w-0 flex-1 items-center justify-center gap-2 rounded-md border border-slate-300 bg-surface px-3 text-sm font-semibold text-slate-800 hover:bg-surface-muted disabled:opacity-60"
                   disabled={
                     !!pendingReviews[request.id] ||
                     isRefreshing ||
@@ -216,7 +216,7 @@ export function JoinRequestsPanel({
           </article>
         ))}
         {pendingRequests.length === 0 ? (
-          <p className="text-sm text-slate-500">No pending join requests.</p>
+          <p className="text-sm text-muted">No pending join requests.</p>
         ) : null}
       </div>
     </section>

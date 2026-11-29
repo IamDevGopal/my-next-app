@@ -66,11 +66,11 @@ export function SecurityActionsPanel() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-md border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-950">
+      <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+        <h2 className="text-lg font-semibold text-foreground">
           Change password
         </h2>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-muted">
           Changing your password signs out every device, including this one. Use
           8–128 characters.
         </p>
@@ -111,11 +111,11 @@ export function SecurityActionsPanel() {
           </SubmitButton>
         </form>
       </section>
-      <section className="rounded-md border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-950">
+      <section className="rounded-md border border-border bg-surface p-6">
+        <h2 className="text-lg font-semibold text-danger">
           Sign out all devices
         </h2>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-muted">
           Enter your current password to end all sessions. You will also be
           signed out here.
         </p>

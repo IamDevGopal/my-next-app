@@ -11,7 +11,7 @@ export function TaskListSkeleton({ compact }: { compact: boolean }) {
     >
       {Array.from({ length: compact ? 3 : 4 }).map((_, index) => (
         <div
-          className="rounded-lg border border-slate-200 bg-white p-4"
+          className="rounded-lg border border-border bg-surface p-4"
           key={index}
         >
           <div className="h-5 w-40 animate-pulse rounded bg-slate-100" />
@@ -43,16 +43,16 @@ export function EmptyState({
   title,
 }: EmptyStateProps) {
   return (
-    <div className="mt-4 flex min-h-72 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
+    <div className="mt-4 flex min-h-72 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-surface-muted p-6 text-center">
       <div>
-        <div className="mx-auto flex size-11 items-center justify-center rounded-md bg-white text-slate-500">
+        <div className="mx-auto flex size-11 items-center justify-center rounded-md bg-surface text-muted">
           {icon}
         </div>
-        <h3 className="mt-3 text-base font-semibold text-slate-950">{title}</h3>
-        <p className="mt-1 max-w-sm text-sm text-slate-500">{text}</p>
+        <h3 className="mt-3 text-base font-semibold text-foreground">{title}</h3>
+        <p className="mt-1 max-w-sm text-sm text-muted">{text}</p>
         {actionLabel && onAction ? (
           <button
-            className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800"
+            className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover"
             onClick={onAction}
             type="button"
           >

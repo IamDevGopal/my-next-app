@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, FileText, Paperclip, SendHorizontal } from "lucide-react";
+import { ArrowLeft, Check, CheckCheck, FileText, Paperclip, RefreshCcw, SendHorizontal, Trash2 } from "lucide-react";
+import { IconButton } from "@/components/ui/icon-button";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { UserAvatar } from "@/features/users/components/user-avatar";
@@ -384,9 +385,7 @@ export function ConversationPanel({
                   : "Direct conversation"}
           </p>
         </div>
-        <Button disabled={busy || revoked} onClick={() => void reload()}>
-          Refresh
-        </Button>
+        <IconButton label="Refresh conversation" disabled={busy || revoked} onClick={() => void reload()}><RefreshCcw className="size-4" /></IconButton>
       </header>
       <div className="space-y-2 px-3 pt-3">
         {!canSend ? (
@@ -404,7 +403,7 @@ export function ConversationPanel({
       </div>
       <div
         ref={viewport}
-        className="max-h-[60dvh] min-h-72 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4"
+        className="max-h-[60dvh] min-h-80 flex-1 overflow-y-auto overscroll-contain bg-surface-muted/50 p-4 sm:p-6"
         onScroll={(event) => {
           const node = event.currentTarget;
           nearBottom.current =
@@ -447,12 +446,12 @@ export function ConversationPanel({
                   >
                     <div
                       className={
-                        "max-w-[90%] rounded-lg px-3 py-2 sm:max-w-[75%] " +
+                        "max-w-[90%] rounded-2xl px-4 py-3 shadow-sm sm:max-w-[75%] " +
                         (message.deletedAt
                           ? "bg-surface-muted text-muted"
                           : mine
                             ? "bg-primary text-on-primary"
-                            : "bg-surface-muted")
+                            : "border border-border bg-surface")
                       }
                     >
                       {kind === "team" && !mine ? (
@@ -508,21 +507,9 @@ export function ConversationPanel({
                             minute: "2-digit",
                           })}
                         </time>
-                        {mine && message.isRead ? <span>Read</span> : null}
+                        {mine && !message.deletedAt ? <span role="img" aria-label={message.isRead ? "Read" : "Sent"} title={message.isRead ? "Read" : "Sent"}>{message.isRead ? <CheckCheck aria-hidden="true" className="size-3.5" /> : <Check aria-hidden="true" className="size-3.5" />}</span> : null}
                         {mine && !message.deletedAt ? (
-                          <button
-                            type="button"
-                            className="min-h-8 underline underline-offset-2 disabled:opacity-60"
-                            disabled={busy || uncertain}
-                            onClick={() => void remove(message.id)}
-                          >
-                            Delete
-                            <span className="sr-only">
-                              {" "}
-                              message from{" "}
-                              {new Date(message.createdAt).toLocaleString()}
-                            </span>
-                          </button>
+<IconButton label={"Delete message from " + new Date(message.createdAt).toLocaleString()} inverse={mine} danger={!mine} className="size-8 min-h-8" disabled={busy || uncertain} onClick={() => void remove(message.id)}><Trash2 aria-hidden="true" className="size-3.5" /></IconButton>
                         ) : null}
                       </div>
                     </div>
@@ -557,7 +544,7 @@ export function ConversationPanel({
         </label>
         <input
           id={"message-" + kind + "-" + id}
-          className="min-h-10 min-w-0 flex-1 rounded-md border border-border px-3 text-sm"
+          className="workspace-field min-w-0 flex-1"
           disabled={
             busy || uncertain || revoked || !canSend || status !== "ready"
           }

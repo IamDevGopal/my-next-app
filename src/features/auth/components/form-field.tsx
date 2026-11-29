@@ -27,7 +27,7 @@ export function FormField({
   return (
     <div className="space-y-1.5">
       <label
-        className="text-sm font-semibold tracking-[0.01em] text-slate-800"
+        className="text-sm font-medium text-foreground"
         htmlFor={inputId}
       >
         {label}
@@ -37,10 +37,10 @@ export function FormField({
         id={inputId}
         aria-invalid={error ? true : props["aria-invalid"]}
         aria-describedby={descriptionIds}
-        className={`h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:ring-3 focus:ring-emerald-100 ${className ?? ""}`}
+        className={`workspace-field ${className ?? ""}`}
       />
       {hint ? (
-        <p id={hintId} className="text-xs leading-5 text-slate-600">
+        <p id={hintId} className="text-xs leading-5 text-muted">
           {hint}
         </p>
       ) : null}

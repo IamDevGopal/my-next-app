@@ -1,6 +1,12 @@
 "use client";
 
-import { Loader2, Plus, RefreshCcw, UsersRound, X } from "lucide-react";
+import { ArrowUpRight, Compass, Inbox, LayoutGrid, ListTodo, Loader2, MessageSquare, Plus, RefreshCcw, Settings2, ShieldCheck, UsersRound, X } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Feedback } from "@/components/ui/feedback";
+import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
+import { useWorkspaceLocation } from "@/lib/navigation/use-workspace-location";
+import { readWorkspaceId } from "@/lib/navigation/workspace-id";
 import { useEffect, useRef, useState } from "react";
 import { TeamChatPanel } from "@/features/chat/components/team-chat-panel";
 import { TeamTasksPanel } from "@/features/tasks/components/team-tasks-panel";
@@ -48,13 +54,20 @@ export function TeamsWorkspace({
   isUserOnline,
   sessionVersion,
 }: TeamsWorkspaceProps) {
+  const location = useWorkspaceLocation();
+  const requestedTeamId = readWorkspaceId(location.params?.get("team") ?? null);
+  const requestedView = location.params?.get("view");
+  const workspaceView = requestedView === "inbox" || requestedView === "discover" ? requestedView : "workspaces";
+  const requestedTab = location.params?.get("tab") ?? "overview";
+  const teamTab = ["overview", "tasks", "chat", "members", "access", "settings"].includes(requestedTab) ? requestedTab : "overview";
   const accountKey = sessionVersion ?? accessToken;
   const [status, setStatus] = useState<TeamLoadStatus>("idle");
   const [teams, setTeams] = useState<TeamSummaryData[]>([]);
   const [teamsPageInfo, setTeamsPageInfo] = useState<PageInfoData | null>(null);
   const [isLoadingMoreTeams, setIsLoadingMoreTeams] = useState(false);
   const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
-  const [selectedTeam, setSelectedTeam] = useState<TeamDetailData | null>(null);
+  const [selectedTeamState, setSelectedTeam] = useState<TeamDetailData | null>(null);
+  const selectedTeam = selectedTeamState?.id === requestedTeamId ? selectedTeamState : null;
   const [loadingTeamId, setLoadingTeamId] = useState<string | null>(null);
   const [receivedInvites, setReceivedInvites] = useState<TeamInviteData[]>([]);
   const [invites, setInvites] = useState<TeamInviteData[]>([]);
@@ -145,6 +158,12 @@ export function TeamsWorkspace({
   }, [accountKey, currentUserId]);
 
   useEffect(() => {
+    selectTeam(requestedTeamId, false);
+    /* The URL owns selection; changing a detail tab must not reload the team. */
+    /* eslint-disable-next-line react-hooks/exhaustive-deps */
+  }, [requestedTeamId, accountKey]);
+
+  useEffect(() => {
     if (!selectedTeamId) {
       return;
     }
@@ -153,7 +172,8 @@ export function TeamsWorkspace({
     /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [selectedTeamId]);
 
-  function selectTeam(teamId: string | null) {
+  function selectTeam(teamId: string | null, persist = true) {
+    if (persist) location.update({ team: teamId, view: null, tab: null });
     if (selectedTeamIdRef.current === teamId) return;
 
     selectedTeamIdRef.current = teamId;
@@ -196,14 +216,7 @@ export function TeamsWorkspace({
           : response.data.teams,
       );
       setTeamsPageInfo(response.data.pageInfo);
-      if (
-        !cursor &&
-        !response.data.teams.some(
-          (team) => team.id === selectedTeamIdRef.current,
-        )
-      ) {
-        selectTeam(response.data.teams[0]?.id ?? null);
-      }
+
       setStatus("ready");
     } catch (error) {
       if (!isCurrentRequest()) return;
@@ -442,290 +455,53 @@ export function TeamsWorkspace({
     await loadTeamDetail(selectedTeamId, scope);
   }
 
-  return (
-    <section className="min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-      <div className="border-b border-slate-200 px-3 py-3 sm:px-5 sm:py-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
-              <UsersRound className="size-4" />
-              Teams
-            </div>
-            <h2 className="mt-1 text-xl font-semibold text-slate-950">
-              Shared workspaces
-            </h2>
+
+  const teamTabs = [
+    { value: "overview", label: "Overview", icon: LayoutGrid },
+    { value: "tasks", label: "Tasks", icon: ListTodo },
+    { value: "chat", label: "Chat", icon: MessageSquare },
+    { value: "members", label: "Members", icon: UsersRound },
+    ...(canInviteMembers ? [{ value: "access", label: "Invites & access", icon: ShieldCheck }] : []),
+    ...(canEditTeamSettings ? [{ value: "settings", label: "Settings", icon: Settings2 }] : []),
+  ].map(tab => ({ ...tab, href: location.href({ tab: tab.value }) }));
+
+  return <section className="workspace-panel min-w-0 overflow-hidden">
+    <div className="workspace-toolbar"><div><h2 className="workspace-title">Team spaces</h2><p className="workspace-description">Work with your people. Keep each team&apos;s context together.</p></div><Button variant="primary" onClick={() => setIsCreateTeamOpen(true)}><Plus className="size-4" />Create team</Button></div>
+    <WorkspaceTabs label="Team workspace sections" active={workspaceView} items={[
+      { value: "workspaces", label: "My teams", icon: UsersRound, href: location.href({ view: null }) },
+      { value: "inbox", label: "Invitations & requests", icon: Inbox, count: receivedInvites.filter(invite => invite.status === "PENDING").length, href: location.href({ view: "inbox" }) },
+      { value: "discover", label: "Discover teams", icon: Compass, href: location.href({ view: "discover" }) },
+    ]} />
+    {message ? <div className="p-4"><Feedback>{message}</Feedback></div> : null}
+    {workspaceView === "inbox" ? <div className="space-y-6 p-4 sm:p-6">
+      <header><h3 className="workspace-title">Your team inbox</h3><p className="workspace-description">Review invitations and follow the join requests you have sent.</p></header>
+      {receivedInvites.length ? <ReceivedInvitesPanel accessToken={accessToken} currentTime={inviteDisplayTime} invites={receivedInvites} onChanged={async () => { if (renderScope !== accountScopeRef.current) return; await loadReceivedInvites(renderScope); await loadTeams(renderScope); }} /> : <div className="rounded-xl border border-dashed border-border p-8 text-center"><Inbox className="mx-auto mb-3 size-7 text-slate-300" /><p className="text-sm font-medium">No team invitations</p><p className="mt-1 text-sm text-muted">Invitations from other teams will appear here.</p></div>}
+      <MyJoinRequestsPanel accessToken={accessToken} isLoading={isMyJoinRequestsLoading} joinRequests={myJoinRequests} key={renderScope} pageInfo={myJoinRequestsPageInfo} onCancelled={request => {
+        if (renderScope !== accountScopeRef.current) return;
+        myJoinRequestsRequestRef.current += 1; setIsMyJoinRequestsLoading(false);
+        setMyJoinRequests(current => current.map(item => item.id === request.id ? request : item));
+        discoveryRequestRef.current += 1; setIsDiscoverLoading(false);
+        setDiscoverableTeams(current => current.map(team => team.pendingJoinRequestId === request.id ? { ...team, pendingJoinRequestId: null } : team));
+      }} onLoadMore={async () => { if (renderScope !== accountScopeRef.current || isMyJoinRequestsLoading || !myJoinRequestsPageInfo?.hasNextPage) return; await loadMyJoinRequests({ append: true, cursor: myJoinRequestsPageInfo.nextCursor }, renderScope); }} />
+    </div> : workspaceView === "discover" ? <div className="p-4 sm:p-6"><DiscoverTeamsPanel accessToken={accessToken} isLoading={isDiscoverLoading} pageInfo={discoverPageInfo} teams={discoverableTeams} onChanged={async () => { if (renderScope !== accountScopeRef.current) return; await loadDiscoverableTeams({ query: discoverQuery }, renderScope); await loadMyJoinRequests({}, renderScope); }} onLoadMore={async () => { if (renderScope !== accountScopeRef.current) return; await loadDiscoverableTeams({ append: true, cursor: discoverPageInfo?.nextCursor, query: discoverQuery }, renderScope); }} onSearch={async query => { if (renderScope !== accountScopeRef.current) return; setDiscoverQuery(query); await loadDiscoverableTeams({ query }, renderScope); }} /></div> :
+    <div className="grid min-h-[32rem] min-w-0 lg:grid-cols-[17rem_minmax(0,1fr)]">
+      <aside aria-label="Your teams" className="min-w-0 border-b border-border bg-surface-muted/40 p-4 lg:border-b-0 lg:border-r"><div className="mb-3 flex items-center justify-between"><h3 className="text-xs font-semibold uppercase tracking-wider text-muted">Your workspaces</h3><Button variant="ghost" className="size-9 min-h-9 px-0" aria-label="Refresh teams" title="Refresh teams" onClick={() => void refreshSelectedTeam(renderScope)}><RefreshCcw className="size-4" /></Button></div><TeamList isLoading={status === "loading"} onSelect={selectTeam} onCreate={() => setIsCreateTeamOpen(true)} selectedTeamId={selectedTeamId} teams={teams} />{teamsPageInfo?.hasNextPage ? <Button className="mt-4 w-full" disabled={isLoadingMoreTeams || status === "loading"} onClick={() => void loadTeams(renderScope, teamsPageInfo.nextCursor)}>{isLoadingMoreTeams ? "Loading…" : "Load more teams"}</Button> : null}</aside>
+      <div className="min-w-0">
+        {status === "error" ? <div className="p-6"><EmptyState icon={<X className="size-5" />} title="Teams could not load" text="Refresh the workspace to try again." /></div> : selectedTeam ? <>
+          <header className="flex flex-wrap items-center gap-4 p-5 sm:p-6"><span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary"><UsersRound className="size-6" /></span><div className="min-w-0 flex-1"><h3 className="break-words text-xl font-semibold tracking-tight">{selectedTeam.name}</h3><p className="mt-1 text-xs text-muted">{selectedTeam.membersCount} members<span className="mx-2 text-slate-300">/</span><span className="capitalize">{selectedTeam.currentUserRole.toLowerCase()}</span></p></div><span className="rounded-full border border-border px-2.5 py-1 text-xs font-medium capitalize text-muted">{selectedTeam.status.toLowerCase()}</span></header>
+          <WorkspaceTabs label="Selected team sections" active={teamTab} items={teamTabs} />
+          <div className="min-w-0 p-4 sm:p-6">
+            {teamTab === "overview" ? <div className="space-y-6"><div><h4 className="text-sm font-semibold">About this workspace</h4><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-muted">{selectedTeam.description || "Your team's shared space for tasks, conversations and collaboration."}</p></div><div className="grid gap-3 sm:grid-cols-3">{[{ tab: "tasks", title: "Team tasks", description: "Plan work and track progress", icon: ListTodo }, { tab: "chat", title: "Team chat", description: "Keep the conversation going", icon: MessageSquare }, { tab: "members", title: "People", description: "Meet your collaborators", icon: UsersRound }].map(item => <Link key={item.tab} href={location.href({ tab: item.tab })} scroll={false} className="group rounded-xl border border-border bg-surface p-4 transition hover:border-emerald-200 hover:bg-primary-soft/40"><item.icon className="mb-5 size-5 text-primary" /><div className="flex items-center justify-between gap-2"><h4 className="text-sm font-semibold">{item.title}</h4><ArrowUpRight className="size-4 text-slate-400 group-hover:text-primary" /></div><p className="mt-1 text-xs leading-5 text-muted">{item.description}</p></Link>)}</div><dl className="grid gap-4 rounded-xl bg-surface-muted p-4 text-sm sm:grid-cols-2"><div><dt className="text-xs text-muted">Workspace owner</dt><dd className="mt-1 font-medium">{selectedTeam.owner.name}</dd></div><div><dt className="text-xs text-muted">Visibility</dt><dd className="mt-1 font-medium capitalize">{selectedTeam.visibility.toLowerCase()}</dd></div></dl></div> : null}
+            {teamTab === "tasks" ? <TeamTasksPanel accessToken={accessToken} currentUserId={currentUserId} currentUserRole={selectedTeam.currentUserRole} teamId={selectedTeam.id} teamName={selectedTeam.name} /> : null}
+            {teamTab === "chat" ? selectedTeam.status === "ACTIVE" ? <TeamChatPanel accessToken={accessToken} teamId={selectedTeam.id} teamName={selectedTeam.name} currentUserId={currentUserId} /> : <Feedback tone="neutral">Chat is unavailable while the team is inactive.</Feedback> : null}
+            {teamTab === "members" ? <TeamMembersPanel key={renderScope + ":" + selectedTeam.id} accessToken={accessToken} canManage={canManageMembers} currentUserRole={selectedTeam.currentUserRole} isUserOnline={isUserOnline} onLeft={() => void handleTeamDeleted(renderScope, selectedTeam.id)} onMembershipChanged={() => loadTeamDetail(selectedTeam.id, renderScope, { preserveOnError: true })} onTeamUpdated={team => handleTeamUpdated(team, renderScope)} teamId={selectedTeam.id} /> : null}
+            {teamTab === "access" && canInviteMembers ? <div className="space-y-6"><TeamInvitePanel accessToken={accessToken} canInvite={canInviteMembers} canRevoke={canRevokeInvites} currentTime={inviteDisplayTime} invites={invites} teamId={selectedTeam.id} onInviteCreated={invite => { if (renderScope === accountScopeRef.current) setInvites(current => [invite, ...current]); }} onInviteRevoked={inviteId => { if (renderScope === accountScopeRef.current) setInvites(current => current.filter(invite => invite.id !== inviteId)); }} />{canManageMembers ? <JoinRequestsPanel accessToken={accessToken} canManage={canManageMembers} joinRequests={joinRequests} key={renderScope + ":" + selectedTeam.id} teamId={selectedTeam.id} onReviewed={request => { if (renderScope !== accountScopeRef.current || selectedTeamIdRef.current !== selectedTeam.id) return; teamDetailRequestRef.current += 1; setJoinRequests(current => current.map(item => item.id === request.id ? request : item)); }} onChanged={() => loadTeamDetail(selectedTeam.id, renderScope, { preserveOnError: true })} /> : null}</div> : null}
+            {teamTab === "settings" && canEditTeamSettings ? <TeamOverview accessToken={accessToken} canEdit={canEditTeamSettings} canDelete={canManageMembers} key={selectedTeam.id} onDeleted={() => void handleTeamDeleted(renderScope, selectedTeam.id)} onUpdated={team => handleTeamUpdated(team, renderScope)} team={selectedTeam} /> : null}
+            {(teamTab === "settings" && !canEditTeamSettings) || (teamTab === "access" && !canInviteMembers) ? <Feedback tone="neutral">Your role does not provide access to this section.</Feedback> : null}
           </div>
-          <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800"
-            onClick={() => setIsCreateTeamOpen(true)}
-            type="button"
-          >
-            <Plus className="size-4" />
-            New team
-          </button>
-        </div>
+        </> : selectedTeamId && loadingTeamId === selectedTeamId ? <div role="status" className="workspace-empty"><Loader2 className="size-6 animate-spin text-primary" /><p className="text-sm text-muted">Opening workspace…</p></div> : selectedTeamId ? <div className="p-6"><EmptyState icon={<X className="size-5" />} title="Team unavailable" text="Your access may have changed. Refresh or choose another team." /></div> : status === "loading" ? <div role="status" className="workspace-empty"><Loader2 className="size-6 animate-spin text-primary" /><p className="text-sm text-muted">Loading your workspaces…</p></div> : <div className="workspace-empty"><span className="flex size-16 items-center justify-center rounded-2xl bg-primary-soft text-primary"><UsersRound className="size-7" /></span><h3 className="mt-2 text-lg font-semibold">{teams.length ? "Choose your workspace" : "Great work starts with a team"}</h3><p className="max-w-sm text-sm leading-6 text-muted">{teams.length ? "Select a team to find its tasks, conversations, people and settings in one organized space." : "Create a team or discover an existing one to start collaborating."}</p>{!teams.length ? <Button variant="primary" onClick={() => setIsCreateTeamOpen(true)}><Plus className="size-4" />Create a team</Button> : null}</div>}
       </div>
-
-      <ReceivedInvitesPanel
-        accessToken={accessToken}
-        currentTime={inviteDisplayTime}
-        invites={receivedInvites}
-        onChanged={async () => {
-          if (renderScope !== accountScopeRef.current) return;
-          await loadReceivedInvites(renderScope);
-          await loadTeams(renderScope);
-        }}
-      />
-
-      <div className="grid min-w-0 gap-4 border-b border-slate-200 px-3 py-3 sm:px-5 sm:py-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
-        <DiscoverTeamsPanel
-          accessToken={accessToken}
-          isLoading={isDiscoverLoading}
-          pageInfo={discoverPageInfo}
-          teams={discoverableTeams}
-          onChanged={async () => {
-            if (renderScope !== accountScopeRef.current) return;
-            await loadDiscoverableTeams({ query: discoverQuery }, renderScope);
-            await loadMyJoinRequests({}, renderScope);
-          }}
-          onLoadMore={async () => {
-            if (renderScope !== accountScopeRef.current) return;
-            await loadDiscoverableTeams(
-              {
-                append: true,
-                cursor: discoverPageInfo?.nextCursor,
-                query: discoverQuery,
-              },
-              renderScope,
-            );
-          }}
-          onSearch={async (query) => {
-            if (renderScope !== accountScopeRef.current) return;
-            setDiscoverQuery(query);
-            await loadDiscoverableTeams({ query }, renderScope);
-          }}
-        />
-        <MyJoinRequestsPanel
-          accessToken={accessToken}
-          isLoading={isMyJoinRequestsLoading}
-          joinRequests={myJoinRequests}
-          key={renderScope}
-          onCancelled={(request) => {
-            if (renderScope !== accountScopeRef.current) return;
-            myJoinRequestsRequestRef.current += 1;
-            setIsMyJoinRequestsLoading(false);
-            setMyJoinRequests((current) =>
-              current.map((item) => (item.id === request.id ? request : item)),
-            );
-            discoveryRequestRef.current += 1;
-            setIsDiscoverLoading(false);
-            setDiscoverableTeams((current) =>
-              current.map((team) =>
-                team.pendingJoinRequestId === request.id
-                  ? { ...team, pendingJoinRequestId: null }
-                  : team,
-              ),
-            );
-          }}
-          onLoadMore={async () => {
-            if (
-              renderScope !== accountScopeRef.current ||
-              isMyJoinRequestsLoading ||
-              !myJoinRequestsPageInfo?.hasNextPage
-            ) {
-              return;
-            }
-            await loadMyJoinRequests(
-              {
-                append: true,
-                cursor: myJoinRequestsPageInfo.nextCursor,
-              },
-              renderScope,
-            );
-          }}
-          pageInfo={myJoinRequestsPageInfo}
-        />
-      </div>
-
-      <div className="grid min-h-136 min-w-0 gap-0 lg:grid-cols-[20rem_minmax(0,1fr)]">
-        <aside className="min-w-0 border-b border-slate-200 p-3 sm:p-4 lg:border-b-0 lg:border-r">
-          <button
-            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
-            onClick={() => void refreshSelectedTeam(renderScope)}
-            type="button"
-          >
-            <RefreshCcw className="size-4" />
-            Refresh teams
-          </button>
-          <TeamList
-            isLoading={status === "loading"}
-            onSelect={selectTeam}
-            onCreate={() => setIsCreateTeamOpen(true)}
-            selectedTeamId={selectedTeamId}
-            teams={teams}
-          />
-          {teamsPageInfo?.hasNextPage ? (
-            <button
-              type="button"
-              disabled={isLoadingMoreTeams || status === "loading"}
-              className="mt-3 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-              onClick={() =>
-                void loadTeams(renderScope, teamsPageInfo.nextCursor)
-              }
-            >
-              {isLoadingMoreTeams ? "Loading teams…" : "Load more teams"}
-            </button>
-          ) : null}
-        </aside>
-
-        <div className="min-w-0 p-3 sm:p-5">
-          {message ? (
-            <div className="mb-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
-              {message}
-            </div>
-          ) : null}
-
-          {status === "error" ? (
-            <EmptyState
-              icon={<X className="size-5" />}
-              title="Teams could not load"
-              text="Refresh the workspace after checking your session."
-            />
-          ) : selectedTeam ? (
-            <div className="min-w-0 space-y-5">
-              <TeamOverview
-                accessToken={accessToken}
-                canEdit={canEditTeamSettings}
-                canDelete={canManageMembers}
-                key={selectedTeam.id}
-                onDeleted={() =>
-                  void handleTeamDeleted(renderScope, selectedTeam.id)
-                }
-                onUpdated={(team) => handleTeamUpdated(team, renderScope)}
-                team={selectedTeam}
-              />
-              <TeamTasksPanel
-                accessToken={accessToken}
-                currentUserId={currentUserId}
-                currentUserRole={selectedTeam.currentUserRole}
-                teamId={selectedTeam.id}
-                teamName={selectedTeam.name}
-              />
-              <section className="rounded-lg border border-slate-200 p-3 sm:p-4">
-                <TeamChatPanel
-                  accessToken={accessToken}
-                  teamId={selectedTeam.id}
-                  teamName={selectedTeam.name}
-                  currentUserId={currentUserId}
-                />
-              </section>
-              <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-                <TeamMembersPanel
-                  key={`${renderScope}:${selectedTeam.id}`}
-                  accessToken={accessToken}
-                  canManage={canManageMembers}
-                  currentUserRole={selectedTeam.currentUserRole}
-                  isUserOnline={isUserOnline}
-                  onLeft={() =>
-                    void handleTeamDeleted(renderScope, selectedTeam.id)
-                  }
-                  onMembershipChanged={() =>
-                    loadTeamDetail(selectedTeam.id, renderScope, {
-                      preserveOnError: true,
-                    })
-                  }
-                  onTeamUpdated={(team) => handleTeamUpdated(team, renderScope)}
-                  teamId={selectedTeam.id}
-                />
-                <TeamInvitePanel
-                  accessToken={accessToken}
-                  canInvite={canInviteMembers}
-                  canRevoke={canRevokeInvites}
-                  currentTime={inviteDisplayTime}
-                  invites={invites}
-                  onInviteCreated={(invite) => {
-                    if (renderScope !== accountScopeRef.current) return;
-                    setInvites((current) => [invite, ...current]);
-                  }}
-                  onInviteRevoked={(inviteId) => {
-                    if (renderScope !== accountScopeRef.current) return;
-                    setInvites((current) =>
-                      current.filter((i) => i.id !== inviteId),
-                    );
-                  }}
-                  teamId={selectedTeam.id}
-                />
-              </div>
-              <JoinRequestsPanel
-                accessToken={accessToken}
-                canManage={canManageMembers}
-                joinRequests={joinRequests}
-                key={`${renderScope}:${selectedTeam.id}`}
-                onReviewed={(request) => {
-                  if (
-                    renderScope !== accountScopeRef.current ||
-                    selectedTeamIdRef.current !== selectedTeam.id
-                  ) {
-                    return;
-                  }
-                  teamDetailRequestRef.current += 1;
-                  setJoinRequests((current) =>
-                    current.map((item) =>
-                      item.id === request.id ? request : item,
-                    ),
-                  );
-                }}
-                onChanged={() =>
-                  loadTeamDetail(selectedTeam.id, renderScope, {
-                    preserveOnError: true,
-                  })
-                }
-                teamId={selectedTeam.id}
-              />
-            </div>
-          ) : selectedTeamId && loadingTeamId === selectedTeamId ? (
-            <div className="flex min-h-64 items-center justify-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-6 text-sm font-medium text-slate-600">
-              <Loader2 className="size-5 animate-spin" />
-              Loading{" "}
-              {teams.find((team) => team.id === selectedTeamId)?.name ??
-                "selected team"}
-              ...
-            </div>
-          ) : selectedTeamId ? (
-            <EmptyState
-              icon={<X className="size-5" />}
-              title="Team details could not load"
-              text="Refresh the selected team to try again."
-            />
-          ) : status === "loading" ? (
-            <div className="flex min-h-64 items-center justify-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-6 text-sm font-medium text-slate-600">
-              <Loader2 className="size-5 animate-spin" />
-              Loading your teams...
-            </div>
-          ) : teams.length === 0 ? (
-            <EmptyState
-              actionLabel="Create team"
-              icon={<Plus className="size-5" />}
-              onAction={() => setIsCreateTeamOpen(true)}
-              title="Create your first team"
-              text="Teams bring tasks, members, chat, and future calls into one workspace."
-            />
-          ) : (
-            <EmptyState
-              icon={<UsersRound className="size-5" />}
-              title="Select a team"
-              text="Choose a team from your list to view its shared workspace."
-            />
-          )}
-        </div>
-      </div>
-
-      <CreateTeamDialog
-        accessToken={accessToken}
-        isOpen={isCreateTeamOpen}
-        onClose={() => setIsCreateTeamOpen(false)}
-        onCreated={(team) => handleTeamCreated(team, renderScope)}
-      />
-    </section>
-  );
+    </div>}
+    <CreateTeamDialog accessToken={accessToken} isOpen={isCreateTeamOpen} onClose={() => setIsCreateTeamOpen(false)} onCreated={team => handleTeamCreated(team, renderScope)} />
+  </section>;
 }

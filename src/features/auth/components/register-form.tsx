@@ -67,9 +67,9 @@ export function RegisterForm() {
         <FormMessage tone="success">
           {feedback?.message ?? "Registration successful."}
         </FormMessage>
-        <p className="text-sm leading-6 text-slate-600">
+        <p className="text-sm leading-6 text-muted">
           Your verification email is queued for{" "}
-          <span className="font-semibold text-slate-950">{submittedEmail}</span>
+          <span className="font-semibold text-foreground">{submittedEmail}</span>
           . When it arrives, open the link to activate your account.
         </p>
         {devToken ? (
@@ -77,7 +77,7 @@ export function RegisterForm() {
             Dev verification token: {devToken}
             <br />
             <Link
-              className="font-semibold text-emerald-700 underline"
+              className="font-semibold text-primary underline"
               href={`/verify-email?token=${encodeURIComponent(devToken)}`}
             >
               Open verification page →
@@ -85,7 +85,7 @@ export function RegisterForm() {
           </FormMessage>
         ) : null}
         <button
-          className="w-full rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          className="w-full rounded-md border border-border px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-surface-muted"
           onClick={() => router.push("/resend-verification")}
           type="button"
         >

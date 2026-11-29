@@ -1,34 +1,15 @@
+
 "use client";
 
-import {
-  Archive,
-  Clock3,
-  Edit3,
-  Loader2,
-  ListTodo,
-  MessageSquare,
-  Paperclip,
-  UserRound,
-  UsersRound,
-} from "lucide-react";
-
-import { UserAvatar } from "@/features/users/components/user-avatar";
-import type { TaskData, TaskPriority, TaskStatus } from "../types/task.type";
-
 import Link from "next/link";
-import {
-  statusOptions,
-  priorityOptions,
-} from "../constants/task-options.constants";
+import { useRef } from "react";
+import { Archive, Clock3, Edit3, Ellipsis, ListTodo, MessageSquare, Paperclip, UsersRound } from "lucide-react";
+import { IconButton } from "@/components/ui/icon-button";
+import type { TaskData, TaskPriority, TaskStatus } from "../types/task.type";
+import { statusOptions, priorityOptions } from "../constants/task-options.constants";
 import { InlineSelect } from "./task-controls";
-import {
-  TaskMetaBlock,
-  TaskStatusBadge,
-  TaskPriorityBadge,
-  ArchivedBadge,
-  TaskAssigneeChip,
-} from "./task-metadata";
-import { formatDateTime, formatEnum } from "../helpers/task-display.helper";
+import { TaskStatusBadge, TaskPriorityBadge, ArchivedBadge, TaskAssigneeChip } from "./task-metadata";
+import { formatDateTime } from "../helpers/task-display.helper";
 
 interface TaskCardProps {
   busy: boolean;
@@ -44,207 +25,79 @@ interface TaskCardProps {
   task: TaskData;
 }
 
-export function TaskCard({
-  busy,
-  canCreateTeamTask,
-  onArchive,
-  onEdit,
-  onManageAssignments,
-  onManageAttachments,
-  onManageComments,
-  onManageResources,
-  onPriorityChange,
-  onStatusChange,
-  task,
-}: TaskCardProps) {
-  const permissionSummary = task.archivedAt
-    ? "Archived"
-    : task.permissions.canUpdate
-      ? "Can edit"
-      : "Read only";
 
+export function TaskCard({ busy, canCreateTeamTask, onArchive, onEdit, onManageAssignments, onManageAttachments, onManageComments, onManageResources, onPriorityChange, onStatusChange, task }: TaskCardProps) {
+  const menu = useRef<HTMLDetailsElement>(null);
   const canMutate = task.permissions.canUpdate && !task.archivedAt;
 
+  function choose(action: () => void) {
+    if (menu.current) {
+      menu.current.open = false;
+      menu.current.querySelector("summary")?.focus();
+    }
+    action();
+  }
+
   return (
-    <article className="min-w-0 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h4 className="truncate text-base font-semibold text-slate-950">
-              <Link
-                href={"/dashboard/tasks/" + task.id}
-                className="hover:underline"
-              >
-                {task.title}
-              </Link>
-            </h4>
-            <TaskStatusBadge status={task.status} />
-            <TaskPriorityBadge priority={task.priority} />
-            {task.archivedAt ? <ArchivedBadge /> : null}
-          </div>
-
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span>{task.scope === "TEAM" ? task.team?.name : "Personal"}</span>
-            <span>/</span>
-            <span>{permissionSummary}</span>
-            {task.currentUserTeamRole ? (
-              <>
-                <span>/</span>
-                <span>{formatEnum(task.currentUserTeamRole)}</span>
-              </>
-            ) : null}
-          </div>
-
-          {task.description ? (
-            <p className="mt-3 text-sm leading-6 text-slate-600">
-              {task.description}
-            </p>
-          ) : null}
+    <article className="min-w-0 rounded-xl border border-border bg-surface p-5 transition hover:border-emerald-200 hover:shadow-sm">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <TaskStatusBadge status={task.status} />
+          <TaskPriorityBadge priority={task.priority} />
+          {task.archivedAt ? <ArchivedBadge /> : null}
         </div>
-
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <button
-            type="button"
-            aria-label="Checklists, labels, sharing and activity"
-            title="Task tools"
-            className="inline-flex size-9 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-            onClick={onManageResources}
-          >
-            <ListTodo className="size-4" />
-          </button>
-          <button
-            className="inline-flex size-9 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-50"
-            onClick={onManageComments}
-            title="Comments"
-            type="button"
-          >
-            <MessageSquare className="size-4" />
-          </button>
-          <button
-            className="inline-flex size-9 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-50"
-            onClick={onManageAttachments}
-            title="Attachments"
-            type="button"
-          >
-            <Paperclip className="size-4" />
-          </button>
-          <button
-            className="inline-flex size-9 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-50"
-            onClick={onManageAssignments}
-            title="View assignments"
-            type="button"
-          >
-            <UsersRound className="size-4" />
-          </button>
-          {canMutate ? (
-            <button
-              className="inline-flex size-9 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-50 disabled:opacity-70"
-              disabled={busy}
-              onClick={onEdit}
-              title="Edit task"
-              type="button"
-            >
-              {busy ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <Edit3 className="size-4" />
-              )}
-            </button>
-          ) : null}
-          {task.permissions.canArchive && !task.archivedAt ? (
-            <button
-              className="inline-flex size-9 items-center justify-center rounded-md border border-rose-200 bg-white text-rose-700 transition hover:bg-rose-50 disabled:opacity-70"
-              disabled={busy}
-              onClick={onArchive}
-              title="Archive task"
-              type="button"
-            >
-              <Archive className="size-4" />
-            </button>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <TaskMetaBlock
-          icon={<Clock3 className="size-4" />}
-          label="Due"
-          value={task.dueAt ? formatDateTime(task.dueAt) : "No due date"}
-        />
-        <TaskMetaBlock
-          icon={<UserRound className="size-4" />}
-          label="Created by"
-          value={task.creator.name}
-          avatar={
-            <UserAvatar
-              avatarUrl={task.creator.avatarUrl}
-              name={task.creator.name}
-              size="sm"
-            />
+        <details ref={menu} className="relative shrink-0" onKeyDown={event => {
+          if (event.key === "Escape") {
+            event.currentTarget.open = false;
+            event.currentTarget.querySelector("summary")?.focus();
           }
-        />
+        }} onBlur={event => {
+          if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+        }}>
+          <summary aria-label={"More actions for " + task.title} title="More task actions" className="flex size-8 list-none items-center justify-center rounded-lg text-muted hover:bg-surface-muted [&::-webkit-details-marker]:hidden">
+            <Ellipsis aria-hidden="true" className="size-5" />
+          </summary>
+          <div className="absolute right-0 top-10 z-10 w-56 space-y-1 rounded-xl border border-border bg-surface p-1.5 shadow-lg">
+            <button type="button" className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm hover:bg-surface-muted" onClick={() => choose(onManageResources)}><ListTodo className="size-4 text-muted" />Task tools & activity</button>
+            {canMutate ? <button type="button" disabled={busy} className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm hover:bg-surface-muted disabled:opacity-50" onClick={() => choose(onEdit)}><Edit3 className="size-4 text-muted" />Edit task</button> : null}
+            {task.permissions.canArchive && !task.archivedAt ? <button type="button" disabled={busy} className="flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-danger hover:bg-danger-surface disabled:opacity-50" onClick={() => choose(onArchive)}><Archive className="size-4" />Archive task</button> : null}
+          </div>
+        </details>
       </div>
-
-      <div className="mt-4 grid gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <InlineSelect
-          disabled={!canMutate || busy}
-          label="Status"
-          onChange={(value) => onStatusChange(value as TaskStatus)}
-          options={statusOptions}
-          value={task.status}
-        />
-        <InlineSelect
-          disabled={!canMutate || busy}
-          label="Priority"
-          onChange={(value) => onPriorityChange(value as TaskPriority)}
-          options={priorityOptions}
-          value={task.priority}
-        />
+      <h4 className="mt-4 break-words text-base font-semibold leading-6 tracking-tight">
+        <Link href={"/dashboard/tasks/" + task.id} className="hover:text-primary">{task.title}</Link>
+      </h4>
+      <p className="mt-1 text-xs text-muted">
+        {task.scope === "TEAM" ? task.team?.name : task.scope === "SHARED" ? "Shared task" : "Personal workspace"}
+        <span className="mx-2 text-slate-300">/</span>
+        {task.archivedAt ? "Archived" : task.permissions.canUpdate ? "Can edit" : "Read only"}
+      </p>
+      {task.description ? <p className="mt-3 line-clamp-2 break-words text-sm leading-6 text-muted">{task.description}</p> : null}
+      <div className="mt-4 flex items-center gap-2 text-xs text-muted">
+        <Clock3 aria-hidden="true" className="size-3.5" />
+        {task.dueAt ? formatDateTime(task.dueAt) : "No due date"}
       </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-        <button
-          className="cursor-pointer underline-offset-2 hover:underline hover:text-slate-700"
-          onClick={onManageComments}
-          type="button"
-        >
-          {task.commentsCount} comment{task.commentsCount !== 1 ? "s" : ""}
-        </button>
-        <span>/</span>
-        <button
-          className="cursor-pointer underline-offset-2 hover:underline hover:text-slate-700"
-          onClick={onManageAttachments}
-          type="button"
-        >
-          {task.attachmentsCount} attachment
-          {task.attachmentsCount !== 1 ? "s" : ""}
-        </button>
-        <span>/</span>
-        <span>
-          {task.assignees.length > 0
-            ? `${task.assignees.length} assignee${task.assignees.length > 1 ? "s" : ""}`
-            : "No assignees yet"}
-        </span>
-        {task.scope === "TEAM" && !canCreateTeamTask ? (
-          <>
-            <span>/</span>
-            <span>Viewer mode</span>
-          </>
-        ) : null}
-      </div>
-
-      {task.assignees.length > 0 ? (
+      {task.assignees.length ? (
         <div className="mt-4 flex flex-wrap gap-2">
-          {task.assignees.slice(0, 3).map((assignment) => (
-            <TaskAssigneeChip assignment={assignment} key={assignment.id} />
-          ))}
-          {task.assignees.length > 3 ? (
-            <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
-              +{task.assignees.length - 3} more
-            </span>
-          ) : null}
+          {task.assignees.slice(0, 2).map(assignment => <TaskAssigneeChip key={assignment.id} assignment={assignment} />)}
+          {task.assignees.length > 2 ? <span className="rounded-lg bg-surface-muted px-2 py-1 text-xs text-muted">+{task.assignees.length - 2}</span> : null}
         </div>
       ) : null}
+      {canMutate ? (
+        <details className="mt-4 rounded-lg border border-border">
+          <summary className="px-3 py-2.5 text-xs font-semibold text-muted">Quick edit</summary>
+          <div className="grid gap-3 border-t border-border p-3 sm:grid-cols-2">
+            <InlineSelect disabled={busy} label="Status" onChange={value => onStatusChange(value as TaskStatus)} options={statusOptions} value={task.status} />
+            <InlineSelect disabled={busy} label="Priority" onChange={value => onPriorityChange(value as TaskPriority)} options={priorityOptions} value={task.priority} />
+          </div>
+        </details>
+      ) : null}
+      <div className="mt-4 flex items-center gap-3 border-t border-border pt-3 text-xs text-muted">
+        <button type="button" onClick={onManageComments} aria-label={task.commentsCount + " comments"} title="Open comments" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-1 hover:text-primary"><MessageSquare aria-hidden="true" className="size-4" />{task.commentsCount}</button>
+        <button type="button" onClick={onManageAttachments} aria-label={task.attachmentsCount + " attachments"} title="Open attachments" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-1 hover:text-primary"><Paperclip aria-hidden="true" className="size-4" />{task.attachmentsCount}</button>
+        <IconButton label="View task assignments" className="size-9 min-h-9" onClick={onManageAssignments}><UsersRound className="size-4" /></IconButton>
+        <span className="ml-auto truncate">{task.scope === "TEAM" && !canCreateTeamTask ? "Viewer access" : task.creator.name}</span>
+      </div>
     </article>
   );
 }

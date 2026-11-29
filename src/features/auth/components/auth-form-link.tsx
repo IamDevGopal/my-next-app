@@ -9,7 +9,7 @@ type AuthFormLinkProps = {
 export function AuthFormLink({ children, href }: AuthFormLinkProps) {
   return (
     <Link
-      className="block text-center text-sm font-semibold text-emerald-700 transition hover:text-emerald-900"
+      className="block text-center text-sm font-semibold text-primary transition hover:text-emerald-900"
       href={href}
     >
       {children}

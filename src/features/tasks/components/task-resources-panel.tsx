@@ -255,7 +255,7 @@ export function TaskResourcesPanel({
   return (
     <section className="space-y-4" aria-label="Task collaboration tools">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted">
           Organize work and review its history.
         </p>
         <button
@@ -275,7 +275,7 @@ export function TaskResourcesPanel({
       <div
         role="tablist"
         aria-label="Task tools"
-        className="flex flex-wrap gap-2 border-b border-slate-200 pb-3"
+        className="flex flex-wrap gap-2 border-b border-border pb-3"
       >
         {tabs.map((value) => (
           <button
@@ -317,7 +317,7 @@ export function TaskResourcesPanel({
         </p>
       ) : null}
       {busy ? (
-        <p role="status" className="text-xs text-slate-500">
+        <p role="status" className="text-xs text-muted">
           Updating...
         </p>
       ) : null}
@@ -328,7 +328,7 @@ export function TaskResourcesPanel({
         aria-busy={loading}
       >
         {loading ? (
-          <p role="status" className="py-4 text-sm text-slate-500">
+          <p role="status" className="py-4 text-sm text-muted">
             Loading task tools...
           </p>
         ) : null}
@@ -348,18 +348,18 @@ export function TaskResourcesPanel({
               />
             ) : null}
             {!checklists.length ? (
-              <p className="text-sm text-slate-500">No checklists yet.</p>
+              <p className="text-sm text-muted">No checklists yet.</p>
             ) : null}
             {checklists.map((checklist) => (
               <section
                 key={checklist.id}
-                className="space-y-3 rounded-lg border border-slate-200 p-4"
+                className="space-y-3 rounded-lg border border-border p-4"
                 aria-label={checklist.title}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="font-semibold text-slate-900">
                     {checklist.title}{" "}
-                    <span className="text-xs font-normal text-slate-500">
+                    <span className="text-xs font-normal text-muted">
                       (
                       {
                         checklist.items.filter((item) => item.isCompleted)
@@ -423,7 +423,7 @@ export function TaskResourcesPanel({
                 ) : null}
                 <ul className="space-y-2">
                   {checklist.items.map((item) => (
-                    <li key={item.id} className="rounded-md bg-slate-50 p-3">
+                    <li key={item.id} className="rounded-md bg-surface-muted p-3">
                       <div className="flex flex-wrap items-center gap-3">
                         <input
                           type="checkbox"
@@ -445,14 +445,14 @@ export function TaskResourcesPanel({
                           className={
                             "min-w-0 flex-1 break-words text-sm " +
                             (item.isCompleted
-                              ? "text-slate-500 line-through"
+                              ? "text-muted line-through"
                               : "text-slate-900")
                           }
                         >
                           {item.label}
                         </span>
                         {item.assignee ? (
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-muted">
                             {item.assignee.name}
                           </span>
                         ) : null}
@@ -538,14 +538,14 @@ export function TaskResourcesPanel({
           <div className="space-y-5">
             <div className="flex flex-wrap gap-2">
               {!labels.length ? (
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-muted">
                   No labels on this task.
                 </p>
               ) : null}
               {labels.map((label) => (
                 <span
                   key={label.id}
-                  className="inline-flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm"
+                  className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm"
                 >
                   <span
                     aria-hidden="true"
@@ -644,7 +644,7 @@ export function TaskResourcesPanel({
                     .map((label) => (
                       <li
                         key={label.id}
-                        className="rounded-md border border-slate-200 p-3"
+                        className="rounded-md border border-border p-3"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-sm">{label.name}</span>
@@ -699,7 +699,7 @@ export function TaskResourcesPanel({
 
         {!loading && loaded && tab === "shares" && canEdit ? (
           <div className="space-y-4">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-muted">
               Sharing grants read access. Task editing still follows creator and
               team roles.
             </p>
@@ -733,7 +733,7 @@ export function TaskResourcesPanel({
                 .map((person) => (
                   <li
                     key={person.id}
-                    className="flex items-center justify-between gap-2 rounded-md border border-slate-200 p-3"
+                    className="flex items-center justify-between gap-2 rounded-md border border-border p-3"
                   >
                     <span className="text-sm">
                       {person.name}
@@ -756,13 +756,13 @@ export function TaskResourcesPanel({
             </ul>
             <h4 className="font-semibold text-slate-900">Current shares</h4>
             {!shares.length ? (
-              <p className="text-sm text-slate-500">No direct shares.</p>
+              <p className="text-sm text-muted">No direct shares.</p>
             ) : null}
             <ul className="space-y-2">
               {shares.map((share) => (
                 <li
                   key={share.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-slate-50 p-3"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface-muted p-3"
                 >
                   <span className="text-sm">{share.user.name}</span>
                   <ConfirmDelete

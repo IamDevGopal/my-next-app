@@ -101,7 +101,7 @@ function CommentsPanelContent({
 
   return (
     <section
-      className="min-w-0 space-y-4 rounded-lg border border-slate-200 bg-white p-4"
+      className="min-w-0 space-y-4 rounded-lg border border-border bg-surface p-4"
       aria-label="Task comments"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -114,7 +114,7 @@ function CommentsPanelContent({
         >
           Refresh comments
         </button>
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-muted">
           {page.comments.length} discussions loaded
         </span>
       </div>
@@ -125,7 +125,7 @@ function CommentsPanelContent({
           placeholder="Write a comment. Mention someone with @username..."
         />
       ) : (
-        <p className="text-sm text-slate-500">You can read this discussion.</p>
+        <p className="text-sm text-muted">You can read this discussion.</p>
       )}
       {page.error || linkError ? (
         <div role="alert" className="space-y-2 text-sm text-rose-700">
@@ -141,15 +141,15 @@ function CommentsPanelContent({
         </div>
       ) : null}
       {loading && !page.comments.length ? (
-        <p role="status" className="text-sm text-slate-500">
+        <p role="status" className="text-sm text-muted">
           Loading comments...
         </p>
       ) : null}
       {!loading && !page.error && !page.comments.length ? (
-        <p className="text-sm text-slate-500">No comments yet.</p>
+        <p className="text-sm text-muted">No comments yet.</p>
       ) : null}
       {focusedComment ? (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted">
           The linked discussion is included below.
         </p>
       ) : null}

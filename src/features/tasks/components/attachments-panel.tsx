@@ -133,10 +133,10 @@ export function AttachmentsPanel({
   }
 
   return (
-    <section className="min-w-0 rounded-lg border border-slate-200 bg-white">
-      <div className="border-b border-slate-200 px-4 py-3">
+    <section className="min-w-0 rounded-lg border border-border bg-surface">
+      <div className="border-b border-border px-4 py-3">
         <div className="flex items-center gap-2">
-          <Paperclip className="size-4 text-slate-500" />
+          <Paperclip className="size-4 text-muted" />
           <h3 className="text-sm font-semibold text-slate-900">Attachments</h3>
           {status === "loading" ? (
             <Loader2 className="size-3.5 animate-spin text-slate-400" />
@@ -160,9 +160,9 @@ export function AttachmentsPanel({
             onUploaded={handleUploaded}
           />
         ) : (
-          <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-3 text-center">
+          <div className="rounded-lg border border-dashed border-border bg-surface-muted px-4 py-3 text-center">
             <Paperclip className="mx-auto size-5 text-slate-400" />
-            <p className="mt-1 text-xs font-medium text-slate-500">
+            <p className="mt-1 text-xs font-medium text-muted">
               {permissions.canRead
                 ? "You can view attachments but cannot upload new ones."
                 : "Attachments are not available for this task."}
@@ -176,7 +176,7 @@ export function AttachmentsPanel({
               Could not load attachments.
             </p>
             <button
-              className="mt-2 inline-flex h-8 items-center justify-center rounded-md border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-50"
+              className="mt-2 inline-flex h-8 items-center justify-center rounded-md border border-rose-200 bg-surface px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-50"
               onClick={() => void loadAttachments()}
               type="button"
             >
@@ -184,9 +184,9 @@ export function AttachmentsPanel({
             </button>
           </div>
         ) : status === "ready" && attachments.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center">
+          <div className="rounded-lg border border-dashed border-border bg-surface-muted px-4 py-6 text-center">
             <Paperclip className="mx-auto size-5 text-slate-400" />
-            <p className="mt-1 text-sm font-medium text-slate-600">
+            <p className="mt-1 text-sm font-medium text-muted">
               No attachments yet
             </p>
             <p className="mt-0.5 text-xs text-slate-400">
@@ -201,11 +201,11 @@ export function AttachmentsPanel({
           <div className="space-y-2">
             {attachments.map((attachment) => (
               <div
-                className="group flex items-center gap-3 rounded-lg border border-slate-100 bg-white px-3 py-2.5 transition hover:border-slate-200 hover:shadow-xs"
+                className="group flex items-center gap-3 rounded-lg border border-slate-100 bg-surface px-3 py-2.5 transition hover:border-border hover:shadow-xs"
                 key={attachment.id}
               >
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-slate-50">
-                  <Paperclip className="size-4 text-slate-500" />
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface-muted">
+                  <Paperclip className="size-4 text-muted" />
                 </div>
 
                 <div className="min-w-0 flex-1">
@@ -256,7 +256,7 @@ export function AttachmentsPanel({
             {pageInfo?.hasNextPage ? (
               <div className="flex justify-center pt-1">
                 <button
-                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-70"
+                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-slate-700 transition hover:bg-surface-muted disabled:opacity-70"
                   disabled={isLoadMore}
                   onClick={() => void loadAttachments(pageInfo.nextCursor)}
                   type="button"

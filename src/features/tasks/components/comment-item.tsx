@@ -1,5 +1,7 @@
 "use client";
 
+import { Edit3, Reply, Trash2 } from "lucide-react";
+import { IconButton } from "@/components/ui/icon-button";
 import { useState } from "react";
 import { UserAvatar } from "@/features/users/components/user-avatar";
 import { getErrorMessage } from "@/lib/http/get-error-message";
@@ -57,7 +59,7 @@ export function CommentItem({
   return (
     <article
       id={"comment-" + comment.id}
-      className="scroll-mt-6 rounded-lg border border-slate-200 bg-white p-3"
+      className="scroll-mt-24 rounded-lg border border-border bg-surface p-3"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -70,7 +72,7 @@ export function CommentItem({
             <p className="text-sm font-semibold">{comment.author.name}</p>
             <time
               dateTime={comment.createdAt}
-              className="text-xs text-slate-500"
+              className="text-xs text-muted"
             >
               {formatTaskTime(comment.createdAt)}
               {comment.editedAt ? " (edited)" : ""}
@@ -78,33 +80,15 @@ export function CommentItem({
           </div>
         </div>
         {canWrite && !editing ? (
-          <div className="flex gap-3 text-xs">
+          <div className="flex gap-1 text-xs">
             {onReply ? (
-              <button
-                type="button"
-                className="text-emerald-800 underline"
-                onClick={onReply}
-              >
-                Reply
-              </button>
+<IconButton label="Reply to comment" className="size-9 min-h-9" onClick={onReply}><Reply className="size-4" /></IconButton>
             ) : null}
             {isOwnComment ? (
-              <button
-                type="button"
-                className="text-slate-700 underline"
-                onClick={() => setEditing(true)}
-              >
-                Edit
-              </button>
+<IconButton label="Edit comment" className="size-9 min-h-9" onClick={() => setEditing(true)}><Edit3 className="size-4" /></IconButton>
             ) : null}
             {isOwnComment || canModerate ? (
-              <button
-                type="button"
-                className="text-rose-700 underline"
-                onClick={() => setConfirmDelete(true)}
-              >
-                Delete
-              </button>
+<IconButton label="Delete comment" danger className="size-9 min-h-9" onClick={() => setConfirmDelete(true)}><Trash2 className="size-4" /></IconButton>
             ) : null}
           </div>
         ) : null}

@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { ListChecks, MessageSquare, Paperclip } from "lucide-react";
+import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
+import { useWorkspaceLocation } from "@/lib/navigation/use-workspace-location";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
 import { useSession } from "@/features/auth/providers/session-provider";
@@ -21,6 +24,16 @@ import { TaskEditorDialog } from "./task-editor-dialog";
 export function TaskDetailScreen({ taskId }: { taskId: string }) {
   const { accessToken, currentUser, sessionVersion, getRequestToken } =
     useSession();
+  const location = useWorkspaceLocation();
+  const { update: updateLocation } = location;
+  const requestedSection = location.params?.get("section");
+  const section = requestedSection === "discussion" || requestedSection === "files" ? requestedSection : "tools";
+  useEffect(() => {
+    const openComment = () => { if (window.location.hash.startsWith("#comment-") && section !== "discussion") updateLocation({ section: "discussion" }, true, true); };
+    openComment();
+    window.addEventListener("hashchange", openComment);
+    return () => window.removeEventListener("hashchange", openComment);
+  }, [updateLocation, section]);
   const [task, setTask] = useState<TaskData | null>(null);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
@@ -151,11 +164,11 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
       {loading ? <p role="status">Loading task...</p> : null}
       {task ? (
         <>
-          <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
-            <h1 className="break-words text-2xl font-semibold text-slate-950">
+          <section className="space-y-4 rounded-xl border border-border bg-surface p-5">
+            <h2 className="break-words text-2xl font-semibold text-foreground">
               {task.title}
-            </h1>
-            <p className="text-sm text-slate-500">
+            </h2>
+            <p className="text-sm text-muted">
               {task.team?.name ?? "Personal task"} ·{" "}
               {task.archivedAt
                 ? "Archived"
@@ -168,13 +181,13 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
                 {task.description}
               </p>
             ) : null}
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-muted">
               Due:{" "}
               {task.dueAt
                 ? new Date(task.dueAt).toLocaleString()
                 : "No due date"}
             </p>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-muted">
               Reminder:{" "}
               {task.reminderAt
                 ? new Date(task.reminderAt).toLocaleString()
@@ -271,16 +284,15 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
               ) : null}
             </div>
           </section>
-          <section className="rounded-xl border border-slate-200 bg-white p-5">
-            <TaskResourcesPanel
+          <section className="workspace-panel overflow-hidden"><WorkspaceTabs label="Task collaboration sections" active={section} items={[{ value: "tools", label: "Task tools", icon: ListChecks, href: location.href({ section: null }) }, { value: "discussion", label: "Discussion", icon: MessageSquare, count: task.commentsCount, href: location.href({ section: "discussion" }) }, { value: "files", label: "Attachments", icon: Paperclip, count: task.attachmentsCount, href: location.href({ section: "files" }) }]} /><div className="p-4 sm:p-6">
+          {section === "tools" ? <TaskResourcesPanel
               key={currentUser.id + ":" + task.id}
               accessToken={accessToken}
               currentUserId={currentUser.id}
               task={task}
               onUpdated={reloadTask}
-            />
-          </section>
-          <CommentsPanel
+            /> : null}
+          {section === "discussion" ? <CommentsPanel
             key={"comments:" + currentUser.id + ":" + task.id}
             accessToken={accessToken}
             currentUserId={currentUser.id}
@@ -288,14 +300,15 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
             permissions={task.permissions}
             teamRole={task.currentUserTeamRole}
             onUpdated={() => void reloadTask()}
-          />
-          <AttachmentsPanel
+          /> : null}
+          {section === "files" ? <AttachmentsPanel
             key={"files:" + currentUser.id + ":" + task.id}
             accessToken={accessToken}
             taskId={task.id}
             permissions={task.permissions}
             onUpdated={() => void reloadTask()}
-          />
+          /> : null}
+          </div></section>
           <TaskEditorDialog
             accessToken={accessToken}
             isOpen={editOpen}

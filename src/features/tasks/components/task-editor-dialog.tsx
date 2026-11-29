@@ -202,22 +202,22 @@ function TaskEditorDialogContent({
     >
       <form
         key={dialogKey}
-        className="w-full max-w-2xl rounded-lg bg-white shadow-xl"
+        className="w-full max-w-2xl rounded-lg bg-surface shadow-xl"
         onSubmit={handleSubmit}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-4 py-4 sm:px-5">
+        <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-4 sm:px-5">
           <div>
-            <h3 className="text-lg font-semibold text-slate-950">
+            <h3 className="text-lg font-semibold text-foreground">
               {task ? "Edit task" : "Create task"}
             </h3>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-muted">
               {scope === "TEAM"
                 ? `This task will live inside ${team?.name ?? "the selected team"}.`
                 : "Personal tasks stay private to your own workspace."}
             </p>
           </div>
           <button
-            className="inline-flex size-9 items-center justify-center rounded-md border border-slate-200 text-slate-600 transition hover:bg-slate-50"
+            className="inline-flex size-9 items-center justify-center rounded-md border border-border text-muted transition hover:bg-surface-muted"
             onClick={onClose}
             title="Close"
             type="button"
@@ -240,7 +240,7 @@ function TaskEditorDialogContent({
           <label className="block text-sm font-semibold text-slate-800">
             Description
             <textarea
-              className="mt-2 min-h-28 w-full resize-y rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100"
+              className="mt-2 min-h-28 w-full resize-y rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100"
               onChange={(event) =>
                 setDraft((current) => ({
                   ...current,
@@ -269,8 +269,8 @@ function TaskEditorDialogContent({
               options={priorityOptions}
               value={draft.priority}
             />
-            <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <div className="rounded-md border border-border bg-surface-muted px-3 py-2.5">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                 Scope
               </p>
               <p className="mt-1 text-sm font-semibold text-slate-900">
@@ -297,7 +297,7 @@ function TaskEditorDialogContent({
               value={draft.reminderAt}
             />
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             Reminder times use this browser&apos;s timezone. Clear the reminder
             field to cancel it. In-app reminders are on by default; email and
             push follow notification settings.
@@ -325,16 +325,16 @@ function TaskEditorDialogContent({
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-5">
+        <div className="flex flex-col gap-2 border-t border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-end sm:px-5">
           <button
-            className="inline-flex h-10 items-center justify-center rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+            className="inline-flex h-10 items-center justify-center rounded-md border border-slate-300 bg-surface px-4 text-sm font-semibold text-slate-800 transition hover:bg-surface-muted"
             onClick={onClose}
             type="button"
           >
             Cancel
           </button>
           <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-70"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:opacity-70"
             disabled={isSubmitting || outcomeUnknown}
             type="submit"
           >

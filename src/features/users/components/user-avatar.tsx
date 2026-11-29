@@ -48,7 +48,7 @@ export function UserAvatar({ avatarUrl, name, size = "md" }: UserAvatarProps) {
   return (
     <div
       aria-label={name}
-      className={`${SIZE_CLASSES[size]} flex shrink-0 items-center justify-center rounded-md bg-emerald-700 font-semibold text-white`}
+      className={`${SIZE_CLASSES[size]} flex shrink-0 items-center justify-center rounded-md bg-primary font-semibold text-white`}
       role="img"
     >
       {initials || <UserRound className="size-5" />}

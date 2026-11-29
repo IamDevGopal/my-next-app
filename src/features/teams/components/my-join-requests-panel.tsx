@@ -62,9 +62,9 @@ export function MyJoinRequestsPanel({
   }
 
   return (
-    <section className="min-w-0 rounded-lg border border-slate-200 p-3 sm:p-4">
+    <section className="min-w-0 rounded-lg border border-border p-3 sm:p-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-semibold text-slate-950">
+        <h3 className="text-base font-semibold text-foreground">
           My join requests
         </h3>
         <Shield className="size-5 text-slate-400" />
@@ -75,14 +75,14 @@ export function MyJoinRequestsPanel({
 
           return (
             <article
-              className="flex min-w-0 items-start justify-between gap-3 rounded-md border border-slate-200 bg-slate-50 p-3"
+              className="flex min-w-0 items-start justify-between gap-3 rounded-md border border-border bg-surface-muted p-3"
               key={request.id}
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-slate-950">
+                <p className="truncate text-sm font-semibold text-foreground">
                   {request.team.name}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted">
                   {request.message ?? "No message added"}
                 </p>
                 <div className="mt-1.5">
@@ -99,7 +99,7 @@ export function MyJoinRequestsPanel({
               </div>
               {isPending ? (
                 <button
-                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-white text-rose-500 transition hover:bg-rose-50 disabled:opacity-60"
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-surface text-rose-500 transition hover:bg-rose-50 disabled:opacity-60"
                   disabled={cancellingIds.has(request.id)}
                   onClick={() => void handleCancel(request.id)}
                   title="Cancel request"
@@ -116,9 +116,9 @@ export function MyJoinRequestsPanel({
           );
         })}
         {joinRequests.length === 0 ? (
-          <div className="rounded-md border border-dashed border-slate-200 p-4 text-center">
+          <div className="rounded-md border border-dashed border-border p-4 text-center">
             <Shield className="mx-auto size-8 text-slate-300" />
-            <p className="mt-2 text-sm font-medium text-slate-500">
+            <p className="mt-2 text-sm font-medium text-muted">
               {isLoading ? "Loading requests..." : "No join requests sent yet."}
             </p>
             <p className="mt-0.5 text-xs text-slate-400">
@@ -128,7 +128,7 @@ export function MyJoinRequestsPanel({
         ) : null}
         {pageInfo?.hasNextPage ? (
           <button
-            className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-70"
+            className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-slate-300 bg-surface px-3 text-sm font-semibold text-slate-800 transition hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-70"
             disabled={isLoading}
             onClick={() => void onLoadMore()}
             type="button"

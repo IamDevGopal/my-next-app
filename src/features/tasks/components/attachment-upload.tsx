@@ -114,10 +114,10 @@ export function AttachmentUpload({
       <div
         className={`relative flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-5 transition ${
           isDragOver
-            ? "border-emerald-400 bg-emerald-50"
+            ? "border-emerald-400 bg-primary-soft"
             : disabled
-              ? "border-slate-200 bg-slate-50"
-              : "border-slate-300 bg-white hover:border-emerald-300 hover:bg-emerald-50/50"
+              ? "border-border bg-surface-muted"
+              : "border-slate-300 bg-surface hover:border-emerald-300 hover:bg-primary-soft/50"
         }`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -151,14 +151,14 @@ export function AttachmentUpload({
 
         {selectedFile ? (
           <div className="flex w-full items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50">
-              <Paperclip className="size-5 text-slate-500" />
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-muted">
+              <Paperclip className="size-5 text-muted" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-slate-900">
                 {selectedFile.name}
               </p>
-              <p className="text-xs text-slate-500">{formattedSize}</p>
+              <p className="text-xs text-muted">{formattedSize}</p>
             </div>
             <button
               className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
@@ -190,7 +190,7 @@ export function AttachmentUpload({
       {selectedFile ? (
         <div className="flex justify-end">
           <button
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
             disabled={disabled || isUploading || outcomeUnknown}
             onClick={handleUpload}
             type="button"

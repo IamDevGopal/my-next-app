@@ -109,7 +109,7 @@ export function CommentThread({
           />
         </div>
       ) : null}
-      <div className="ml-4 space-y-3 border-l border-slate-200 pl-3">
+      <div className="ml-4 space-y-3 border-l border-border pl-3">
         {replies.comments.length ? (
           <button
             type="button"

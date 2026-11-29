@@ -142,16 +142,16 @@ export function TeamOverview({
 
   return (
     <form
-      className="min-w-0 rounded-lg border border-slate-200 p-3 sm:p-4"
+      className="min-w-0 rounded-lg border border-border p-3 sm:p-4"
       onSubmit={handleSubmit}
     >
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-emerald-700">/{team.slug}</p>
-          <h3 className="mt-1 truncate text-xl font-semibold text-slate-950 sm:text-2xl">
+          <p className="text-sm font-semibold text-primary">/{team.slug}</p>
+          <h3 className="mt-1 truncate text-xl font-semibold text-foreground sm:text-2xl">
             {team.name}
           </h3>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-muted">
             Owned by {team.owner.name} · {team.membersCount} active members
           </p>
         </div>
@@ -199,7 +199,7 @@ export function TeamOverview({
       <label className="mt-3 block text-sm font-semibold text-slate-800">
         Description
         <textarea
-          className="mt-2 min-h-24 w-full resize-y rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100 disabled:bg-slate-50 disabled:text-slate-500"
+          className="mt-2 min-h-24 w-full resize-y rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100 disabled:bg-surface-muted disabled:text-muted"
           disabled={!canEdit}
           onChange={(event) => setDescription(event.target.value)}
           placeholder="What this team is responsible for"
@@ -207,11 +207,11 @@ export function TeamOverview({
         />
       </label>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm font-medium text-slate-500">{message}</p>
+        <p className="text-sm font-medium text-muted">{message}</p>
         <div className="flex w-full flex-col gap-2 min-[360px]:flex-row min-[360px]:justify-end sm:w-auto">
           {canDelete ? (
             <button
-              className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-md border border-rose-200 bg-white px-4 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-md border border-rose-200 bg-surface px-4 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-70"
               disabled={isDeleting || isSaving}
               onClick={() => void handleDelete()}
               type="button"
@@ -226,7 +226,7 @@ export function TeamOverview({
           ) : null}
           {canEdit ? (
             <button
-              className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-md bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
               disabled={isSaving || isDeleting}
               type="submit"
             >

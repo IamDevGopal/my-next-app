@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { OverviewWorkspace } from "@/features/overview/components/overview-workspace";
 
 export default function DashboardPage() {
-  redirect("/dashboard/teams");
+  return <OverviewWorkspace />;
 }

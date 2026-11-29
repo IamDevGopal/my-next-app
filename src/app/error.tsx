@@ -11,22 +11,22 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-100 px-4 text-center">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-center">
       <p className="text-sm font-semibold text-rose-700">
         Something went wrong
       </p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">
         We hit an unexpected error
       </h1>
-      <p className="mt-2 max-w-md text-sm leading-6 text-slate-600">
-        Please try again. If the problem persists, sign in again.
+      <p className="mt-2 max-w-md text-sm leading-6 text-muted">
+        Please try again, or return to the TaskFlow home page.
       </p>
       {error.digest ? (
         <p className="mt-2 text-xs text-slate-600">Reference: {error.digest}</p>
       ) : null}
       <div className="mt-6 flex items-center gap-3">
         <button
-          className="rounded-md bg-slate-950 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover"
           onClick={() => reset()}
           type="button"
         >
@@ -34,9 +34,9 @@ export default function Error({
         </button>
         <Link
           className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white"
-          href="/login"
+          href="/"
         >
-          Back to login
+          Back to TaskFlow
         </Link>
       </div>
     </main>
