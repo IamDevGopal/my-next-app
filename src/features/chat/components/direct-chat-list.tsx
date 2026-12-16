@@ -101,7 +101,7 @@ export function DirectChatList({
             <button
               className={`flex w-full min-w-0 items-center gap-3 rounded-ui border p-2.5 text-left transition ${
                 selectedChatId === chat.id
-                  ? "border-emerald-300 bg-primary-soft"
+                  ? "border-primary/30 bg-primary-soft"
                   : "border-border bg-surface hover:bg-surface-muted"
               }`}
               aria-current={selectedChatId === chat.id ? "true" : undefined}

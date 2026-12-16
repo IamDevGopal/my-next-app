@@ -24,11 +24,11 @@ import { AccountOptions } from "./account-options";
 export function HomePage() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-[#eef2ff] via-white to-white">
-        <WorkspaceArtwork className="absolute inset-y-0 right-0 h-full w-[min(85%,64rem)] text-indigo-700 opacity-10 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
+      <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-primary-soft via-surface to-surface">
+        <WorkspaceArtwork className="absolute inset-y-0 right-0 h-full w-[min(85%,64rem)] text-primary opacity-10 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 sm:pt-20 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:pb-24 lg:pt-24">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-ui border border-indigo-200 bg-white px-3 py-1.5 text-xs font-medium text-primary">
+            <p className="inline-flex items-center gap-2 rounded-ui border border-primary/20 bg-surface px-3 py-1.5 text-xs font-medium text-primary">
               <span className="size-1.5 rounded-full bg-primary" />A clearer
               flow for everyday teamwork
             </p>
@@ -145,7 +145,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-border bg-[#f6f9f8]">
+      <section className="border-y border-border bg-surface-muted">
         <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
           <SectionHeading
             eyebrow="Business use cases"
@@ -157,7 +157,7 @@ export function HomePage() {
               <Link
                 key={solution.id}
                 href={"/solutions#" + solution.id}
-                className="group flex flex-col rounded-ui border border-border bg-surface p-6 transition hover:border-indigo-200 hover:shadow-md"
+                className="group flex flex-col rounded-ui border border-border bg-surface p-6 transition hover:border-primary/20 hover:shadow-md"
               >
                 <solution.icon
                   aria-hidden="true"

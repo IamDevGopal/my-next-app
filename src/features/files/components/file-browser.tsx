@@ -79,7 +79,7 @@ export function FileBrowser({
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="h-16 animate-pulse rounded-ui bg-neutral-100"
+            className="h-16 animate-pulse rounded-ui bg-surface-muted"
           />
         ))}
       </div>
@@ -104,7 +104,7 @@ export function FileBrowser({
     <>
       {deleteError ? (
         <div
-          className="mb-3 rounded-ui border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+          className="mb-3 rounded-ui border border-danger/20 bg-danger-surface px-4 py-3 text-sm font-medium text-danger"
           role="alert"
         >
           {deleteError}
@@ -179,7 +179,7 @@ export function FileBrowser({
                   file.source.type === "direct_message" ||
                   file.source.type === "team_message" ? (
                     <button
-                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-ui bg-danger-surface text-danger transition hover:bg-rose-100 disabled:opacity-30"
+                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-ui bg-danger-surface text-danger transition hover:bg-danger/10 disabled:opacity-30"
                       disabled={deletingId !== null}
                       onClick={() => handleDelete(file.id)}
                       aria-label={`Remove ${file.originalName}`}

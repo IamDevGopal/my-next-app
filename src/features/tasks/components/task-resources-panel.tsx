@@ -332,7 +332,7 @@ export function TaskResourcesPanel({
       {message ? (
         <p
           role="alert"
-          className="rounded-ui bg-rose-50 p-3 text-sm text-rose-800"
+          className="rounded-ui bg-danger-surface p-3 text-sm text-danger"
         >
           {message}
         </p>
@@ -740,7 +740,7 @@ export function TaskResourcesPanel({
               </p>
             ) : null}
             {peopleError ? (
-              <p role="alert" className="text-sm text-rose-700">
+              <p role="alert" className="text-sm text-danger">
                 {peopleError}
               </p>
             ) : null}

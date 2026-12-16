@@ -7,10 +7,11 @@ import {
   TablePagination,
 } from "@/components/ui/table-controls";
 import { EmptyState } from "@/components/ui/empty-state";
+import { IconButton } from "@/components/ui/icon-button";
 
 import { useCursorList } from "@/lib/hooks/use-cursor-list";
 
-import { Laptop, LogOut } from "lucide-react";
+import { Laptop, LoaderCircle, LogOut } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { listSessions } from "../api/auth.api";
@@ -116,7 +117,7 @@ export function ActiveSessionsPanel() {
         </p>
       )}
       {errorMessage ? (
-        <p className="rounded-ui border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+        <p className="rounded-ui border border-danger/20 bg-danger-surface px-3 py-2 text-sm text-danger">
           {errorMessage}
         </p>
       ) : null}
@@ -130,6 +131,7 @@ export function ActiveSessionsPanel() {
       ) : sessions.length > 0 ? (
         <DataTable
           label="Active device sessions"
+          className="[&_.data-table]:table-fixed [&_thead_th:first-child]:w-[44%] [&_thead_th:last-child]:w-20"
           sort={{
             key: query.sortBy,
             direction: query.sortOrder,
@@ -153,13 +155,17 @@ export function ActiveSessionsPanel() {
                         {session.deviceName ?? "Unknown device"}
                       </span>
                       {session.isCurrent ? (
-                        <span className="rounded-ui bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-primary">
+                        <span className="rounded-ui bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
                           This device
                         </span>
                       ) : null}
                     </div>
                     {session.userAgent ? (
-                      <p className="truncate text-xs text-slate-400">
+                      <p
+                        className="truncate text-xs text-muted"
+                        data-tooltip={session.userAgent}
+                        tabIndex={0}
+                      >
                         {session.userAgent}
                       </p>
                     ) : null}
@@ -180,19 +186,28 @@ export function ActiveSessionsPanel() {
                 </time>
               </DataTableCell>
               <DataTableCell label="Action" wide>
-                <button
-                  className="min-h-10 rounded-ui border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                <IconButton
+                  danger
+                  label={
+                    revokingId === session.id
+                      ? "Revoking session"
+                      : session.isCurrent
+                        ? "Sign out this device"
+                        : "Revoke device session"
+                  }
+                  aria-busy={revokingId === session.id}
                   disabled={revokingId !== null}
                   onClick={() => void handleRevoke(session)}
-                  type="button"
                 >
-                  <LogOut aria-hidden="true" className="mr-2 inline size-3.5" />
-                  {revokingId === session.id
-                    ? "Revoking…"
-                    : session.isCurrent
-                      ? "Sign out this device"
-                      : "Revoke"}
-                </button>
+                  {revokingId === session.id ? (
+                    <LoaderCircle
+                      aria-hidden="true"
+                      className="size-4 animate-spin"
+                    />
+                  ) : (
+                    <LogOut aria-hidden="true" className="size-4" />
+                  )}
+                </IconButton>
               </DataTableCell>
             </DataTableRow>
           ))}

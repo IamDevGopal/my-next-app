@@ -54,10 +54,10 @@ export function TaskStatusBadge({ status }: { status: TaskStatus }) {
   const Icon = icons[status];
   const styles: Record<TaskStatus, string> = {
     TODO: "bg-slate-100 text-slate-700",
-    IN_PROGRESS: "bg-sky-50 text-sky-700",
-    IN_REVIEW: "bg-violet-50 text-violet-700",
-    DONE: "bg-primary-soft text-primary",
-    CANCELLED: "bg-rose-50 text-rose-700",
+    IN_PROGRESS: "bg-primary-soft text-primary",
+    IN_REVIEW: "bg-accent/10 text-accent-foreground",
+    DONE: "bg-success-surface text-success",
+    CANCELLED: "bg-danger-surface text-danger",
   };
 
   return (
@@ -76,7 +76,7 @@ export function TaskPriorityBadge({ priority }: { priority: TaskPriority }) {
     LOW: "bg-slate-100 text-muted",
     MEDIUM: "bg-amber-50 text-amber-700",
     HIGH: "bg-orange-50 text-orange-700",
-    URGENT: "bg-rose-50 text-rose-700",
+    URGENT: "bg-danger-surface text-danger",
   };
 
   return (
@@ -111,7 +111,7 @@ export function TaskAssigneeChip({
         <UserAvatar avatarUrl={user.avatarUrl} name={user.name} size="sm" />
       ) : (
         <div className="flex size-7 items-center justify-center rounded-full bg-surface text-muted">
-          <UsersRound aria-hidden="true" className="size-4 text-sky-700" />
+          <UsersRound aria-hidden="true" className="size-4 text-primary" />
         </div>
       )}
       <span className="truncate">

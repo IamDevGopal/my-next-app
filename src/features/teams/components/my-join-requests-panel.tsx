@@ -156,7 +156,7 @@ export function MyJoinRequestsPanel({ accessToken }: { accessToken: string }) {
                       </p>
                       {cancelErrors[request.id] ? (
                         <p
-                          className="mt-2 text-xs font-medium text-rose-600"
+                          className="mt-2 text-xs font-medium text-danger"
                           role="alert"
                         >
                           {cancelErrors[request.id]}

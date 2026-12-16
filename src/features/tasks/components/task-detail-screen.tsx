@@ -176,7 +176,7 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
       {message ? (
         <p
           role="alert"
-          className="rounded-ui bg-rose-50 p-4 text-sm text-rose-800"
+          className="rounded-ui bg-danger-surface p-4 text-sm text-danger"
         >
           {message}
         </p>
@@ -263,7 +263,7 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
               {task.permissions.canArchive && (
                 <button
                   type="button"
-                  className="rounded-ui border border-rose-200 bg-danger-surface px-3 py-2 text-sm text-danger"
+                  className="rounded-ui border border-danger/20 bg-danger-surface px-3 py-2 text-sm text-danger"
                   disabled={busy}
                   onClick={async () => {
                     if (

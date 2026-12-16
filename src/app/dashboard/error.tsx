@@ -18,7 +18,7 @@ export default function DashboardError({ reset }: { reset: () => void }) {
         <button
           type="button"
           onClick={reset}
-          className="rounded-ui bg-emerald-700 px-4 py-2 text-sm font-semibold text-white"
+          className="rounded-ui bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover"
         >
           Try again
         </button>

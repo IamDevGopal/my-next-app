@@ -29,6 +29,10 @@ import { useWorkspace } from "@/features/workspaces/providers/workspace-provider
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
+import {
+  ExpandableWorkspace,
+  WorkspaceExpandButton,
+} from "@/components/ui/expandable-workspace";
 import { useWorkspaceLocation } from "@/lib/navigation/use-workspace-location";
 import { readWorkspaceId } from "@/lib/navigation/workspace-id";
 import { useEffect, useRef, useState } from "react";
@@ -67,6 +71,7 @@ export function TeamsWorkspace({
   isUserOnline,
   sessionVersion,
 }: TeamsWorkspaceProps) {
+  const [expanded, setExpanded] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const restoreLock = useRef(false);
   const workspaceCanWrite = useWorkspace().role !== "WORKSPACE_VIEWER";
@@ -394,10 +399,20 @@ export function TeamsWorkspace({
   ].map((tab) => ({ ...tab, href: location.href({ tab: tab.value }) }));
 
   return (
-    <section className="workspace-panel min-w-0 overflow-hidden">
+    <ExpandableWorkspace
+      label={selectedTeam?.name ?? "Team spaces"}
+      expanded={expanded}
+      onCollapse={() => setExpanded(false)}
+    >
       {(!visibleTeamId || workspaceView !== "workspaces") && (
         <>
           <div className="workspace-toolbar">
+            {expanded && (
+              <WorkspaceExpandButton
+                expanded={expanded}
+                onToggle={() => setExpanded(false)}
+              />
+            )}
             <div>
               <h2 className="workspace-title">Team spaces</h2>
               <p className="workspace-description">
@@ -445,7 +460,7 @@ export function TeamsWorkspace({
         </div>
       ) : null}
       {workspaceView === "inbox" ? (
-        <div className="space-y-6 p-4 sm:p-6">
+        <div className="expanded-workspace-content space-y-6 p-4 sm:p-6">
           <header>
             <h3 className="workspace-title">Your team inbox</h3>
             <p className="workspace-description">
@@ -464,11 +479,11 @@ export function TeamsWorkspace({
           />
         </div>
       ) : workspaceView === "discover" ? (
-        <div className="p-4 sm:p-6">
+        <div className="expanded-workspace-content p-4 sm:p-6">
           <DiscoverTeamsPanel key={accountKey} accessToken={accessToken} />
         </div>
       ) : (
-        <div className="min-h-[32rem] min-w-0">
+        <div className="team-workspace-body min-w-0">
           {!visibleTeamId && (
             <aside
               aria-label="Your teams"
@@ -561,7 +576,7 @@ export function TeamsWorkspace({
               tabIndex={-1}
               role="region"
               aria-label="Selected team"
-              className="min-w-0 scroll-mt-24"
+              className="team-working-view min-w-0 scroll-mt-24"
             >
               <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
                 <Button variant="ghost" onClick={() => selectTeam(null)}>
@@ -569,12 +584,17 @@ export function TeamsWorkspace({
                   All teams
                 </Button>
                 <Button
+                  aria-label="Refresh team"
                   disabled={status === "loading"}
                   onClick={() => void refreshSelectedTeam(renderScope)}
                 >
                   <RefreshCcw aria-hidden="true" className="size-4" />
-                  Refresh team
+                  <span className="hidden sm:inline">Refresh team</span>
                 </Button>
+                <WorkspaceExpandButton
+                  expanded={expanded}
+                  onToggle={() => setExpanded((value) => !value)}
+                />
               </div>
               {status === "error" ? (
                 <div className="p-6">
@@ -611,7 +631,12 @@ export function TeamsWorkspace({
                     active={teamTab}
                     items={teamTabs}
                   />
-                  <div className="min-w-0 p-4 sm:p-6">
+                  <div
+                    className={
+                      "team-section-content min-w-0 p-4 sm:p-6" +
+                      (teamTab === "chat" ? " team-chat-content" : "")
+                    }
+                  >
                     {teamTab === "overview" ? (
                       <div className="space-y-6">
                         <div>
@@ -648,7 +673,7 @@ export function TeamsWorkspace({
                               key={item.tab}
                               href={location.href({ tab: item.tab })}
                               scroll={false}
-                              className="group rounded-ui border border-border bg-surface p-4 transition hover:border-emerald-200 hover:bg-primary-soft/40"
+                              className="group rounded-ui border border-border bg-surface p-4 transition hover:border-primary/20 hover:bg-primary-soft/40"
                             >
                               <item.icon className="mb-5 size-5 text-primary" />
                               <div className="flex items-center justify-between gap-2">
@@ -695,6 +720,8 @@ export function TeamsWorkspace({
                           teamId={selectedTeam.id}
                           teamName={selectedTeam.name}
                           currentUserId={currentUserId}
+                          expanded={expanded}
+                          onToggleExpanded={() => setExpanded((value) => !value)}
                         />
                       ) : (
                         <Feedback tone="neutral">
@@ -798,6 +825,6 @@ export function TeamsWorkspace({
         onClose={() => setIsCreateTeamOpen(false)}
         onCreated={(team) => handleTeamCreated(team, renderScope)}
       />
-    </section>
+    </ExpandableWorkspace>
   );
 }

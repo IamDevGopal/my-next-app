@@ -133,7 +133,7 @@ function CommentsPanelContent({
         <p className="text-sm text-muted">You can read this discussion.</p>
       )}
       {page.error || linkError ? (
-        <div role="alert" className="space-y-2 text-sm text-rose-700">
+        <div role="alert" className="space-y-2 text-sm text-danger">
           <p>{page.error ?? linkError}</p>
           <IconButton
             label="Refresh comments"

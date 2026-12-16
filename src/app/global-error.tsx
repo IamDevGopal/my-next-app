@@ -1,6 +1,9 @@
 "use client";
 
-/* Root layout failures can also remove its stylesheet and document shell. */
+/*
+ * Root layout failures can also remove its stylesheet and document shell;
+ * brand-matched fallback colors keep this boundary readable without CSS.
+ */
 export default function GlobalError({
   error,
   reset,
@@ -13,7 +16,7 @@ export default function GlobalError({
       <body
         style={{
           margin: 0,
-          background: "#f1f5f9",
+          background: "#f8fafc",
           color: "#0f172a",
           fontFamily: "system-ui, sans-serif",
         }}

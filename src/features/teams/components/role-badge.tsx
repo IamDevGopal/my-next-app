@@ -34,9 +34,9 @@ const roleConfig: Record<
   EDITOR: {
     label: "Editor",
     icon: Pencil,
-    bg: "bg-blue-50",
-    text: "text-blue-800",
-    dot: "bg-blue-500",
+    bg: "bg-primary-soft",
+    text: "text-primary",
+    dot: "bg-primary",
     description: "Active collaborator: create, edit tasks and comments",
   },
   VIEWER: {
@@ -50,17 +50,17 @@ const roleConfig: Record<
   SUPER_ADMIN: {
     label: "Super Admin",
     icon: Shield,
-    bg: "bg-purple-50",
-    text: "text-purple-800",
-    dot: "bg-purple-500",
+    bg: "bg-primary-soft",
+    text: "text-primary-hover",
+    dot: "bg-primary-hover",
     description: "Full platform control and management authority",
   },
   MANAGER: {
     label: "Manager",
     icon: UsersRound,
-    bg: "bg-cyan-50",
-    text: "text-cyan-800",
-    dot: "bg-cyan-500",
+    bg: "bg-accent/10",
+    text: "text-accent-foreground",
+    dot: "bg-accent",
     description: "Delegated management with granted permissions",
   },
 };

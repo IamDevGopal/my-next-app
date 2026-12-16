@@ -74,7 +74,7 @@ export function OverviewWorkspace() {
 
   return (
     <div className="space-y-7">
-      <section className="relative overflow-hidden rounded-ui border border-emerald-100 bg-gradient-to-br from-white via-emerald-50/60 to-emerald-100/50 p-6 sm:p-8">
+      <section className="workspace-banner p-6 sm:p-8">
         <WorkspaceArtwork className="absolute inset-y-0 right-0 h-full w-[min(75%,44rem)] text-primary opacity-15 [mask-image:linear-gradient(to_right,transparent,black_45%)] sm:opacity-25" />
         <div className="relative flex flex-wrap items-start justify-between gap-5">
           <div>
@@ -130,7 +130,7 @@ export function OverviewWorkspace() {
           <Link
             key={item.href}
             href={item.href}
-            className="workspace-panel group flex items-start gap-4 p-5 transition hover:border-emerald-200 hover:shadow-md"
+            className="workspace-panel group flex items-start gap-4 p-5 transition hover:border-primary/20 hover:shadow-md"
           >
             <span className="flex size-11 shrink-0 items-center justify-center rounded-ui bg-surface-muted text-primary">
               <item.icon className="size-5" />

@@ -105,7 +105,7 @@ export function CreateTeamDialog({
           <label className="block text-sm font-semibold text-slate-800">
             Description
             <textarea
-              className="mt-2 min-h-24 w-full resize-y rounded-ui border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-3 focus:ring-indigo-100"
+              className="mt-2 min-h-24 w-full resize-y rounded-ui border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-primary focus:ring-3 focus:ring-primary/15"
               onChange={(event) => setDescription(event.target.value)}
               placeholder="What this team will coordinate"
               value={description}
@@ -126,7 +126,7 @@ export function CreateTeamDialog({
             />
           </div>
           {message ? (
-            <p className="text-sm font-medium text-rose-600">{message}</p>
+            <p className="text-sm font-medium text-danger">{message}</p>
           ) : null}
           {outcomeUnknown ? (
             <button

@@ -18,9 +18,9 @@ export function Feedback({
       className={
         "flex items-start gap-2.5 rounded-ui border p-3.5 text-sm leading-6 " +
         (tone === "danger"
-          ? "border-rose-100 bg-danger-surface text-danger"
+          ? "border-danger/15 bg-danger-surface text-danger"
           : tone === "success"
-            ? "border-emerald-100 bg-success-surface text-success"
+            ? "border-success/20 bg-success-surface text-success"
             : "border-border bg-surface-muted text-muted")
       }
     >

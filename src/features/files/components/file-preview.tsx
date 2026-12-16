@@ -60,25 +60,22 @@ export function FilePreview({ file, accessToken, onClose }: FilePreviewProps) {
 
   return (
     <Dialog as="div" className="relative z-50" onClose={onClose} open>
-      {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
+      <div className="fixed inset-0 bg-foreground/60 backdrop-blur-sm" />
 
-      {/* Panel */}
       <div className="fixed inset-0 flex items-center justify-center p-4">
         <Dialog.Panel className="relative flex max-h-[90vh] w-full max-w-3xl flex-col rounded-ui bg-surface shadow-2xl">
-          {/* Header */}
-          <div className="flex items-center gap-3 border-b border-neutral-200 px-6 py-4">
+          <div className="flex items-center gap-3 border-b border-border px-6 py-4">
             <div className="min-w-0 flex-1">
-              <Dialog.Title className="truncate text-base font-semibold text-neutral-800">
+              <Dialog.Title className="truncate text-base font-semibold text-foreground">
                 {file.originalName}
               </Dialog.Title>
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-muted">
                 {formatFileSize(file.sizeBytes)} &middot; {file.mimeType}
               </p>
             </div>
             <a
               aria-disabled={!previewUrl}
-              className="inline-flex h-9 items-center rounded-ui bg-primary px-4 text-xs font-semibold text-white transition hover:bg-primary aria-disabled:pointer-events-none aria-disabled:opacity-60"
+              className="inline-flex h-9 items-center rounded-ui bg-primary px-4 text-xs font-semibold text-on-primary transition hover:bg-primary-hover aria-disabled:pointer-events-none aria-disabled:opacity-60"
               download={file.originalName}
               href={previewUrl ?? undefined}
             >
@@ -86,7 +83,7 @@ export function FilePreview({ file, accessToken, onClose }: FilePreviewProps) {
               {isLoading ? "Loading" : "Download"}
             </a>
             <button
-              className="inline-flex h-9 w-9 items-center justify-center rounded-ui text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-700"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-ui text-muted transition hover:bg-surface-muted hover:text-foreground"
               aria-label="Close file preview"
               data-tooltip="Close preview"
               onClick={onClose}
@@ -96,17 +93,14 @@ export function FilePreview({ file, accessToken, onClose }: FilePreviewProps) {
             </button>
           </div>
 
-          {/* Content */}
           <div className="flex-1 overflow-auto p-6">
             {error ? (
-              <div className="flex flex-col items-center justify-center py-16 text-neutral-500">
+              <div className="flex flex-col items-center justify-center py-16 text-muted">
                 <p className="text-sm font-medium">{error}</p>
               </div>
             ) : previewUrl && isImage ? (
-              // next/image needs declared dimensions and configured remote
-              // patterns. Previews here use blob URLs created from authenticated
-              // downloads, so neither applies. A raw <img> is intentional.
-              // eslint-disable-next-line @next/next/no-img-element
+              /* Authenticated blob previews use their natural dimensions. */
+              /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 alt={file.originalName}
                 className="mx-auto max-h-[65vh] rounded-ui object-contain"
@@ -120,21 +114,21 @@ export function FilePreview({ file, accessToken, onClose }: FilePreviewProps) {
               />
             ) : previewUrl && isText ? (
               <iframe
-                className="h-[65vh] w-full rounded-ui bg-neutral-50"
+                className="h-[65vh] w-full rounded-ui bg-background"
                 src={previewUrl}
                 title={file.originalName}
               />
             ) : isLoading ? (
-              <div className="flex flex-col items-center justify-center py-16 text-sm text-neutral-500">
+              <div className="flex flex-col items-center justify-center py-16 text-sm text-muted">
                 Loading preview…
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center py-16 text-neutral-500">
-                <div className="mb-3 flex size-16 items-center justify-center rounded-ui bg-neutral-100 text-3xl">
+              <div className="flex flex-col items-center justify-center py-16 text-muted">
+                <div className="mb-3 flex size-16 items-center justify-center rounded-ui bg-surface-muted text-3xl">
                   <Paperclip aria-hidden="true" className="size-7" />
                 </div>
                 <p className="text-sm font-medium">Preview not available</p>
-                <p className="mt-1 text-xs text-neutral-400">
+                <p className="mt-1 text-xs text-muted">
                   Download the file to view it
                 </p>
               </div>

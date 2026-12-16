@@ -16,6 +16,7 @@ import {
 import { useConfirm } from "@/components/ui/confirmation-provider";
 import type { ConversationMessage } from "../helpers/merge-messages.helper";
 import { IconButton } from "@/components/ui/icon-button";
+import { WorkspaceExpandButton } from "@/components/ui/expandable-workspace";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -60,6 +61,8 @@ export interface ConversationPanelProps {
   canSend?: boolean;
   onActivity?: () => void;
   onBack?: () => void;
+  expanded?: boolean;
+  onToggleExpanded?: () => void;
 }
 
 export function ConversationPanel({
@@ -74,6 +77,8 @@ export function ConversationPanel({
   onBack,
   canSend: conversationActive = true,
   onActivity,
+  expanded = false,
+  onToggleExpanded,
 }: ConversationPanelProps) {
   const confirm = useConfirm();
   const [reply, setReply] = useState<ConversationMessage | null>(null);
@@ -479,7 +484,7 @@ export function ConversationPanel({
       : undefined;
   const title = name === "Conversation" && peer ? peer.name : name;
   return (
-    <section className="flex h-[clamp(22rem,calc(100dvh-15rem),44rem)] min-h-0 min-w-0 flex-col overflow-hidden rounded-ui border border-border bg-surface text-foreground">
+    <section className="conversation-panel flex min-h-0 min-w-0 flex-col overflow-hidden rounded-ui border border-border bg-surface text-foreground">
       <header className="flex shrink-0 items-center gap-3 border-b border-border p-3">
         {onBack ? (
           <Button
@@ -516,6 +521,12 @@ export function ConversationPanel({
         >
           <RefreshCcw className="size-4" />
         </IconButton>
+        {onToggleExpanded && (
+          <WorkspaceExpandButton
+            expanded={expanded}
+            onToggle={onToggleExpanded}
+          />
+        )}
       </header>
       <div className="max-h-28 shrink-0 space-y-2 overflow-y-auto px-3">
         {!canSend ? (
@@ -535,7 +546,7 @@ export function ConversationPanel({
       </div>
       <div
         ref={viewport}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-slate-100/80 p-3 sm:p-4 [background-image:radial-gradient(#cbd5e166_1px,transparent_1px)] [background-size:18px_18px]"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-auto bg-surface-muted/80 p-3 sm:p-4 [background-image:radial-gradient(var(--border)_1px,transparent_1px)] [background-size:18px_18px]"
         tabIndex={0}
         role="region"
         onScroll={(event) => {
@@ -616,7 +627,7 @@ export function ConversationPanel({
                           (message.deletedAt
                             ? "bg-surface-muted text-muted"
                             : mine
-                              ? "bg-indigo-100 text-foreground"
+                              ? "bg-primary-soft text-foreground"
                               : "border border-border bg-surface")
                         }
                       >

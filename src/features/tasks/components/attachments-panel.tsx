@@ -176,12 +176,12 @@ export function AttachmentsPanel({
         )}
 
         {status === "error" ? (
-          <div className="rounded-ui border border-dashed border-rose-200 bg-rose-50 px-4 py-6 text-center">
-            <p className="text-sm font-medium text-rose-700">
+          <div className="rounded-ui border border-dashed border-danger/20 bg-danger-surface px-4 py-6 text-center">
+            <p className="text-sm font-medium text-danger">
               Could not load attachments.
             </p>
             <button
-              className="mt-2 inline-flex h-8 items-center justify-center rounded-ui border border-rose-200 bg-surface px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-50"
+              className="mt-2 inline-flex h-8 items-center justify-center rounded-ui border border-danger/20 bg-surface px-3 text-xs font-semibold text-danger transition hover:bg-danger-surface"
               onClick={() => void loadAttachments()}
               type="button"
             >
@@ -239,7 +239,7 @@ export function AttachmentsPanel({
                   </button>
                   {canAttach ? (
                     <button
-                      className="inline-flex size-7 items-center justify-center rounded-ui text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                      className="inline-flex size-7 items-center justify-center rounded-ui text-slate-400 transition hover:bg-danger-surface hover:text-danger"
                       disabled={deletingId === attachment.id}
                       onClick={() => void handleDelete(attachment.id)}
                       data-tooltip="Delete"

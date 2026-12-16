@@ -3,7 +3,10 @@
 import { useEffect, useId, useState } from "react";
 import { createPortal } from "react-dom";
 
-/* Delegated handling covers shared buttons, links and native actions without wrappers that alter layout. */
+/*
+ * Dashboard tooltips explain icon actions and explicit hints without repeating
+ * visible menu or button labels.
+ */
 export function TooltipProvider() {
   const id = useId();
   const [tip, setTip] = useState<{
@@ -47,14 +50,14 @@ export function TooltipProvider() {
       close();
       if (
         !element ||
-        element.dataset.tooltip === "false" ||
+        element.closest('[data-tooltip="false"]') ||
         element.closest('[role="tooltip"]')
       )
         return;
+      const visibleLabel = element.textContent?.replace(/\s+/g, " ").trim();
       const text =
         element.dataset.tooltip ||
-        element.getAttribute("aria-label") ||
-        element.textContent?.replace(/\s+/g, " ").trim();
+        (!visibleLabel ? element.getAttribute("aria-label") : null);
       if (!text) return;
       target = element;
       previousDescription = element.getAttribute("aria-describedby");
@@ -118,7 +121,7 @@ export function TooltipProvider() {
         <span
           id={id}
           role="tooltip"
-          className="fixed z-[100] max-w-56 rounded-ui bg-foreground px-2.5 py-1.5 text-center text-xs font-medium leading-5 text-surface shadow-lg"
+          className="fixed z-[100] max-w-56 break-words rounded-ui bg-foreground px-2.5 py-1.5 text-center text-xs font-medium leading-5 text-surface shadow-lg"
           style={{
             left: tip.left,
             top: tip.top,

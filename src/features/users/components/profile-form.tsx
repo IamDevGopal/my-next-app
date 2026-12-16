@@ -535,7 +535,7 @@ function ProfileInput({
         <input
           {...props}
           id={inputId}
-          className={`workspace-field ${Icon ? "pl-10" : ""} ${error ? "border-rose-300" : ""} ${props.className ?? ""}`}
+          className={`workspace-field ${Icon ? "pl-10" : ""} ${error ? "border-danger/30" : ""} ${props.className ?? ""}`}
           aria-describedby={descriptions || undefined}
           aria-invalid={Boolean(error)}
         />

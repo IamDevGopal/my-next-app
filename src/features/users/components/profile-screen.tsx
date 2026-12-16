@@ -35,7 +35,7 @@ export function ProfileScreen() {
         description="Put a face to your work. Keep your details up to date so your teammates can get to know you."
       >
         <span
-          className={`inline-flex items-center gap-2 rounded-ui border px-3 py-2 text-xs font-medium ${user.isEmailVerified ? "border-emerald-200 bg-white/80 text-primary" : "border-amber-200 bg-amber-50 text-amber-800"}`}
+          className={`inline-flex items-center gap-2 rounded-ui border px-3 py-2 text-xs font-medium ${user.isEmailVerified ? "border-primary/20 bg-surface/80 text-primary" : "border-amber-200 bg-amber-50 text-amber-800"}`}
         >
           {user.isEmailVerified ? (
             <BadgeCheck aria-hidden="true" className="size-5" />
@@ -146,7 +146,7 @@ export function ProfileScreen() {
             </dl>
             <Link
               href="/dashboard/settings/security"
-              className="mt-4 flex min-h-11 items-center gap-2 rounded-ui bg-primary-soft px-3 py-2 text-xs font-semibold text-primary hover:bg-emerald-100"
+              className="mt-4 flex min-h-11 items-center gap-2 rounded-ui bg-primary-soft px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/15"
             >
               <KeyRound aria-hidden="true" className="size-5 shrink-0" />
               <span className="min-w-0 flex-1">

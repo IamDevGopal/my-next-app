@@ -42,12 +42,12 @@ export function WorkspacePreview({
     <figure className="min-w-0">
       <div
         aria-hidden="true"
-        className="overflow-hidden rounded-ui border border-slate-200 bg-white shadow-[0_28px_80px_-32px_#312e8155]"
+        className="overflow-hidden rounded-ui border border-border bg-surface shadow-[0_28px_80px_-32px] shadow-primary/30"
       >
         <div className="flex items-center gap-1.5 border-b border-border bg-surface-muted/60 px-4 py-3">
           <span className="size-2 rounded-full bg-slate-300" />
           <span className="size-2 rounded-full bg-slate-300" />
-          <span className="size-2 rounded-full bg-indigo-300" />
+          <span className="size-2 rounded-full bg-primary/40" />
           <span className="ml-auto text-[10px] font-medium tracking-wide text-muted">
             Cohespace / Northstar workspace
           </span>
@@ -195,7 +195,7 @@ export function WorkspacePreview({
                 <div className="ml-auto mt-3 max-w-[85%] rounded-ui bg-primary p-3 text-[11px] leading-5 text-white">
                   I have added my feedback in the task discussion.
                   <div className="mt-1 flex justify-end">
-                    <CheckCheck className="size-3 text-indigo-200" />
+                    <CheckCheck className="size-3 text-on-primary/80" />
                   </div>
                 </div>
                 <div className="mt-4 flex items-center gap-2 rounded-ui border border-border p-3 text-[11px]">

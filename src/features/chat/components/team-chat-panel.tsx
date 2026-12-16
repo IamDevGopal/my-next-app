@@ -7,11 +7,15 @@ export function TeamChatPanel({
   teamId,
   currentUserId,
   teamName,
+  expanded,
+  onToggleExpanded,
 }: {
   accessToken: string;
   teamId: string;
   currentUserId: string;
   teamName: string;
+  expanded?: boolean;
+  onToggleExpanded?: () => void;
 }) {
   return (
     <ConversationPanel
@@ -21,6 +25,8 @@ export function TeamChatPanel({
       accessToken={accessToken}
       currentUserId={currentUserId}
       name={teamName}
+      expanded={expanded}
+      onToggleExpanded={onToggleExpanded}
     />
   );
 }

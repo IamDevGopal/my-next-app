@@ -207,7 +207,7 @@ export function TeamOverview({
       <label className="mt-3 block text-sm font-semibold text-slate-800">
         Description
         <textarea
-          className="mt-2 min-h-24 w-full resize-y rounded-ui border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-3 focus:ring-indigo-100 disabled:bg-surface-muted disabled:text-muted"
+          className="mt-2 min-h-24 w-full resize-y rounded-ui border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-primary focus:ring-3 focus:ring-primary/15 disabled:bg-surface-muted disabled:text-muted"
           disabled={!canEdit}
           onChange={(event) => setDescription(event.target.value)}
           placeholder="What this team is responsible for"
@@ -219,7 +219,7 @@ export function TeamOverview({
         <div className="flex w-full flex-col gap-2 min-[360px]:flex-row min-[360px]:justify-end sm:w-auto">
           {canDelete ? (
             <button
-              className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-ui border border-rose-200 bg-surface px-4 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-ui border border-danger/20 bg-surface px-4 text-sm font-semibold text-danger transition hover:bg-danger-surface disabled:cursor-not-allowed disabled:opacity-70"
               disabled={isDeleting || isSaving}
               onClick={() => void handleDelete()}
               type="button"

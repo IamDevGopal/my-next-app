@@ -10,7 +10,7 @@ const variants = {
   inverse:
     "border border-transparent bg-transparent text-white hover:bg-white/15",
   danger:
-    "border border-rose-200 bg-danger-surface text-danger hover:bg-rose-100",
+    "border border-danger/20 bg-danger-surface text-danger hover:bg-danger/10",
 };
 
 export function Button({

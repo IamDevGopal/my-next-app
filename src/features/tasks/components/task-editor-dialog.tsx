@@ -240,7 +240,7 @@ function TaskEditorDialogContent({
           <label className="block text-sm font-semibold text-slate-800">
             Description
             <textarea
-              className="mt-2 min-h-28 w-full resize-y rounded-ui border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-3 focus:ring-indigo-100"
+              className="mt-2 min-h-28 w-full resize-y rounded-ui border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-primary focus:ring-3 focus:ring-primary/15"
               onChange={(event) =>
                 setDraft((current) => ({
                   ...current,
@@ -251,7 +251,7 @@ function TaskEditorDialogContent({
               value={draft.description}
             />
             {fieldErrors.description ? (
-              <p className="mt-1 text-xs font-medium text-rose-600">
+              <p className="mt-1 text-xs font-medium text-danger">
                 {fieldErrors.description}
               </p>
             ) : null}
@@ -304,7 +304,7 @@ function TaskEditorDialogContent({
           </p>
 
           {fieldErrors.teamId || fieldErrors.scope ? (
-            <p className="text-xs font-medium text-rose-600">
+            <p className="text-xs font-medium text-danger">
               {fieldErrors.teamId ?? fieldErrors.scope}
             </p>
           ) : null}

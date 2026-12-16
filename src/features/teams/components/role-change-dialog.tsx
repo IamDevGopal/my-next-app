@@ -116,7 +116,7 @@ export function RoleChangeDialog({
                 <button
                   className={`flex w-full min-w-0 items-start gap-3 rounded-ui border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
                     isSelected
-                      ? "border-emerald-300 bg-primary-soft"
+                      ? "border-primary/30 bg-primary-soft"
                       : "border-border bg-surface hover:bg-surface-muted"
                   }`}
                   aria-pressed={isSelected}
@@ -128,7 +128,7 @@ export function RoleChangeDialog({
                   <div
                     className={`flex size-9 shrink-0 items-center justify-center rounded-ui ${
                       isSelected
-                        ? "bg-emerald-100 text-primary"
+                        ? "bg-primary-soft text-primary"
                         : "bg-slate-100 text-muted"
                     }`}
                   >

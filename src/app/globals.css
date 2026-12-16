@@ -11,9 +11,9 @@
   --foreground: #0f172a;
   --focus: #6366f1;
   --surface: #ffffff;
-  --surface-muted: #f3f6f8;
-  --border: #e2e8ee;
-  --muted: #607080;
+  --surface-muted: #f1f5f9;
+  --border: #e2e8f0;
+  --muted: #64748b;
   --primary: #4f46e5;
   --primary-hover: #4338ca;
   --primary-soft: #eef2ff;
@@ -32,6 +32,7 @@
   --color-on-primary: #ffffff;
   --color-primary-soft: var(--primary-soft);
   --color-accent: #0d9488;
+  --color-accent-foreground: #0f766e;
   --color-danger: #be123c;
   --color-danger-surface: #fff1f2;
   --color-success: #047857;
@@ -65,16 +66,96 @@ textarea:disabled {
   outline-offset: 3px;
 }
 ::selection {
-  background: #e0e7ff;
-  color: #312e81;
+  background: var(--primary-soft);
+  color: var(--primary-hover);
 }
 
 @layer components {
+  /*
+   * Workspace welcome and account banners share one brand surface so feature
+   * pages cannot retain a different decorative palette.
+   */
+  .workspace-banner {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
+    border-radius: var(--radius-ui);
+    background: linear-gradient(135deg, var(--surface), var(--primary-soft));
+  }
   .workspace-panel {
     border: 1px solid var(--border);
     border-radius: var(--radius-ui);
     background: var(--surface);
-    box-shadow: 0 2px 5px #172b3a03;
+    box-shadow: 0 2px 5px color-mix(in srgb, var(--foreground) 2%, transparent);
+  }
+  .expandable-workspace {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    color: var(--foreground);
+  }
+  .conversation-panel {
+    height: clamp(22rem, calc(100dvh - 15rem), 44rem);
+  }
+  .team-workspace-body {
+    min-height: 32rem;
+  }
+  .expandable-workspace.is-expanded {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    height: 100dvh;
+    max-height: none;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0;
+    border-radius: 0;
+  }
+  .expandable-workspace.is-expanded > * {
+    flex-shrink: 0;
+  }
+  .is-expanded > .direct-chat-layout,
+  .is-expanded > .team-workspace-body,
+  .is-expanded .team-working-view {
+    flex: 1 0 20rem;
+    min-height: 0;
+  }
+  .is-expanded > .direct-chat-layout {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .is-expanded .direct-chat-conversation {
+    min-height: 0;
+  }
+  .is-expanded > .team-workspace-body,
+  .is-expanded .team-working-view {
+    display: flex;
+    flex-direction: column;
+  }
+  .is-expanded .team-working-view > * {
+    flex-shrink: 0;
+  }
+  .is-expanded .team-section-content,
+  .is-expanded .expanded-workspace-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .is-expanded .team-chat-content {
+    display: flex;
+    flex: 1 0 20rem;
+    flex-direction: column;
+    overscroll-behavior: auto;
+  }
+  .is-expanded .conversation-panel {
+    height: 100%;
+    width: 100%;
+    flex: 1 1 auto;
   }
   .workspace-toolbar {
     display: flex;
@@ -109,7 +190,7 @@ textarea:disabled {
   .workspace-field {
     min-height: 2.75rem;
     width: 100%;
-    border: 1px solid #dce4eb;
+    border: 1px solid var(--border);
     border-radius: var(--radius-ui);
     background: var(--surface);
     padding: 0.625rem 0.875rem;
@@ -124,16 +205,16 @@ textarea:disabled {
     min-height: var(--search-control-height);
   }
   .workspace-field:focus {
-    border-color: #059669;
-    box-shadow: 0 0 0 3px #d1fae580;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
     outline: none;
   }
   .workspace-field:disabled {
-    background: #f3f6f8;
+    background: var(--surface-muted);
     opacity: 0.7;
   }
   .workspace-field::placeholder {
-    color: #94a3b8;
+    color: var(--muted);
   }
   .workspace-control-label {
     display: block;
@@ -150,7 +231,7 @@ textarea:disabled {
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    border: 1px solid #dce4eb;
+    border: 1px solid var(--border);
     border-radius: var(--radius-ui);
     background: var(--surface);
     padding: 0.625rem 0.75rem;
@@ -163,13 +244,13 @@ textarea:disabled {
       box-shadow 0.15s;
   }
   .workspace-select:hover:not(:disabled) {
-    border-color: #a5b4fc;
+    border-color: color-mix(in srgb, var(--primary) 35%, var(--surface));
   }
   .workspace-select:focus-visible,
   .workspace-select[data-open] {
     border-color: var(--primary);
     outline: none;
-    box-shadow: 0 0 0 3px #e0e7ff80;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
   }
   .workspace-select:disabled {
     cursor: not-allowed;
@@ -301,7 +382,7 @@ textarea:disabled {
     overflow-wrap: anywhere;
   }
   .company-notice {
-    border: 1px solid #a7f3d0;
+    border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
     border-radius: var(--radius-ui);
     background: var(--primary-soft);
     padding: 0.875rem 1rem;
@@ -341,7 +422,7 @@ textarea:disabled {
     gap: 0.625rem;
     border: 1px solid var(--border);
     border-radius: var(--radius-ui);
-    background: #f3f6f880;
+    background: color-mix(in srgb, var(--surface-muted) 50%, transparent);
     padding: 0.75rem;
   }
   .task-filter-search {

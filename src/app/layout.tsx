@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ApiActivityIndicator } from "@/lib/http/api-activity-indicator";
-import { TooltipProvider } from "@/components/ui/tooltip-provider";
 import { ConfirmationProvider } from "@/components/ui/confirmation-provider";
 import "./globals.css";
 
@@ -40,10 +39,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <ApiActivityIndicator />
-        <ConfirmationProvider>
-          {children}
-          <TooltipProvider />
-        </ConfirmationProvider>
+        <ConfirmationProvider>{children}</ConfirmationProvider>
       </body>
     </html>
   );

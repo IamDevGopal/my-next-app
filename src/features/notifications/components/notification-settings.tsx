@@ -503,7 +503,7 @@ export function NotificationSettings({
 
       {error ? (
         <p
-          className="mb-3 rounded-ui bg-rose-50 p-3 text-xs text-rose-800"
+          className="mb-3 rounded-ui bg-danger-surface p-3 text-xs text-danger"
           role="alert"
         >
           {error}{" "}
@@ -519,7 +519,7 @@ export function NotificationSettings({
       ) : null}
       {message ? (
         <p
-          className="mb-3 rounded-ui bg-primary-soft p-3 text-xs text-emerald-800"
+          className="mb-3 rounded-ui bg-primary-soft p-3 text-xs text-primary-hover"
           role="status"
         >
           {message}
@@ -546,7 +546,7 @@ export function NotificationSettings({
                   savingPreference !== null ||
                   !preferencesReliable
                 }
-                className="mt-1 font-semibold text-rose-700 underline disabled:opacity-50"
+                className="mt-1 font-semibold text-danger underline disabled:opacity-50"
                 onClick={() => void revokeDevice(device.endpoint)}
               >
                 Revoke this device

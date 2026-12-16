@@ -63,7 +63,7 @@ export function SelectField({
 
 export function StatusPill({ value }: { value: string }) {
   const tone = ["REJECTED", "REVOKED", "CANCELLED", "EXPIRED"].includes(value)
-    ? "bg-rose-50 text-rose-700"
+    ? "bg-danger-surface text-danger"
     : value === "PENDING"
       ? "bg-amber-50 text-amber-800"
       : ["ACCEPTED", "APPROVED", "ACTIVE"].includes(value)

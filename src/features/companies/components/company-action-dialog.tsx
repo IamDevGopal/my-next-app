@@ -129,7 +129,7 @@ export function CompanyActionDialog({
           {error && (
             <p
               role="alert"
-              className="rounded-ui border border-rose-200 bg-rose-50 p-3 text-sm leading-6 text-rose-800"
+              className="rounded-ui border border-danger/20 bg-danger-surface p-3 text-sm leading-6 text-danger"
             >
               {error}
             </p>

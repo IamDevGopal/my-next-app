@@ -195,7 +195,7 @@ export function ConfirmDelete({
     <span className="inline-flex gap-2">
       <button
         type="button"
-        className={buttonClass + " text-rose-700"}
+        className={buttonClass + " text-danger"}
         disabled={disabled}
         onClick={() =>
           void onDelete().then((saved) => {

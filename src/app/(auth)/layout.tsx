@@ -36,7 +36,7 @@ export default function AuthLayout({
       </header>
       <main className="mx-auto grid max-w-7xl items-center gap-12 px-6 pb-12 pt-4 sm:px-10 lg:min-h-[calc(100dvh-9rem)] lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-8">
         <section className="hidden pb-8 lg:block">
-          <span className="inline-flex items-center gap-2 rounded-ui border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-primary">
+          <span className="inline-flex items-center gap-2 rounded-ui border border-primary/20 bg-primary-soft px-3 py-1.5 text-xs font-medium text-primary">
             <span className="size-1.5 rounded-full bg-primary" />A clearer way
             to work together
           </span>
@@ -51,7 +51,7 @@ export default function AuthLayout({
           </p>
           <div
             aria-hidden="true"
-            className="relative mt-10 max-w-lg rounded-ui border border-border bg-surface p-5 shadow-[0_20px_60px_-30px_#0f172a40]"
+            className="relative mt-10 max-w-lg rounded-ui border border-border bg-surface p-5 shadow-[0_20px_60px_-30px] shadow-foreground/25"
           >
             <div className="flex items-center gap-2 border-b border-border pb-4">
               <Layers3 className="size-4 text-primary" />
@@ -61,7 +61,7 @@ export default function AuthLayout({
               <span className="ml-auto flex gap-1">
                 <span className="size-1.5 rounded-full bg-slate-200" />
                 <span className="size-1.5 rounded-full bg-slate-200" />
-                <span className="size-1.5 rounded-full bg-emerald-300" />
+                <span className="size-1.5 rounded-full bg-primary/40" />
               </span>
             </div>
             <div className="mt-4 grid grid-cols-3 gap-3">
@@ -94,8 +94,8 @@ export default function AuthLayout({
                 </div>
               ))}
             </div>
-            <div className="mt-4 flex items-center gap-3 rounded-ui border border-emerald-100 bg-emerald-50/50 p-3">
-              <span className="flex size-8 items-center justify-center rounded-ui bg-emerald-100 text-primary">
+            <div className="mt-4 flex items-center gap-3 rounded-ui border border-primary/15 bg-primary-soft/50 p-3">
+              <span className="flex size-8 items-center justify-center rounded-ui bg-primary-soft text-primary">
                 <Check className="size-4" />
               </span>
               <div>

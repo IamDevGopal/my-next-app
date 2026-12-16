@@ -12,7 +12,7 @@ export default function Error({
 }) {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background px-4 text-center">
-      <p className="text-sm font-semibold text-rose-700">
+      <p className="text-sm font-semibold text-danger">
         Something went wrong
       </p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">

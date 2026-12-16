@@ -141,7 +141,7 @@ function CompanyConsoleContent() {
               className={
                 "flex min-h-11 items-center gap-2.5 rounded-ui border px-3 py-2 text-sm font-medium transition " +
                 (section === item.id
-                  ? "border-emerald-200 bg-primary-soft text-primary"
+                  ? "border-primary/20 bg-primary-soft text-primary"
                   : "border-transparent text-muted hover:border-border hover:bg-surface")
               }
             >

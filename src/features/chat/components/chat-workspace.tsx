@@ -3,6 +3,10 @@
 import { Inbox, MessageCircle, MessageSquare, ShieldOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
+import {
+  ExpandableWorkspace,
+  WorkspaceExpandButton,
+} from "@/components/ui/expandable-workspace";
 import { useWorkspaceLocation } from "@/lib/navigation/use-workspace-location";
 import { readWorkspaceId } from "@/lib/navigation/workspace-id";
 import { Feedback } from "@/components/ui/feedback";
@@ -27,6 +31,7 @@ export function ChatWorkspace({
   currentUserId,
   isUserOnline,
 }: ChatWorkspaceProps) {
+  const [expanded, setExpanded] = useState(false);
   const [chats, setChats] = useState<DirectChatSummaryData[]>([]);
   const [pageInfo, setPageInfo] = useState<PageInfoData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -125,7 +130,11 @@ export function ChatWorkspace({
     (selectedSummary?.id === selectedChatId ? selectedSummary : null);
 
   return (
-    <section className="workspace-panel min-w-0 overflow-hidden">
+    <ExpandableWorkspace
+      label="Direct conversations"
+      expanded={expanded}
+      onCollapse={() => setExpanded(false)}
+    >
       <div className="workspace-toolbar">
         <div>
           <h2 className="workspace-title">Direct conversations</h2>
@@ -133,6 +142,10 @@ export function ChatWorkspace({
             One-to-one conversations with people in this workspace.
           </p>
         </div>
+        <WorkspaceExpandButton
+          expanded={expanded}
+          onToggle={() => setExpanded((value) => !value)}
+        />
       </div>
       <WorkspaceTabs
         label="Messaging sections"
@@ -164,7 +177,7 @@ export function ChatWorkspace({
         </div>
       ) : null}
       {activeView === "requests" ? (
-        <div className="p-4 sm:p-6">
+        <div className="expanded-workspace-content p-4 sm:p-6">
           <ChatRequestPanel
             accessToken={accessToken}
             onChatCreated={handleChatCreated}
@@ -172,16 +185,16 @@ export function ChatWorkspace({
           />
         </div>
       ) : activeView === "blocked" ? (
-        <div className="p-4 sm:p-6">
+        <div className="expanded-workspace-content p-4 sm:p-6">
           <UserBlocksPanel accessToken={accessToken} onError={setMessage} />
         </div>
       ) : (
-        <div className="grid min-w-0 lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <div className="direct-chat-layout grid min-w-0 lg:grid-cols-[19rem_minmax(0,1fr)]">
           <aside
             aria-label="Conversation list"
             className={
               (selectedChatId ? "hidden lg:block " : "block ") +
-              "min-w-0 border-r border-border bg-surface-muted/30 p-4"
+              "min-w-0 overflow-y-auto border-r border-border bg-surface-muted/30 p-4"
             }
           >
             <DirectChatList
@@ -201,7 +214,8 @@ export function ChatWorkspace({
           </aside>
           <div
             className={
-              (selectedChatId ? "block " : "hidden lg:block ") + "min-w-0"
+              (selectedChatId ? "block " : "hidden lg:block ") +
+              "direct-chat-conversation min-w-0"
             }
           >
             {selectedChatId ? (
@@ -220,6 +234,8 @@ export function ChatWorkspace({
                 isUserOnline={isUserOnline}
                 onBack={handleBack}
                 onError={setMessage}
+                expanded={expanded}
+                onToggleExpanded={() => setExpanded((value) => !value)}
               />
             ) : (
               <div className="p-4">
@@ -240,6 +256,6 @@ export function ChatWorkspace({
           </div>
         </div>
       )}
-    </section>
+    </ExpandableWorkspace>
   );
 }

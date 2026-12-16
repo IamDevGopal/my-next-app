@@ -18,7 +18,7 @@ export function SolutionsPage() {
           <Link
             key={solution.id}
             href={"#" + solution.id}
-            className="inline-flex min-h-11 items-center gap-2 rounded-ui border border-border px-4 text-sm font-medium text-muted hover:border-indigo-200 hover:text-primary"
+            className="inline-flex min-h-11 items-center gap-2 rounded-ui border border-border px-4 text-sm font-medium text-muted hover:border-primary/20 hover:text-primary"
           >
             <solution.icon aria-hidden="true" className="size-4" />
             {solution.eyebrow}

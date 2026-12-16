@@ -314,7 +314,7 @@ function TaskAssignmentsDialogContent({
                   {canAssign ? (
                     <input
                       aria-label="Search active team members"
-                      className="h-11 min-w-0 flex-1 rounded-ui border border-slate-300 bg-surface px-3 text-sm text-slate-800 outline-none focus:border-primary focus:ring-2 focus:ring-indigo-100"
+                      className="h-11 min-w-0 flex-1 rounded-ui border border-border bg-surface px-3 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
                       onChange={(event) =>
                         setEligibleSearch(event.target.value)
                       }
@@ -418,7 +418,7 @@ function TaskAssignmentsDialogContent({
                       </div>
                       {canAssign ? (
                         <button
-                          className="inline-flex h-9 shrink-0 items-center justify-center rounded-ui border border-rose-200 bg-surface px-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-70"
+                          className="inline-flex h-9 shrink-0 items-center justify-center rounded-ui border border-danger/20 bg-surface px-3 text-sm font-semibold text-danger transition hover:bg-danger-surface disabled:opacity-70"
                           disabled={
                             isSubmitting ||
                             busyAssignmentId !== null ||

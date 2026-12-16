@@ -124,7 +124,7 @@ export function ReceivedInvitesPanel({
           </p>
         </div>
         {message ? (
-          <p className="text-sm font-medium text-rose-600">{message}</p>
+          <p className="text-sm font-medium text-danger">{message}</p>
         ) : null}
       </div>
       <TableToolbar

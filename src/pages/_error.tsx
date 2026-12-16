@@ -13,7 +13,7 @@ export default function Error({ statusCode }: { statusCode?: number }) {
         justifyContent: "center",
         padding: "1rem",
         textAlign: "center",
-        background: "#f1f5f9",
+        background: "var(--background, #f8fafc)",
         fontFamily:
           "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
       }}
@@ -26,7 +26,7 @@ export default function Error({ statusCode }: { statusCode?: number }) {
           style={{
             marginTop: "0.5rem",
             fontSize: "1.875rem",
-            color: "#020617",
+            color: "var(--foreground, #0f172a)",
           }}
         >
           {statusCode === 404 ? "Page not found" : "Something went wrong"}
@@ -37,7 +37,7 @@ export default function Error({ statusCode }: { statusCode?: number }) {
             marginTop: "1.5rem",
             display: "inline-block",
             padding: "0.5rem 1rem",
-            background: "#020617",
+            background: "var(--primary, #4f46e5)",
             color: "white",
             borderRadius: "var(--radius-ui, 6px)",
             textDecoration: "none",

@@ -229,7 +229,7 @@ export function TeamInvitePanel({
               <button
                 className={`flex w-full min-w-0 items-center gap-2 rounded-ui border p-2 text-left ${
                   selectedUser?.id === user.id
-                    ? "border-emerald-300 bg-primary-soft"
+                    ? "border-primary/30 bg-primary-soft"
                     : "border-border bg-surface"
                 }`}
                 key={user.id}

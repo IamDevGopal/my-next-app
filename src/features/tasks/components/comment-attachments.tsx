@@ -70,7 +70,7 @@ export function CommentAttachments({
   return (
     <div className="mt-3 space-y-2">
       {error ? (
-        <p role="alert" className="text-sm text-rose-700">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       ) : null}

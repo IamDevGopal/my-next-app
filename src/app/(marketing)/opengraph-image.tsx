@@ -69,7 +69,7 @@ export default function SocialImage() {
           maxWidth: 900,
           fontSize: 25,
           lineHeight: 1.5,
-          color: "#607080",
+          color: "#64748b",
         }}
       >
         Personal focus. Company collaboration. Clear workspace access.
@@ -77,7 +77,7 @@ export default function SocialImage() {
       <div
         style={{
           display: "flex",
-          borderTop: "1px solid #dce7e2",
+          borderTop: "1px solid #e2e8f0",
           paddingTop: 24,
           fontSize: 18,
           color: "#4f46e5",

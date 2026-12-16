@@ -97,7 +97,7 @@ export function AttachmentUpload({
   return (
     <div className="space-y-3">
       {error ? (
-        <div className="rounded-ui border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+        <div className="rounded-ui border border-danger/20 bg-danger-surface px-3 py-2 text-xs font-medium text-danger">
           {error}
         </div>
       ) : null}
@@ -114,10 +114,10 @@ export function AttachmentUpload({
       <div
         className={`relative flex cursor-pointer flex-col items-center justify-center rounded-ui border-2 border-dashed px-4 py-5 transition ${
           isDragOver
-            ? "border-emerald-400 bg-primary-soft"
+            ? "border-primary bg-primary-soft"
             : disabled
               ? "border-border bg-surface-muted"
-              : "border-slate-300 bg-surface hover:border-emerald-300 hover:bg-primary-soft/50"
+              : "border-border bg-surface hover:border-primary/30 hover:bg-primary-soft/50"
         }`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}

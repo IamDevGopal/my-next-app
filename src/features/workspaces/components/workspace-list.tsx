@@ -92,7 +92,7 @@ export function WorkspaceList() {
 
   return (
     <section aria-busy={busy} className="space-y-6">
-      <div className="relative overflow-hidden rounded-ui border border-emerald-100 bg-gradient-to-br from-surface via-emerald-50/60 to-emerald-100/50 p-6 sm:p-8">
+      <div className="workspace-banner p-6 sm:p-8">
         <WorkspaceArtwork className="pointer-events-none absolute inset-y-0 right-0 h-full w-2/3 text-primary opacity-10 [mask-image:linear-gradient(to_right,transparent,black)]" />
         <div className="relative max-w-xl">
           <p className="workspace-eyebrow">
@@ -127,7 +127,7 @@ export function WorkspaceList() {
           <li key={workspace.id}>
             <Link
               href={`/dashboard/workspaces/${workspace.id}`}
-              className="workspace-panel group flex h-full min-w-0 flex-col p-6 transition hover:border-emerald-200 hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary"
+              className="workspace-panel group flex h-full min-w-0 flex-col p-6 transition hover:border-primary/20 hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary"
             >
               <span className="mb-5 flex size-12 items-center justify-center rounded-ui bg-primary-soft text-primary">
                 {workspace.kind === "COMPANY" ? (

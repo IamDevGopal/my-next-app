@@ -44,7 +44,7 @@ export function HelpPage() {
           <Link
             key={item.href}
             href={item.href}
-            className="group rounded-ui border border-border p-5 transition hover:border-indigo-200 hover:bg-primary-soft/30"
+            className="group rounded-ui border border-border p-5 transition hover:border-primary/20 hover:bg-primary-soft/30"
           >
             <item.icon
               aria-hidden="true"

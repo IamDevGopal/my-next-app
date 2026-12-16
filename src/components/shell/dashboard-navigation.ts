@@ -38,7 +38,7 @@ export function getDashboardNavigation(
       description:
         "Choose a personal or company workspace to continue your work.",
       icon: Layers3,
-      iconClassName: "bg-sky-50 text-sky-700",
+      iconClassName: "bg-primary-soft text-primary",
     },
   ];
   if (workspaceId) {
@@ -50,7 +50,7 @@ export function getDashboardNavigation(
         group: "Workspace",
         description: "Your work, people and next steps in this workspace.",
         icon: House,
-        iconClassName: "bg-sky-50 text-sky-700",
+        iconClassName: "bg-primary-soft text-primary",
       },
       {
         href: base + "/tasks",
@@ -59,7 +59,7 @@ export function getDashboardNavigation(
         description:
           "Plan personal tasks, coordinate team work and follow shared responsibilities.",
         icon: ListTodo,
-        iconClassName: "bg-emerald-50 text-emerald-700",
+        iconClassName: "bg-primary-soft text-primary",
       },
       {
         href: base + "/files",
@@ -68,7 +68,7 @@ export function getDashboardNavigation(
         description:
           "Browse attachments you can access from this workspace's tasks, comments and conversations.",
         icon: Files,
-        iconClassName: "bg-violet-50 text-violet-700",
+        iconClassName: "bg-primary-soft text-primary",
       },
       {
         href: base + "/chat",
@@ -77,7 +77,7 @@ export function getDashboardNavigation(
         description:
           "Manage one-to-one conversations, chat requests and blocked users in this workspace. Find team chat inside each team.",
         icon: MessageSquare,
-        iconClassName: "bg-teal-50 text-teal-700",
+        iconClassName: "bg-primary-soft text-primary",
       },
       {
         href: base + "/teams",
@@ -85,7 +85,7 @@ export function getDashboardNavigation(
         group: "Workspace",
         description: "Open a team for its tasks, team chat and team members.",
         icon: UsersRound,
-        iconClassName: "bg-blue-50 text-blue-700",
+        iconClassName: "bg-primary-soft text-primary",
       },
       {
         href: base + "/settings",
@@ -94,7 +94,7 @@ export function getDashboardNavigation(
         description:
           "Review members, manage permitted workspace access and find invitations.",
         icon: Settings,
-        iconClassName: "bg-indigo-50 text-indigo-700",
+        iconClassName: "bg-primary-soft text-primary",
       },
     );
   }
@@ -106,7 +106,7 @@ export function getDashboardNavigation(
       description:
         "Manage employees, domains and company-owned workspace access.",
       icon: Building2,
-      iconClassName: "bg-cyan-50 text-cyan-700",
+      iconClassName: "bg-primary-soft text-primary",
     });
   }
   destinations.push(
@@ -117,7 +117,7 @@ export function getDashboardNavigation(
       description:
         "Manage your details, profile photo and personal preferences.",
       icon: UserRound,
-      iconClassName: "bg-amber-50 text-amber-700",
+      iconClassName: "bg-primary-soft text-primary",
     },
     {
       href: workspaceId
@@ -128,7 +128,7 @@ export function getDashboardNavigation(
       description:
         "Choose how you receive notifications and manage browser push on your devices.",
       icon: Bell,
-      iconClassName: "bg-sky-50 text-sky-700",
+      iconClassName: "bg-primary-soft text-primary",
     },
     {
       href: "/dashboard/settings/security",
@@ -137,7 +137,7 @@ export function getDashboardNavigation(
       description:
         "Manage your password and the devices signed in to your account.",
       icon: ShieldCheck,
-      iconClassName: "bg-rose-50 text-rose-700",
+      iconClassName: "bg-primary-soft text-primary",
     },
   );
   return destinations;

@@ -42,7 +42,7 @@ export function CompanyBadge({
   const isOwner = value === "COMPANY_OWNER" || value === "WORKSPACE_OWNER";
   const tone =
     value === "ACTIVE" || value === "VERIFIED"
-      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+      ? "border-success/20 bg-success-surface text-success"
       : value === "PENDING" || value === "SUSPENDED"
         ? "border-amber-200 bg-amber-50 text-amber-800"
         : "border-border bg-surface-muted text-muted";

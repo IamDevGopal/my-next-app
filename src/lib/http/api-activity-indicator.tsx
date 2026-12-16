@@ -19,7 +19,7 @@ export function ApiActivityIndicator() {
         activeRequests > 0 ? "opacity-100" : "opacity-0"
       }`}
     >
-      <div className="h-full w-full origin-left animate-pulse bg-gradient-to-r from-emerald-500 via-sky-500 to-emerald-500" />
+      <div className="h-full w-full origin-left animate-pulse bg-gradient-to-r from-primary via-accent to-primary" />
     </div>
   );
 }

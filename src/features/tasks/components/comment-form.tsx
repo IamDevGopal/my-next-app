@@ -64,7 +64,7 @@ export function CommentForm({
         <textarea
           aria-label={isEditing ? "Edit comment" : placeholder}
           maxLength={10000}
-          className="min-h-20 w-full resize-y rounded-ui border border-border bg-surface px-3 py-2.5 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-3 focus:ring-indigo-100 disabled:bg-surface-muted disabled:text-slate-400"
+          className="min-h-20 w-full resize-y rounded-ui border border-border bg-surface px-3 py-2.5 pr-10 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-primary focus:ring-3 focus:ring-primary/15 disabled:bg-surface-muted disabled:text-muted"
           disabled={isSubmitting}
           onChange={(event) => setBody(event.target.value)}
           placeholder={placeholder}
@@ -76,7 +76,7 @@ export function CommentForm({
       </div>
 
       {error ? (
-        <p role="alert" className="text-xs font-medium text-rose-600">
+        <p role="alert" className="text-xs font-medium text-danger">
           {error}
         </p>
       ) : null}

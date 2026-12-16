@@ -43,7 +43,7 @@ export function ProductPage() {
               <Link
                 key={feature.id}
                 href={"#" + feature.id}
-                className="inline-flex min-h-10 items-center gap-2 rounded-ui border border-border bg-surface px-4 text-xs font-semibold capitalize text-muted hover:border-indigo-200 hover:text-primary"
+                className="inline-flex min-h-10 items-center gap-2 rounded-ui border border-border bg-surface px-4 text-xs font-semibold capitalize text-muted hover:border-primary/20 hover:text-primary"
               >
                 <feature.icon aria-hidden="true" className="size-3.5" />
                 {feature.id}

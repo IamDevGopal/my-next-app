@@ -51,7 +51,7 @@ export function RecentAudit({
               <time dateTime={entry.createdAt}>
                 {new Date(entry.createdAt).toLocaleString()}
               </time>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-muted">
                 Actor: {entry.actorId ?? "Unavailable"}
               </p>
             </li>

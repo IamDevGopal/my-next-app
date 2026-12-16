@@ -14,6 +14,8 @@ interface MessageWindowProps {
   canSend?: boolean;
   onActivity?: () => void;
   onError: (error: string | null) => void;
+  expanded?: boolean;
+  onToggleExpanded?: () => void;
 }
 
 export function MessageWindow(props: MessageWindowProps) {
@@ -31,6 +33,8 @@ export function MessageWindow(props: MessageWindowProps) {
       onBack={props.onBack}
       canSend={props.canSend}
       onActivity={props.onActivity}
+      expanded={props.expanded}
+      onToggleExpanded={props.onToggleExpanded}
     />
   );
 }

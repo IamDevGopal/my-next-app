@@ -28,7 +28,7 @@ export function RoadmapPage() {
             <Link
               key={feature.id}
               href={"/product#" + feature.id}
-              className="flex items-center gap-3 rounded-ui border border-border p-4 transition hover:border-indigo-200 hover:bg-primary-soft/40"
+              className="flex items-center gap-3 rounded-ui border border-border p-4 transition hover:border-primary/20 hover:bg-primary-soft/40"
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-ui bg-primary-soft text-primary">
                 <Check aria-hidden="true" className="size-4" />

@@ -189,7 +189,7 @@ export function JoinRequestsPanel({
       {Object.entries(reviewErrors).map(([requestId, error]) =>
         error ? (
           <p
-            className="mt-3 text-sm font-medium text-rose-600"
+            className="mt-3 text-sm font-medium text-danger"
             key={requestId}
             role="alert"
           >
@@ -199,7 +199,7 @@ export function JoinRequestsPanel({
       )}
       {refreshError ? (
         <div className="mt-3 space-y-2">
-          <p className="text-sm font-medium text-rose-600" role="alert">
+          <p className="text-sm font-medium text-danger" role="alert">
             {refreshError}
           </p>
         </div>

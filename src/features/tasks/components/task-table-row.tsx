@@ -84,7 +84,7 @@ export function TaskTableRow({
             type="button"
             onClick={onManageComments}
             aria-label={`${task.commentsCount} comments for ${task.title}`}
-            className="inline-flex min-h-7 items-center gap-1 rounded-ui px-1.5 font-medium text-sky-700 hover:bg-sky-50"
+            className="inline-flex min-h-7 items-center gap-1 rounded-ui px-1.5 font-medium text-primary hover:bg-primary-soft"
           >
             <MessageSquare aria-hidden="true" className="size-4" />
             {task.commentsCount}
@@ -93,7 +93,7 @@ export function TaskTableRow({
             type="button"
             onClick={onManageAttachments}
             aria-label={`${task.attachmentsCount} attachments for ${task.title}`}
-            className="inline-flex min-h-7 items-center gap-1 rounded-ui px-1.5 font-medium text-violet-700 hover:bg-violet-50"
+            className="inline-flex min-h-7 items-center gap-1 rounded-ui px-1.5 font-medium text-primary hover:bg-primary-soft"
           >
             <Paperclip aria-hidden="true" className="size-4" />
             {task.attachmentsCount}
@@ -164,7 +164,7 @@ export function TaskTableRow({
         >
           <UsersRound
             aria-hidden="true"
-            className="size-4 shrink-0 text-sky-700"
+            className="size-4 shrink-0 text-primary"
           />
           <span>
             {task.assignees.length

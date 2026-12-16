@@ -92,7 +92,7 @@ export function NotificationBell({
         {unreadCount ? (
           <span
             aria-hidden="true"
-            className="absolute -right-1 -top-1 rounded-ui bg-rose-600 px-1.5 text-xs text-white"
+            className="absolute -right-1 -top-1 rounded-ui bg-danger px-1.5 text-xs text-white"
           >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>

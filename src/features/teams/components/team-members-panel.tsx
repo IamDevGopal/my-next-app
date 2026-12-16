@@ -475,7 +475,7 @@ export function TeamMembersPanel({
 
       {membersError ? (
         <div className="mt-3 space-y-2">
-          <p className="text-sm font-medium text-rose-600" role="alert">
+          <p className="text-sm font-medium text-danger" role="alert">
             {membersError}
           </p>
         </div>
@@ -483,7 +483,7 @@ export function TeamMembersPanel({
       {Object.entries(removalErrors).map(([memberId, error]) =>
         error ? (
           <p
-            className="mt-3 text-sm font-medium text-rose-600"
+            className="mt-3 text-sm font-medium text-danger"
             key={memberId}
             role="alert"
           >
@@ -507,7 +507,7 @@ export function TeamMembersPanel({
       ) : null}
 
       {roleChangeError ? (
-        <p className="mt-3 text-sm font-medium text-rose-600">
+        <p className="mt-3 text-sm font-medium text-danger">
           {roleChangeError}
         </p>
       ) : null}

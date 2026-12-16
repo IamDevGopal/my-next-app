@@ -28,7 +28,7 @@ export function TextField({
         value={value}
       />
       {error ? (
-        <p className="mt-1 text-xs font-medium text-rose-600">{error}</p>
+        <p className="mt-1 text-xs font-medium text-danger">{error}</p>
       ) : null}
     </label>
   );

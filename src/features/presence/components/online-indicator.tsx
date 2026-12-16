@@ -10,10 +10,10 @@ export interface OnlineIndicatorProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  ONLINE: "bg-primary-soft0",
+  ONLINE: "bg-success",
   AWAY: "bg-amber-400",
-  BUSY: "bg-red-500",
-  OFFLINE: "bg-neutral-400",
+  BUSY: "bg-danger",
+  OFFLINE: "bg-muted/60",
 };
 
 const STATUS_LABELS: Record<PresenceStatus, string> = {
@@ -52,7 +52,7 @@ export function OnlineIndicator({
         }`}
       />
       {showLabel && (
-        <span className="text-[10px] font-medium text-neutral-500">
+        <span className="text-[10px] font-medium text-muted">
           {STATUS_LABELS[displayStatus]}
         </span>
       )}

@@ -94,22 +94,22 @@ export function BenefitList({ items }: { items: readonly string[] }) {
 export function SignupSection() {
   return (
     <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
-      <div className="relative overflow-hidden rounded-ui bg-[#1e1b4b] px-6 py-12 text-center text-white sm:px-12 sm:py-16">
-        <WorkspaceArtwork className="absolute inset-y-0 right-0 h-full w-[min(80%,48rem)] text-indigo-200 opacity-10 [mask-image:linear-gradient(to_right,transparent,black_50%)] sm:opacity-20" />
-        <p className="relative text-xs font-semibold uppercase tracking-[.14em] text-indigo-300">
+      <div className="relative overflow-hidden rounded-ui bg-foreground px-6 py-12 text-center text-on-primary sm:px-12 sm:py-16">
+        <WorkspaceArtwork className="absolute inset-y-0 right-0 h-full w-[min(80%,48rem)] text-primary-soft opacity-10 [mask-image:linear-gradient(to_right,transparent,black_50%)] sm:opacity-20" />
+        <p className="relative text-xs font-semibold uppercase tracking-[.14em] text-primary-soft">
           Start with a clearer workspace
         </p>
         <h2 className="relative mx-auto mt-4 max-w-2xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
           Give your next piece of work a place to move forward.
         </h2>
-        <p className="relative mx-auto mt-5 max-w-xl text-base leading-7 text-indigo-50/75">
+        <p className="relative mx-auto mt-5 max-w-xl text-base leading-7 text-on-primary/75">
           Start with your personal workspace or set up your company. Bring the
           right people in and keep the conversation connected to the work.
         </p>
         <div className="relative mt-8 flex flex-wrap justify-center gap-3">
           <Link
             href="/register"
-            className="inline-flex min-h-12 items-center gap-3 rounded-ui bg-white px-5 text-sm font-semibold text-[#1e1b4b] transition hover:bg-indigo-50"
+            className="inline-flex min-h-12 items-center gap-3 rounded-ui bg-surface px-5 text-sm font-semibold text-primary transition hover:bg-primary-soft"
           >
             Create a personal account
           </Link>

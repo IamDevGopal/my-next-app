@@ -171,7 +171,7 @@ function DashboardShellContent({
                 ? "Switch workspace from " + workspace.name
                 : "View available workspaces"
             }
-            className="flex min-w-0 items-center gap-3 rounded-ui border border-border bg-surface-muted/60 p-3 transition hover:border-emerald-200 hover:bg-primary-soft/60"
+            className="flex min-w-0 items-center gap-3 rounded-ui border border-border bg-surface-muted/60 p-3 transition hover:border-primary/20 hover:bg-primary-soft/60"
           >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-ui bg-primary-soft text-primary">
               {workspace?.kind === "COMPANY" ? (
@@ -246,7 +246,7 @@ function DashboardShellContent({
                         className={
                           "flex min-h-12 min-w-0 items-center gap-3 rounded-ui border px-3 py-2 text-sm font-medium transition " +
                           (selected
-                            ? "border-emerald-200 bg-primary-soft text-primary"
+                            ? "border-primary/20 bg-primary-soft text-primary"
                             : "border-transparent text-muted hover:border-border hover:bg-surface-muted hover:text-foreground")
                         }
                       >
