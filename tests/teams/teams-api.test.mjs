@@ -20,9 +20,9 @@ function adapter() {
   }).outputText;
   const loaded = { exports: {} };
   const require = (name) => {
-    assert.equal(name, "@/lib/http/api-client");
+    assert.equal(name, "@/features/workspaces/api/workspace-request");
     return {
-      apiRequest: (url, options) => {
+      workspaceApiRequest: (url, options) => {
         calls.push({ url, options });
         return Promise.resolve({ data: {} });
       },

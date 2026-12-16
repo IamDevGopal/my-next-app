@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { WorkspaceArtwork } from "@/components/ui/workspace-artwork";
 import {
-  ArrowRight,
   Check,
   Layers3,
   ListChecks,
@@ -20,15 +19,16 @@ import {
 } from "./marketing-sections";
 import { WorkspacePreview } from "./workspace-preview";
 import { ProductTour } from "./product-tour";
+import { AccountOptions } from "./account-options";
 
 export function HomePage() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-[#f5fbf8] via-white to-white">
-        <WorkspaceArtwork className="absolute inset-y-0 right-0 h-full w-[min(85%,64rem)] text-emerald-700 opacity-10 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
+      <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-[#eef2ff] via-white to-white">
+        <WorkspaceArtwork className="absolute inset-y-0 right-0 h-full w-[min(85%,64rem)] text-indigo-700 opacity-10 [mask-image:linear-gradient(to_right,transparent,black_45%)]" />
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-12 sm:px-8 sm:pt-20 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:pb-24 lg:pt-24">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium text-primary">
+            <p className="inline-flex items-center gap-2 rounded-ui border border-indigo-200 bg-white px-3 py-1.5 text-xs font-medium text-primary">
               <span className="size-1.5 rounded-full bg-primary" />A clearer
               flow for everyday teamwork
             </p>
@@ -38,17 +38,16 @@ export function HomePage() {
               <span className="text-primary">More shared progress.</span>
             </h1>
             <p className="mt-6 max-w-lg text-base leading-8 text-muted sm:text-lg">
-              Bring your people, tasks and conversations into one connected
-              workspace. Know what needs doing, who owns it and where the
-              context lives.
+              Bring tasks, people and conversations together in personal and
+              company workspaces. Keep ownership clear, give each person the
+              right access and keep context with the work.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/register" className={primaryLinkClass}>
-                Create an account
-                <ArrowRight aria-hidden="true" className="size-4" />
+                Create a personal account
               </Link>
-              <Link href="/product" className={secondaryLinkClass}>
-                Explore TaskFlow
+              <Link href="/company/register" className={secondaryLinkClass}>
+                Set up your company
               </Link>
             </div>
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted">
@@ -70,8 +69,10 @@ export function HomePage() {
         </div>
       </section>
 
+      <AccountOptions />
+
       <section
-        aria-label="The TaskFlow approach"
+        aria-label="The Cohespace approach"
         className="mx-auto grid max-w-7xl gap-6 px-5 py-10 sm:grid-cols-3 sm:px-8 sm:py-12"
       >
         {[
@@ -83,7 +84,7 @@ export function HomePage() {
           {
             icon: UsersRound,
             title: "Work with your people",
-            body: "Give each team a shared home.",
+            body: "Choose a workspace, then organize its teams.",
           },
           {
             icon: MessageSquare,
@@ -98,7 +99,7 @@ export function HomePage() {
             />
             <div>
               <h2 className="text-sm font-semibold">{item.title}</h2>
-              <p className="mt-1 text-xs leading-6 text-muted">{item.body}</p>
+              <p className="mt-1 text-sm leading-6 text-muted">{item.body}</p>
             </div>
           </div>
         ))}
@@ -109,7 +110,7 @@ export function HomePage() {
           <SectionHeading
             eyebrow="Work, with the pieces connected"
             title="A place for the plan. And everything around it."
-            description="TaskFlow helps connect the responsibility, conversation and supporting detail behind your team's work."
+            description="Cohespace helps connect the responsibility, conversation and supporting detail behind your team's work."
           />
           <ProductTour />
         </div>
@@ -127,13 +128,13 @@ export function HomePage() {
           {capabilities.map((feature) => (
             <article
               key={feature.id}
-              className="rounded-2xl border border-border bg-surface p-6"
+              className="rounded-ui border border-border bg-surface p-6"
             >
-              <span className="mb-6 inline-flex size-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
+              <span className="mb-6 inline-flex size-11 items-center justify-center rounded-ui bg-primary-soft text-primary">
                 <feature.icon aria-hidden="true" className="size-5" />
               </span>
               <h3 className="text-base font-semibold">{feature.title}</h3>
-              <p className="mt-3 text-sm leading-7 text-muted">
+              <p className="mt-3 text-base leading-7 text-muted">
                 {feature.description}
               </p>
               <TextLink href={"/product#" + feature.id}>
@@ -156,7 +157,7 @@ export function HomePage() {
               <Link
                 key={solution.id}
                 href={"/solutions#" + solution.id}
-                className="group flex flex-col rounded-2xl border border-border bg-surface p-6 transition hover:border-emerald-200 hover:shadow-md"
+                className="group flex flex-col rounded-ui border border-border bg-surface p-6 transition hover:border-indigo-200 hover:shadow-md"
               >
                 <solution.icon
                   aria-hidden="true"
@@ -166,15 +167,11 @@ export function HomePage() {
                 <h3 className="mt-3 text-xl font-semibold leading-7 tracking-tight">
                   {solution.title}
                 </h3>
-                <p className="mt-3 flex-1 text-sm leading-7 text-muted">
+                <p className="mt-3 flex-1 text-base leading-7 text-muted">
                   {solution.outcome}
                 </p>
                 <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">
                   Explore the workflow
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="size-4 transition group-hover:translate-x-1"
-                  />
                 </span>
               </Link>
             ))}
@@ -183,29 +180,29 @@ export function HomePage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
-        <div className="grid items-center gap-10 rounded-3xl border border-border bg-surface p-6 sm:p-10 lg:grid-cols-[1.4fr_1fr]">
+        <div className="grid items-center gap-10 rounded-ui border border-border bg-surface p-6 sm:p-10 lg:grid-cols-[1.4fr_1fr]">
           <div>
-            <span className="rounded-full bg-surface-muted px-3 py-1 text-[11px] font-semibold text-muted">
+            <span className="rounded-ui bg-surface-muted px-3 py-1 text-[11px] font-semibold text-muted">
               Planned capabilities
             </span>
             <h2 className="mt-5 text-3xl font-semibold leading-tight tracking-tight">
               The conversation is just getting started.
             </h2>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-muted">
+            <p className="mt-4 max-w-xl text-base leading-7 text-muted">
               Meetings, voice and video calls, and screen sharing are part of
-              TaskFlow&apos;s future direction. Explore what is planned for a
+              Cohespace&apos;s future direction. Explore what is planned for a
               more connected workspace.
             </p>
             <TextLink href="/roadmap">Explore the roadmap</TextLink>
           </div>
           <div
             aria-hidden="true"
-            className="flex items-center justify-center gap-4 rounded-2xl bg-gradient-to-br from-primary-soft to-surface-muted p-10"
+            className="flex items-center justify-center gap-4 rounded-ui bg-gradient-to-br from-primary-soft to-surface-muted p-10"
           >
             {[Video, MonitorUp, Layers3].map((Icon, index) => (
               <span
                 key={index}
-                className="flex size-16 items-center justify-center rounded-2xl border border-white bg-white/80 text-primary shadow-sm"
+                className="flex size-16 items-center justify-center rounded-ui border border-white bg-white/80 text-primary shadow-sm"
               >
                 <Icon className="size-7" />
               </span>

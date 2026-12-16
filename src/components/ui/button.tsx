@@ -17,13 +17,15 @@ export function Button({
   className = "",
   variant = "secondary",
   type = "button",
+  title,
   ...props
 }: ComponentPropsWithRef<"button"> & { variant?: keyof typeof variants }) {
   return (
     <button
       type={type}
+      data-tooltip={title}
       className={
-        "inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 " +
+        "inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-ui px-3.5 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 " +
         variants[variant] +
         " " +
         className

@@ -5,7 +5,7 @@ export function notificationLink(value: string | null): string | null {
     const url = new URL(value, "https://taskflow.invalid");
     if (
       url.origin !== "https://taskflow.invalid" ||
-      !/^\/dashboard(?:\/|$)/.test(url.pathname)
+      !/^\/dashboard\/workspaces\/[a-f0-9-]{36}(?:\/|$)/i.test(url.pathname)
     )
       return null;
     return url.pathname + url.search + url.hash;

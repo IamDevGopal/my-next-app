@@ -5,6 +5,7 @@ import { io, type Socket } from "socket.io-client";
 import { env } from "@/config/env";
 import { bindAuthenticatedSocket } from "@/features/auth/realtime/bind-authenticated-socket";
 import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
+import { useWorkspace } from "@/features/workspaces/providers/workspace-provider";
 import type { MessageData, TeamChatMessageData } from "../types/chat.type";
 
 type RoomKind = "direct" | "team";
@@ -52,6 +53,7 @@ export function useChatSocket({
   accessToken: string;
   handlers?: ChatSocketHandlers;
 }) {
+  const { id: workspaceId } = useWorkspace();
   const socketRef = useRef<Socket | null>(null);
   const handlersRef = useRef(handlers);
   const rooms = useRef(new Map<string, { chatId: string; type: RoomKind }>());
@@ -65,14 +67,14 @@ export function useChatSocket({
     let live = true;
     const current = () => live && version === getAuthSessionVersion();
     const socket = io(env.NEXT_PUBLIC_WS_URL + "/realtime", {
-      auth: { token: "Bearer " + accessToken },
+      auth: { token: "Bearer " + accessToken, workspaceId },
       transports: ["websocket", "polling"],
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
     });
     socketRef.current = socket;
-    const unbind = bindAuthenticatedSocket(socket, accessToken);
+    const unbind = bindAuthenticatedSocket(socket, accessToken, workspaceId);
     socket.on("connect", () => {
       if (!current()) return;
       setConnected(true);
@@ -120,7 +122,7 @@ export function useChatSocket({
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [accessToken]);
+  }, [accessToken, workspaceId]);
 
   const join = useCallback((chatId: string, type: RoomKind) => {
     rooms.current.set(type + ":" + chatId, { chatId, type });

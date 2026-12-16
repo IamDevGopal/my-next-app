@@ -10,7 +10,7 @@ export default function ResetPasswordPage() {
     >
       <Suspense
         fallback={
-          <div className="h-40 animate-pulse rounded-md bg-slate-100" />
+          <div className="h-40 animate-pulse rounded-ui bg-slate-100" />
         }
       >
         <ResetPasswordForm />

@@ -1,10 +1,18 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirmation-provider";
+import { Check, X, RefreshCcw } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
+
+import { SearchButton } from "@/components/ui/search-button";
+
+import { IconButton } from "@/components/ui/icon-button";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
 import { searchUsers } from "@/features/users/api/users.api";
+import { useWorkspace } from "@/features/workspaces/providers/workspace-provider";
 import { UserAvatar } from "@/features/users/components/user-avatar";
 import type { PublicUserData } from "@/features/users/types/user.type";
 import { getErrorMessage } from "@/lib/http/get-error-message";
@@ -28,6 +36,7 @@ export function ChatRequestPanel({
   onError: (error: string | null) => void;
   onChatCreated: (userId: string) => void;
 }) {
+  const confirm = useConfirm();
   const [pages, setPages] = useState<Record<Direction, RequestPage>>({
     sent: { requests: [] },
     received: { requests: [] },
@@ -39,6 +48,7 @@ export function ChatRequestPanel({
   const [query, setQuery] = useState("");
   const [users, setUsers] = useState<PublicUserData[]>([]);
   const [selectedUser, setSelectedUser] = useState<PublicUserData | null>(null);
+  const canStartRequest = useWorkspace().role !== "WORKSPACE_VIEWER";
   const [message, setMessage] = useState("");
   const [searching, setSearching] = useState(false);
   const live = useRef(false);
@@ -169,7 +179,18 @@ export function ChatRequestPanel({
       if (current()) setSearching(false);
     }
   }
-  async function change(operation: () => Promise<unknown>, sent = false) {
+  async function change(
+    operation: () => Promise<unknown>,
+    sent = false,
+    destructive = false,
+  ) {
+    if (
+      destructive &&
+      !(await confirm(
+        "Close this pending chat request? A new request will be needed to start a conversation.",
+      ))
+    )
+      return;
     if (lock.current || !reliable || loading) return;
     lock.current = true;
     setBusy(true);
@@ -198,28 +219,29 @@ export function ChatRequestPanel({
     }
   }
   return (
-    <section className="min-w-0 rounded-lg border border-border p-3 sm:p-4">
+    <section className="min-w-0 rounded-ui border border-border p-3 sm:p-4">
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold">Chat requests</h3>
-        <Button
+        <IconButton
+          label="Refresh chat requests"
           disabled={busy || loading}
           onClick={async () => {
             setError(null);
             await load();
           }}
         >
-          Refresh requests
-        </Button>
+          <RefreshCcw aria-hidden="true" className="size-4" />
+        </IconButton>
       </div>
       <Feedback>{error}</Feedback>
       <form className="mt-4 flex gap-2" onSubmit={search}>
         <input
           aria-label="Search people for a chat request"
-          className="min-h-10 min-w-0 flex-1 rounded-md border border-border px-3 text-sm"
+          className="workspace-field search-field min-w-0 flex-1"
           maxLength={80}
           value={query}
           placeholder="Search by name or username"
-          disabled={busy}
+          disabled={busy || !canStartRequest}
           onChange={(event) => {
             searchAbort.current?.abort();
             setSearching(false);
@@ -228,9 +250,11 @@ export function ChatRequestPanel({
             setUsers([]);
           }}
         />
-        <Button type="submit" disabled={busy || searching}>
-          {searching ? "Searching…" : "Search"}
-        </Button>
+        <SearchButton
+          label="Search people for a chat request"
+          disabled={busy || !canStartRequest}
+          loading={searching}
+        />
       </form>
       <ul className="mt-3 space-y-2">
         {users.map((user) => (
@@ -254,7 +278,7 @@ export function ChatRequestPanel({
           </li>
         ))}
       </ul>
-      {selectedUser ? (
+      {selectedUser && canStartRequest ? (
         <div className="mt-3 space-y-2">
           <label className="block text-sm" htmlFor="chat-request-message">
             Optional message for {selectedUser.name}
@@ -262,7 +286,7 @@ export function ChatRequestPanel({
           <textarea
             id="chat-request-message"
             maxLength={200}
-            className="min-h-20 w-full rounded-md border border-border p-3 text-sm"
+            className="min-h-20 w-full rounded-ui border border-border p-3 text-sm"
             value={message}
             disabled={busy}
             onChange={(event) => setMessage(event.target.value)}
@@ -302,7 +326,7 @@ export function ChatRequestPanel({
                 return (
                   <li
                     key={request.id}
-                    className="rounded-md border border-border p-3"
+                    className="rounded-ui border border-border p-3"
                   >
                     <p className="break-words text-sm font-semibold">
                       {person.name}
@@ -315,7 +339,8 @@ export function ChatRequestPanel({
                     <div className="mt-2 flex flex-wrap gap-2">
                       {direction === "received" ? (
                         <>
-                          <Button
+                          <IconButton
+                            label={"Accept request from " + person.name}
                             disabled={busy || loading || !reliable}
                             onClick={() =>
                               void change(() =>
@@ -323,50 +348,52 @@ export function ChatRequestPanel({
                               )
                             }
                           >
-                            Accept
-                            <span className="sr-only">
-                              {" "}
-                              request from {person.name}
-                            </span>
-                          </Button>
-                          <Button
+                            <Check aria-hidden="true" className="size-4" />
+                          </IconButton>
+                          <IconButton
+                            label={"Reject request from " + person.name}
                             disabled={busy || loading || !reliable}
                             onClick={() =>
-                              void change(() =>
-                                rejectChatRequest(accessToken, request.id),
+                              void change(
+                                () =>
+                                  rejectChatRequest(accessToken, request.id),
+                                false,
+                                true,
                               )
                             }
                           >
-                            Reject
-                            <span className="sr-only">
-                              {" "}
-                              request from {person.name}
-                            </span>
-                          </Button>
+                            <X aria-hidden="true" className="size-4" />
+                          </IconButton>
                         </>
                       ) : (
-                        <Button
+                        <IconButton
+                          label={"Cancel request to " + person.name}
                           disabled={busy || loading || !reliable}
                           onClick={() =>
-                            void change(() =>
-                              cancelChatRequest(accessToken, request.id),
+                            void change(
+                              () => cancelChatRequest(accessToken, request.id),
+                              false,
+                              true,
                             )
                           }
                         >
-                          Cancel
-                          <span className="sr-only">
-                            {" "}
-                            request to {person.name}
-                          </span>
-                        </Button>
+                          <X aria-hidden="true" className="size-4" />
+                        </IconButton>
                       )}
                     </div>
                   </li>
                 );
               })}
             </ul>
-            {!loading && !pages[direction].requests.length ? (
-              <p className="mt-2 text-sm text-muted">No pending requests</p>
+            {!loading && !error && !pages[direction].requests.length ? (
+              <EmptyState
+                title={
+                  direction === "received"
+                    ? "No received requests"
+                    : "No sent requests"
+                }
+                description="Pending chat requests appear here."
+              />
             ) : null}
             {pages[direction].pageInfo?.hasNextPage ? (
               <Button

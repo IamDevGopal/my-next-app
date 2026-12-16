@@ -1,8 +1,7 @@
 "use client";
 
 import { UserRound } from "lucide-react";
-import Image from "next/image";
-import { useState } from "react";
+import { PrivateAvatarImage } from "@/features/media/components/private-avatar-image";
 
 interface UserAvatarProps {
   avatarUrl?: string | null;
@@ -25,7 +24,6 @@ const SIZE_PIXELS = {
 } as const;
 
 export function UserAvatar({ avatarUrl, name, size = "md" }: UserAvatarProps) {
-  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const initials = name
     .split(" ")
     .filter(Boolean)
@@ -33,27 +31,21 @@ export function UserAvatar({ avatarUrl, name, size = "md" }: UserAvatarProps) {
     .map((part) => part[0]?.toUpperCase())
     .join("");
 
-  if (avatarUrl && avatarUrl !== failedAvatarUrl) {
-    return (
-      <Image
-        alt={name}
-        className={`${SIZE_CLASSES[size]} shrink-0 rounded-md object-cover`}
-        height={SIZE_PIXELS[size]}
-        onError={() => setFailedAvatarUrl(avatarUrl)}
-        src={avatarUrl}
-        unoptimized
-        width={SIZE_PIXELS[size]}
-      />
-    );
-  }
-
   return (
-    <div
-      aria-label={name}
-      className={`${SIZE_CLASSES[size]} flex shrink-0 items-center justify-center rounded-md bg-primary font-semibold text-white`}
-      role="img"
-    >
-      {initials || <UserRound className="size-5" />}
-    </div>
+    <PrivateAvatarImage
+      avatarUrl={avatarUrl}
+      name={name}
+      pixels={SIZE_PIXELS[size]}
+      className={`${SIZE_CLASSES[size]} shrink-0 rounded-full object-cover`}
+      fallback={
+        <div
+          aria-label={name}
+          className={`${SIZE_CLASSES[size]} flex shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-white`}
+          role="img"
+        >
+          {initials || <UserRound className="size-5" />}
+        </div>
+      }
+    />
   );
 }

@@ -1,4 +1,6 @@
 "use client";
+import { IconButton } from "@/components/ui/icon-button";
+import { EmptyState } from "@/components/ui/empty-state";
 
 import { Loader2, MessageCircle, RefreshCcw } from "lucide-react";
 import { UserAvatar } from "@/features/users/components/user-avatar";
@@ -9,6 +11,7 @@ interface DirectChatListProps {
   chats: DirectChatSummaryData[];
   selectedChatId: string | null;
   isLoading: boolean;
+  hasError?: boolean;
   isRequestsLoading: boolean;
   hasMore: boolean;
   isUserOnline: (userId: string) => boolean;
@@ -50,6 +53,7 @@ export function DirectChatList({
   chats,
   selectedChatId,
   isLoading,
+  hasError = false,
   isRequestsLoading,
   hasMore,
   isUserOnline,
@@ -59,21 +63,22 @@ export function DirectChatList({
 }: DirectChatListProps) {
   return (
     <section className="min-w-0">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-foreground">
-          Direct Messages
-        </h3>
-        <button
-          className="inline-flex size-10 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-muted"
-          disabled={isLoading || isRequestsLoading}
-          onClick={() => void onRefresh()}
-          title="Refresh"
-          type="button"
-        >
-          <RefreshCcw
-            className={`size-3.5 ${isLoading ? "animate-spin" : ""}`}
-          />
-        </button>
+      <div className="table-toolbar">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-foreground">
+            Direct Messages
+          </h3>
+          <IconButton
+            label="Refresh direct messages"
+            disabled={isLoading || isRequestsLoading}
+            onClick={() => void onRefresh()}
+          >
+            <RefreshCcw
+              aria-hidden="true"
+              className={"size-4 " + (isLoading ? "animate-spin" : "")}
+            />
+          </IconButton>
+        </div>
       </div>
 
       <div
@@ -85,20 +90,16 @@ export function DirectChatList({
             Loading conversations…
           </p>
         ) : null}
-        {chats.length === 0 && !isLoading ? (
-          <div className="rounded-md border border-dashed border-border p-4 text-center">
-            <MessageCircle className="mx-auto size-8 text-slate-300" />
-            <p className="mt-2 text-sm font-medium text-muted">
-              No conversations yet
-            </p>
-            <p className="mt-0.5 text-xs text-slate-400">
-              Use chat requests below to start a conversation.
-            </p>
-          </div>
+        {chats.length === 0 && !isLoading && !hasError ? (
+          <EmptyState
+            icon={<MessageCircle />}
+            title="No conversations yet"
+            description="Use Chat requests to start a conversation."
+          />
         ) : (
           chats.map((chat) => (
             <button
-              className={`flex w-full min-w-0 items-center gap-3 rounded-md border p-2.5 text-left transition ${
+              className={`flex w-full min-w-0 items-center gap-3 rounded-ui border p-2.5 text-left transition ${
                 selectedChatId === chat.id
                   ? "border-emerald-300 bg-primary-soft"
                   : "border-border bg-surface hover:bg-surface-muted"
@@ -137,7 +138,7 @@ export function DirectChatList({
                     {getPreview(chat.lastMessage)}
                   </p>
                   {chat.unreadCount > 0 ? (
-                    <span className="shrink-0 rounded-full bg-emerald-600 px-1.5 py-0.5 text-xs font-bold text-white">
+                    <span className="shrink-0 rounded-ui bg-primary px-1.5 py-0.5 text-xs font-bold text-white">
                       {chat.unreadCount > 99 ? "99+" : chat.unreadCount}
                     </span>
                   ) : null}
@@ -149,7 +150,7 @@ export function DirectChatList({
 
         {hasMore ? (
           <button
-            className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-border bg-surface text-xs font-semibold text-muted hover:bg-surface-muted"
+            className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-ui border border-border bg-surface text-xs font-semibold text-muted hover:bg-surface-muted"
             disabled={isLoading}
             onClick={() => void onLoadMore()}
             type="button"

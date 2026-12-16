@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useWorkspace } from "@/features/workspaces/providers/workspace-provider";
 import {
   Archive,
+  ArchiveRestore,
   Edit3,
   Wrench,
   MessageSquare,
@@ -27,6 +29,7 @@ import { formatDateTime, formatEnum } from "../helpers/task-display.helper";
 interface TaskTableRowProps {
   busy: boolean;
   onArchive: () => void;
+  onRestore: () => void;
   onEdit: () => void;
   onManageAssignments: () => void;
   onManageAttachments: () => void;
@@ -40,6 +43,7 @@ interface TaskTableRowProps {
 export function TaskTableRow({
   busy,
   onArchive,
+  onRestore,
   onEdit,
   onManageAssignments,
   onManageAttachments,
@@ -49,52 +53,49 @@ export function TaskTableRow({
   onStatusChange,
   task,
 }: TaskTableRowProps) {
-  const canMutate = task.permissions.canUpdate && !task.archivedAt;
+  const workspace = useWorkspace();
+  const workspaceCanWrite = workspace.role !== "WORKSPACE_VIEWER";
+  const canMutate =
+    workspaceCanWrite && task.permissions.canUpdate && !task.archivedAt;
   return (
     <DataTableRow>
       <DataTableCell label="Task" primary>
         <Link
-          href={`/dashboard/tasks/${task.id}`}
-          className="font-semibold leading-6 tracking-tight hover:text-primary"
+          href={`/dashboard/workspaces/${workspace.id}/tasks/${task.id}`}
+          className="break-words font-semibold leading-5 tracking-tight hover:text-primary"
+          title={task.description ?? undefined}
         >
           {task.title}
         </Link>
-        <p className="mt-1 text-xs text-muted">
-          {task.scope === "TEAM"
-            ? task.team?.name
-            : task.scope === "SHARED"
-              ? "Shared task"
-              : "Personal workspace"}
-        </p>
-        {task.description ? (
-          <p className="mt-2 line-clamp-2 text-xs leading-5 text-muted">
-            {task.description}
-          </p>
-        ) : null}
-        <div className="mt-2 flex flex-wrap items-center gap-2">
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
+          <span className="break-words">
+            {task.scope === "TEAM"
+              ? (task.team?.name ?? "Team task")
+              : task.scope === "SHARED"
+                ? "Shared task"
+                : "Individual task"}
+          </span>
           {task.archivedAt ? (
             <ArchivedBadge />
           ) : (
-            <span className="text-[11px] text-muted">
-              {canMutate ? "Can edit" : "Read only"}
-            </span>
+            !canMutate && <span>Read only</span>
           )}
           <button
             type="button"
             onClick={onManageComments}
             aria-label={`${task.commentsCount} comments for ${task.title}`}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-sky-700 hover:bg-sky-50"
+            className="inline-flex min-h-7 items-center gap-1 rounded-ui px-1.5 font-medium text-sky-700 hover:bg-sky-50"
           >
-            <MessageSquare aria-hidden="true" className="size-5" />
+            <MessageSquare aria-hidden="true" className="size-4" />
             {task.commentsCount}
           </button>
           <button
             type="button"
             onClick={onManageAttachments}
             aria-label={`${task.attachmentsCount} attachments for ${task.title}`}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-medium text-violet-700 hover:bg-violet-50"
+            className="inline-flex min-h-7 items-center gap-1 rounded-ui px-1.5 font-medium text-violet-700 hover:bg-violet-50"
           >
-            <Paperclip aria-hidden="true" className="size-5" />
+            <Paperclip aria-hidden="true" className="size-4" />
             {task.attachmentsCount}
           </button>
         </div>
@@ -104,7 +105,9 @@ export function TaskTableRow({
           <Select
             label={`Status for ${task.title}`}
             hideLabel
+            size="compact"
             value={task.status}
+            selectedDisplay={<TaskStatusBadge status={task.status} />}
             disabled={busy}
             onChange={(value) => onStatusChange(value as TaskStatus)}
             options={statusOptions.map((value) => ({
@@ -121,7 +124,9 @@ export function TaskTableRow({
           <Select
             label={`Priority for ${task.title}`}
             hideLabel
+            size="compact"
             value={task.priority}
+            selectedDisplay={<TaskPriorityBadge priority={task.priority} />}
             disabled={busy}
             onChange={(value) => onPriorityChange(value as TaskPriority)}
             options={priorityOptions.map((value) => ({
@@ -137,9 +142,14 @@ export function TaskTableRow({
         {task.dueAt ? (
           <time
             dateTime={task.dueAt}
+            data-tooltip={formatDateTime(task.dueAt)}
             className="text-xs leading-5 tabular-nums text-muted"
           >
-            {formatDateTime(task.dueAt)}
+            {new Date(task.dueAt).toLocaleDateString(undefined, {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })}
           </time>
         ) : (
           <span className="text-xs text-muted">No due date</span>
@@ -149,12 +159,12 @@ export function TaskTableRow({
         <button
           type="button"
           onClick={onManageAssignments}
-          className="flex min-h-10 w-full items-center gap-2 rounded-lg text-left text-xs text-muted hover:text-primary"
+          className="flex min-h-8 w-full items-center gap-1.5 rounded-ui text-left text-xs text-muted hover:text-primary"
           aria-label={`Manage assignments for ${task.title}`}
         >
           <UsersRound
             aria-hidden="true"
-            className="size-5 shrink-0 text-sky-700"
+            className="size-4 shrink-0 text-sky-700"
           />
           <span>
             {task.assignees.length
@@ -171,17 +181,17 @@ export function TaskTableRow({
               : "Unassigned"}
           </span>
         </button>
-        <p className="mt-1 text-[11px] text-muted">
+        <p className="text-xs leading-5 text-muted">
           Created by {task.creator.name}
         </p>
       </DataTableCell>
       <DataTableCell label="Actions" wide>
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1 [&>button]:size-8 [&>button]:min-h-8">
           <IconButton
             label={`Tools and activity for ${task.title}`}
             onClick={onManageResources}
           >
-            <Wrench className="size-5" />
+            <Wrench className="size-4" />
           </IconButton>
           {canMutate ? (
             <IconButton
@@ -192,7 +202,18 @@ export function TaskTableRow({
               <Edit3 className="size-4" />
             </IconButton>
           ) : null}
-          {task.permissions.canArchive && !task.archivedAt ? (
+          {workspaceCanWrite && task.permissions.canRestore && (
+            <IconButton
+              label={"Restore " + task.title}
+              disabled={busy}
+              onClick={onRestore}
+            >
+              <ArchiveRestore className="size-4" />
+            </IconButton>
+          )}
+          {workspaceCanWrite &&
+          task.permissions.canArchive &&
+          !task.archivedAt ? (
             <IconButton
               label={`Archive ${task.title}`}
               danger

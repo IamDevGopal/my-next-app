@@ -1,7 +1,13 @@
 "use client";
 
+import {
+  DataTable,
+  DataTableCell,
+  DataTableRow,
+} from "@/components/ui/data-table";
 import { useEffect, useRef, useState } from "react";
 import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
+import { useWorkspace } from "@/features/workspaces/providers/workspace-provider";
 import {
   getBrowserPushPublicKey,
   getNotificationPreferences,
@@ -72,11 +78,12 @@ async function waitForWorker(): Promise<ServiceWorkerRegistration> {
 
 export function NotificationSettings({
   accessToken,
-  onBack,
+  compact = false,
 }: {
   accessToken: string;
-  onBack: () => void;
+  compact?: boolean;
 }) {
+  const workspace = useWorkspace();
   const mounted = useRef(true);
   const mutation = useRef(false);
   const reads = useRef(0);
@@ -238,7 +245,7 @@ export function NotificationSettings({
       if (result !== "granted") {
         setError(
           result === "denied"
-            ? "Browser permission blocked hai. Browser settings me TaskFlow notifications allow karein."
+            ? "Browser permission blocked hai. Browser settings me Cohespace notifications allow karein."
             : "Browser permission allow kiye bina push enable nahi ho sakta.",
         );
         return;
@@ -431,22 +438,32 @@ export function NotificationSettings({
     );
 
   return (
-    <section aria-label="Notification settings" className="p-4">
-      <div className="mb-4 flex items-center gap-3">
-        <button
-          aria-label="Back to notifications"
-          className="rounded-md border border-border px-2.5 py-1.5 text-sm font-semibold text-slate-700 hover:bg-surface-muted"
-          onClick={onBack}
-          type="button"
-        >
-          Back
-        </button>
-        <h3 className="text-sm font-semibold text-foreground">
-          Notification settings
-        </h3>
+    <section
+      aria-label="Notification settings"
+      className={compact ? "p-4" : "p-4 sm:p-7"}
+    >
+      <div className="mb-4 rounded-ui border border-border bg-primary-soft/50 p-3">
+        <p className="text-xs font-medium text-muted">
+          Notification preferences for
+        </p>
+        <p className="mt-1 break-words text-sm font-semibold text-foreground">
+          {workspace.name}
+        </p>
+        <p className="mt-1 text-xs leading-5 text-muted">
+          Delivery preferences apply to this workspace. Browser push devices
+          belong to your account.
+        </p>
       </div>
+      <h2 className="mb-4 text-base font-semibold text-foreground">
+        Delivery preferences
+      </h2>
+      {isLoading ? (
+        <p role="status" className="mb-4 text-sm text-muted">
+          Loading notification settings…
+        </p>
+      ) : null}
 
-      <div className="mb-5 rounded-lg border border-border bg-surface-muted p-3">
+      <div className="mb-5 rounded-ui border border-border bg-surface-muted p-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-slate-900">
@@ -459,7 +476,7 @@ export function NotificationSettings({
             </p>
           </div>
           <button
-            className="rounded-md bg-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+            className="rounded-ui bg-slate-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
             disabled={
               !isSupported ||
               isChangingPush ||
@@ -486,7 +503,7 @@ export function NotificationSettings({
 
       {error ? (
         <p
-          className="mb-3 rounded-md bg-rose-50 p-3 text-xs text-rose-800"
+          className="mb-3 rounded-ui bg-rose-50 p-3 text-xs text-rose-800"
           role="alert"
         >
           {error}{" "}
@@ -502,7 +519,7 @@ export function NotificationSettings({
       ) : null}
       {message ? (
         <p
-          className="mb-3 rounded-md bg-primary-soft p-3 text-xs text-emerald-800"
+          className="mb-3 rounded-ui bg-primary-soft p-3 text-xs text-emerald-800"
           role="status"
         >
           {message}
@@ -514,7 +531,7 @@ export function NotificationSettings({
           {subscriptions.map((device) => (
             <li
               key={device.id}
-              className="rounded-md border border-border p-2 text-xs"
+              className="rounded-ui border border-border p-2 text-xs"
             >
               <p className="break-words text-muted">
                 {device.endpoint === currentEndpoint
@@ -539,60 +556,49 @@ export function NotificationSettings({
         </ul>
       ) : null}
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[430px] border-collapse text-left text-xs">
-          <thead>
-            <tr className="border-b border-border text-muted">
-              <th className="py-2 pr-3 font-semibold">Notification type</th>
-              {channelLabels.map((channel) => (
-                <th
-                  className="px-2 py-2 text-center font-semibold"
-                  key={channel.key}
-                >
-                  {channel.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {preferences.map((preference) => (
-              <tr className="border-b border-slate-100" key={preference.type}>
-                <th className="py-2 pr-3 font-medium text-slate-700">
-                  {preference.type.replaceAll("_", " ").toLowerCase()}
-                </th>
-                {channelLabels.map((channel) => {
-                  const key = `${preference.type}:${channel.key}`;
-                  return (
-                    <td className="px-2 py-2 text-center" key={channel.key}>
-                      <input
-                        aria-label={`${preference.type} ${channel.label}`}
-                        checked={preference[channel.key]}
-                        disabled={
-                          isLoading ||
-                          savingPreference !== null ||
-                          isChangingPush ||
-                          !preferencesReliable
-                        }
-                        onChange={(event) =>
-                          void savePreference(
-                            preference.type,
-                            channel.key,
-                            event.target.checked,
-                          )
-                        }
-                        type="checkbox"
-                      />
-                      {savingPreference === key ? (
-                        <span className="sr-only">Saving</span>
-                      ) : null}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        label="Notification delivery preferences"
+        columns={[
+          "Notification type",
+          ...channelLabels.map((channel) => channel.label),
+        ]}
+      >
+        {preferences.map((preference) => (
+          <DataTableRow key={preference.type}>
+            <DataTableCell label="Notification type" primary>
+              {preference.type.replaceAll("_", " ").toLowerCase()}
+            </DataTableCell>
+            {channelLabels.map((channel) => {
+              const key = `${preference.type}:${channel.key}`;
+              return (
+                <DataTableCell label={channel.label} key={channel.key}>
+                  <input
+                    aria-label={`${preference.type} ${channel.label}`}
+                    checked={preference[channel.key]}
+                    disabled={
+                      isLoading ||
+                      savingPreference !== null ||
+                      isChangingPush ||
+                      !preferencesReliable
+                    }
+                    onChange={(event) =>
+                      void savePreference(
+                        preference.type,
+                        channel.key,
+                        event.target.checked,
+                      )
+                    }
+                    type="checkbox"
+                  />
+                  {savingPreference === key ? (
+                    <span className="sr-only">Saving</span>
+                  ) : null}
+                </DataTableCell>
+              );
+            })}
+          </DataTableRow>
+        ))}
+      </DataTable>
     </section>
   );
 }

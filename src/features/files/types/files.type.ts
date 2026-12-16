@@ -16,9 +16,7 @@ export interface FileSourceInfo {
 
 export interface FileListResponse {
   files: FileRecord[];
-  total: number;
-  page: number;
-  limit: number;
+  pageInfo: { nextCursor: string | null; hasNextPage: boolean };
 }
 
 export interface FileUploadResponse {

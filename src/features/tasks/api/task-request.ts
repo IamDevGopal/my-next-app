@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/http/api-client";
+import { workspaceApiRequest as apiRequest } from "@/features/workspaces/api/workspace-request";
 
 interface TaskRequestOptions extends Omit<RequestInit, "body"> {
   accessToken: string;

@@ -1,6 +1,13 @@
 "use client";
 
-import { Loader2, MessageSquarePlus, SendHorizonal } from "lucide-react";
+import { IconButton } from "@/components/ui/icon-button";
+
+import {
+  RefreshCcw,
+  Loader2,
+  MessageSquarePlus,
+  SendHorizonal,
+} from "lucide-react";
 import { useState } from "react";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 import { isUncertainWrite } from "@/lib/http/request-deadline";
@@ -57,7 +64,7 @@ export function CommentForm({
         <textarea
           aria-label={isEditing ? "Edit comment" : placeholder}
           maxLength={10000}
-          className="min-h-20 w-full resize-y rounded-lg border border-border bg-surface px-3 py-2.5 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100 disabled:bg-surface-muted disabled:text-slate-400"
+          className="min-h-20 w-full resize-y rounded-ui border border-border bg-surface px-3 py-2.5 pr-10 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-3 focus:ring-indigo-100 disabled:bg-surface-muted disabled:text-slate-400"
           disabled={isSubmitting}
           onChange={(event) => setBody(event.target.value)}
           placeholder={placeholder}
@@ -74,10 +81,10 @@ export function CommentForm({
         </p>
       ) : null}
       {outcomeUnknown ? (
-        <button
+        <IconButton
+          label="Refresh discussion before retrying"
           type="button"
           disabled={isSubmitting}
-          className="text-left text-sm text-emerald-800 underline"
           onClick={async () => {
             if (!onReconcile) {
               window.location.reload();
@@ -97,14 +104,14 @@ export function CommentForm({
             }
           }}
         >
-          Refresh discussion before retrying
-        </button>
+          <RefreshCcw aria-hidden="true" className="size-4" />
+        </IconButton>
       ) : null}
 
       <div className="flex items-center justify-end gap-2">
         {onCancel ? (
           <button
-            className="inline-flex h-8 items-center justify-center rounded-md border border-border bg-surface px-3 text-xs font-semibold text-slate-700 transition hover:bg-surface-muted disabled:opacity-70"
+            className="inline-flex h-8 items-center justify-center rounded-ui border border-border bg-surface px-3 text-xs font-semibold text-slate-700 transition hover:bg-surface-muted disabled:opacity-70"
             disabled={isSubmitting}
             onClick={onCancel}
             type="button"
@@ -113,7 +120,7 @@ export function CommentForm({
           </button>
         ) : null}
         <button
-          className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-xs font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
+          className="inline-flex h-8 items-center justify-center gap-1.5 rounded-ui bg-primary px-3 text-xs font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
           disabled={isSubmitting || outcomeUnknown || !body.trim()}
           type="submit"
         >

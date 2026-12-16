@@ -1,5 +1,9 @@
 "use client";
 
+import { RefreshCcw } from "lucide-react";
+
+import { IconButton } from "@/components/ui/icon-button";
+
 import { useCallback, useEffect, useState } from "react";
 import {
   createTaskComment,
@@ -111,14 +115,14 @@ export function CommentThread({
       ) : null}
       <div className="ml-4 space-y-3 border-l border-border pl-3">
         {replies.comments.length ? (
-          <button
+          <IconButton
+            label="Refresh replies"
             type="button"
             disabled={replies.loading}
-            className="text-xs text-emerald-800 underline"
             onClick={() => void replies.load()}
           >
-            Refresh replies
-          </button>
+            <RefreshCcw aria-hidden="true" className="size-4" />
+          </IconButton>
         ) : null}
         {replies.comments.map((reply) => (
           <CommentItem
@@ -143,7 +147,7 @@ export function CommentThread({
           <button
             type="button"
             disabled={replies.loading}
-            className="text-sm text-emerald-800 underline"
+            className="text-sm text-primary underline"
             onClick={() => void replies.load(replies.pageInfo.nextCursor)}
           >
             {replies.loading ? "Loading replies..." : "Load older replies"}

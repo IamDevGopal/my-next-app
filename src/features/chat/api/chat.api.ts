@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/http/api-client";
+import { workspaceApiRequest as apiRequest } from "@/features/workspaces/api/workspace-request";
 import type {
   BlockedUsersResponseData,
   ChatRequestResponseData,
@@ -103,11 +103,12 @@ export function sendDirectMessage(
   accessToken: string,
   chatId: string,
   body: string,
+  replyToId?: string,
 ) {
   return apiRequest<MessageResponseData>(`/direct-chats/${chatId}/messages`, {
     method: "POST",
     accessToken,
-    body: { body },
+    body: { body, replyToId },
   });
 }
 
@@ -163,21 +164,21 @@ export function uploadChatAttachment(
 }
 
 export function blockUser(accessToken: string, userId: string) {
-  return apiRequest<UserBlockResponseData>(`/users/${userId}/block`, {
+  return apiRequest<UserBlockResponseData>(`/user-blocks/${userId}`, {
     method: "POST",
     accessToken,
   });
 }
 
 export function unblockUser(accessToken: string, userId: string) {
-  return apiRequest<UserBlockResponseData>(`/users/${userId}/block`, {
+  return apiRequest<UserBlockResponseData>(`/user-blocks/${userId}`, {
     method: "DELETE",
     accessToken,
   });
 }
 
 export function listBlockedUsers(accessToken: string, signal?: AbortSignal) {
-  return apiRequest<BlockedUsersResponseData>("/users/blocks", {
+  return apiRequest<BlockedUsersResponseData>("/user-blocks", {
     method: "GET",
     accessToken,
     signal,

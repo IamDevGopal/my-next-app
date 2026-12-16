@@ -29,8 +29,8 @@ export function TaskMetaBlock({
   value: string;
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-md bg-surface-muted px-3 py-2.5">
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary [&>svg]:size-5">
+    <div className="flex min-w-0 items-center gap-3 rounded-ui bg-surface-muted px-3 py-2.5">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-ui bg-primary-soft text-primary [&>svg]:size-5">
         {avatar ?? icon}
       </div>
       <div className="min-w-0">
@@ -62,7 +62,7 @@ export function TaskStatusBadge({ status }: { status: TaskStatus }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold ${styles[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded-ui px-2 py-1 text-xs font-semibold ${styles[status]}`}
     >
       <Icon aria-hidden="true" className="size-4 shrink-0" />
       {formatEnum(status)}
@@ -81,7 +81,7 @@ export function TaskPriorityBadge({ priority }: { priority: TaskPriority }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold ${styles[priority]}`}
+      className={`inline-flex items-center gap-1.5 rounded-ui px-2 py-1 text-xs font-semibold ${styles[priority]}`}
     >
       <Icon aria-hidden="true" className="size-4 shrink-0" />
       {formatEnum(priority)}
@@ -91,7 +91,7 @@ export function TaskPriorityBadge({ priority }: { priority: TaskPriority }) {
 
 export function ArchivedBadge() {
   return (
-    <span className="inline-flex items-center gap-1 rounded-md bg-slate-200 px-2 py-1 text-xs font-semibold text-slate-700">
+    <span className="inline-flex items-center gap-1 rounded-ui bg-slate-200 px-2 py-1 text-xs font-semibold text-slate-700">
       <Archive aria-hidden="true" className="size-4" />
       Archived
     </span>
@@ -106,7 +106,7 @@ export function TaskAssigneeChip({
   const user = assignment.assigneeUser;
 
   return (
-    <div className="inline-flex min-w-0 items-center gap-2 rounded-md bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+    <div className="inline-flex min-w-0 items-center gap-2 rounded-ui bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700">
       {user ? (
         <UserAvatar avatarUrl={user.avatarUrl} name={user.name} size="sm" />
       ) : (

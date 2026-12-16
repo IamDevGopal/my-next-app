@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirmation-provider";
 
 import { useEffect, useState } from "react";
 import { getErrorMessage } from "@/lib/http/get-error-message";
@@ -24,10 +25,10 @@ export function CommentAttachments({
   commentId: string;
   canAttach: boolean;
 }) {
+  const confirm = useConfirm();
   const [links, setLinks] = useState(attachments);
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
-  const [confirmId, setConfirmId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     setLinks(attachments);
@@ -50,12 +51,15 @@ export function CommentAttachments({
   }
 
   async function remove(link: CommentAttachmentData) {
+    if (
+      !(await confirm("Remove this comment attachment? This cannot be undone."))
+    )
+      return;
     setBusy(link.id);
     setError(null);
     try {
       await deleteCommentAttachment(accessToken, taskId, commentId, link.id);
       setLinks((current) => current.filter((row) => row.id !== link.id));
-      setConfirmId(null);
     } catch (cause) {
       setError(getErrorMessage(cause));
     } finally {
@@ -73,12 +77,12 @@ export function CommentAttachments({
       {links.map((link) => (
         <div
           key={link.id}
-          className="flex flex-wrap items-center gap-2 rounded border border-border px-3 py-2 text-sm"
+          className="flex flex-wrap items-center gap-2 rounded-ui border border-border px-3 py-2 text-sm"
         >
           <button
             type="button"
             disabled={busy !== null}
-            className="min-w-0 flex-1 break-all text-left text-emerald-800 underline"
+            className="min-w-0 flex-1 break-all text-left text-primary underline"
             onClick={() => void download(link)}
           >
             {link.file.originalName}{" "}
@@ -87,41 +91,21 @@ export function CommentAttachments({
             </span>
           </button>
           {canAttach ? (
-            confirmId === link.id ? (
-              <>
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={() => void remove(link)}
-                  className="text-rose-700"
-                >
-                  Confirm removal
-                </button>
-                <button
-                  type="button"
-                  disabled={busy !== null}
-                  onClick={() => setConfirmId(null)}
-                >
-                  Cancel
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                disabled={busy !== null}
-                onClick={() => setConfirmId(link.id)}
-                className="text-rose-700"
-              >
-                Remove
-              </button>
-            )
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={() => void remove(link)}
+              className="text-danger"
+            >
+              Remove
+            </button>
           ) : null}
         </div>
       ))}
       {canAttach && links.length < 20 ? (
         <button
           type="button"
-          className="text-xs font-medium text-emerald-800 underline"
+          className="text-xs font-medium text-primary underline"
           onClick={() => setUploading((value) => !value)}
         >
           {uploading ? "Close upload" : "Attach a file"}

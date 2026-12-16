@@ -19,24 +19,24 @@ export default function Error({
         We hit an unexpected error
       </h1>
       <p className="mt-2 max-w-md text-sm leading-6 text-muted">
-        Please try again, or return to the TaskFlow home page.
+        Please try again, or return to the Cohespace home page.
       </p>
       {error.digest ? (
         <p className="mt-2 text-xs text-slate-600">Reference: {error.digest}</p>
       ) : null}
       <div className="mt-6 flex items-center gap-3">
         <button
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover"
+          className="rounded-ui bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover"
           onClick={() => reset()}
           type="button"
         >
           Try again
         </button>
         <Link
-          className="rounded-md border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white"
+          className="rounded-ui border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-white"
           href="/"
         >
-          Back to TaskFlow
+          Back to Cohespace
         </Link>
       </div>
     </main>

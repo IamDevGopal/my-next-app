@@ -35,6 +35,7 @@ export interface TeamMemberData {
 export interface TeamSummaryData {
   id: string;
   ownerId: string;
+  owner?: PublicUserData;
   name: string;
   slug: string;
   description: string | null;

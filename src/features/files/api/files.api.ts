@@ -1,15 +1,23 @@
-import { apiRequest } from "@/lib/http/api-client";
+import { workspaceApiRequest as apiRequest } from "@/features/workspaces/api/workspace-request";
 import type { FileListResponse, FileRecord } from "../types/files.type";
 
 export function listFiles(
   accessToken: string,
-  params: { page?: number; limit?: number } = {},
+  params: {
+    cursor?: string;
+    limit?: number;
+    q?: string;
+    category?: string;
+    sortBy?: string;
+    sortOrder?: string;
+  } = {},
   signal?: AbortSignal,
 ) {
   const searchParams = new URLSearchParams();
 
-  if (params.page) searchParams.set("page", String(params.page));
-  if (params.limit) searchParams.set("limit", String(params.limit));
+  for (const [key, value] of Object.entries(params))
+    if (value !== undefined && value !== "")
+      searchParams.set(key, String(value));
 
   const query = searchParams.toString();
 

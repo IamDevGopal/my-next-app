@@ -8,9 +8,15 @@ const PresenceContext = createContext<((userId: string) => boolean) | null>(
   null,
 );
 
-export function PresenceProvider({ children }: { children: ReactNode }) {
+export function PresenceProvider({
+  children,
+  workspaceId,
+}: {
+  children: ReactNode;
+  workspaceId: string;
+}) {
   const { accessToken } = useSession();
-  const { isUserOnline } = usePresenceSocket({ accessToken });
+  const { isUserOnline } = usePresenceSocket({ accessToken, workspaceId });
   return (
     <PresenceContext.Provider value={isUserOnline}>
       {children}

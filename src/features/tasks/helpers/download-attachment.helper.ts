@@ -1,4 +1,4 @@
-import { downloadApiBlob } from "@/lib/http/api-blob-client";
+import { downloadWorkspaceBlob as downloadApiBlob } from "@/features/workspaces/api/workspace-request";
 
 export async function downloadAttachment(
   path: string,

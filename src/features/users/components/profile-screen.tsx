@@ -30,12 +30,12 @@ export function ProfileScreen() {
     <div className="min-w-0 space-y-6">
       <WorkspaceIntro
         artwork="profile"
-        eyebrow="Personal account"
+        eyebrow="Account profile"
         title="Your professional profile"
         description="Put a face to your work. Keep your details up to date so your teammates can get to know you."
       >
         <span
-          className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium ${user.isEmailVerified ? "border-emerald-200 bg-white/80 text-primary" : "border-amber-200 bg-amber-50 text-amber-800"}`}
+          className={`inline-flex items-center gap-2 rounded-ui border px-3 py-2 text-xs font-medium ${user.isEmailVerified ? "border-emerald-200 bg-white/80 text-primary" : "border-amber-200 bg-amber-50 text-amber-800"}`}
         >
           {user.isEmailVerified ? (
             <BadgeCheck aria-hidden="true" className="size-5" />
@@ -49,7 +49,7 @@ export function ProfileScreen() {
       <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <section className="workspace-panel min-w-0">
           <header className="flex items-center gap-3 border-b border-border px-5 py-5 sm:px-7">
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-ui bg-primary-soft text-primary">
               <UserRound aria-hidden="true" className="size-5" />
             </span>
             <div className="min-w-0">
@@ -146,7 +146,7 @@ export function ProfileScreen() {
             </dl>
             <Link
               href="/dashboard/settings/security"
-              className="mt-4 flex min-h-11 items-center gap-2 rounded-lg bg-primary-soft px-3 py-2 text-xs font-semibold text-primary hover:bg-emerald-100"
+              className="mt-4 flex min-h-11 items-center gap-2 rounded-ui bg-primary-soft px-3 py-2 text-xs font-semibold text-primary hover:bg-emerald-100"
             >
               <KeyRound aria-hidden="true" className="size-5 shrink-0" />
               <span className="min-w-0 flex-1">
@@ -190,7 +190,7 @@ function InfoRow({
 }) {
   return (
     <div className="flex min-w-0 items-start gap-3 py-3 first:pt-0 last:pb-0">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-primary">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-ui bg-surface-muted text-primary">
         <Icon aria-hidden="true" className="size-4" />
       </span>
       <div className="min-w-0 flex-1">

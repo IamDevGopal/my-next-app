@@ -36,7 +36,7 @@ export function TaskCommentsDialog({
 
   return (
     <TaskDialogShell label="Task comments" onClose={handleClose}>
-      <section className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-lg bg-surface shadow-xl">
+      <section className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-ui bg-surface shadow-xl">
         <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-4 sm:px-5">
           <div className="min-w-0">
             <h3 className="text-lg font-semibold text-foreground">
@@ -45,9 +45,9 @@ export function TaskCommentsDialog({
             <p className="mt-1 truncate text-sm text-muted">{task.title}</p>
           </div>
           <button
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-border text-muted transition hover:bg-surface-muted"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-ui border border-border text-muted transition hover:bg-surface-muted"
             onClick={handleClose}
-            title="Close"
+            data-tooltip="Close"
             type="button"
           >
             <X className="size-4" />
@@ -95,7 +95,7 @@ export function TaskAttachmentsDialog({
 
   return (
     <TaskDialogShell label="Task attachments" onClose={handleClose}>
-      <section className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-lg bg-surface shadow-xl">
+      <section className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-ui bg-surface shadow-xl">
         <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-4 sm:px-5">
           <div className="min-w-0">
             <h3 className="text-lg font-semibold text-foreground">
@@ -104,9 +104,9 @@ export function TaskAttachmentsDialog({
             <p className="mt-1 truncate text-sm text-muted">{task.title}</p>
           </div>
           <button
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-border text-muted transition hover:bg-surface-muted"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-ui border border-border text-muted transition hover:bg-surface-muted"
             onClick={handleClose}
-            title="Close"
+            data-tooltip="Close"
             type="button"
           >
             <X className="size-4" />

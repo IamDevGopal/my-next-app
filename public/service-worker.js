@@ -5,12 +5,12 @@ self.addEventListener("push", (event) => {
   } catch {
     payload = { body: event.data?.text() ?? "" };
   }
-  if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) payload = {};
+  if (!payload || typeof payload !== "object" || payload.version !== 2) return;
 
   const title =
     typeof payload.title === "string" && payload.title.trim()
       ? payload.title.slice(0, 100)
-      : "TaskFlow notification";
+      : "Cohespace notification";
   const options = {
     body: typeof payload.body === "string" ? payload.body.slice(0, 180) : "",
     tag: typeof payload.tag === "string" ? payload.tag.slice(0, 32) : undefined,
@@ -31,6 +31,9 @@ self.addEventListener("notificationclick", (event) => {
           const candidate = new URL(requestedUrl, self.location.origin);
           if (
             candidate.origin === self.location.origin &&
+            /^\/dashboard\/workspaces\/[a-f0-9-]{36}(?:\/|$)/i.test(
+              candidate.pathname,
+            ) &&
             ["https:", "http:"].includes(candidate.protocol) &&
             !candidate.username &&
             !candidate.password

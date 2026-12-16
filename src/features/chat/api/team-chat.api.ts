@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/http/api-client";
+import { workspaceApiRequest as apiRequest } from "@/features/workspaces/api/workspace-request";
 import type {
   MarkReadData,
   TeamChatMessageResponseData,
@@ -43,13 +43,14 @@ export function sendTeamChatMessage(
   accessToken: string,
   teamId: string,
   body: string,
+  replyToId?: string,
 ) {
   return apiRequest<TeamChatMessageResponseData>(
     `/teams/${teamId}/chat/messages`,
     {
       method: "POST",
       accessToken,
-      body: { body },
+      body: { body, replyToId },
     },
   );
 }

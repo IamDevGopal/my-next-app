@@ -1,4 +1,9 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirmation-provider";
+
+import { RefreshCcw } from "lucide-react";
+
+import { IconButton } from "@/components/ui/icon-button";
 
 import { Select } from "@/components/ui/select";
 
@@ -43,6 +48,7 @@ export function TaskResourcesPanel({
   task: TaskData;
   onUpdated: () => void | Promise<void>;
 }) {
+  const confirm = useConfirm();
   const [tab, setTab] = useState<ResourceTab>("checklists");
   const [watching, setWatching] = useState(false);
   const [checklists, setChecklists] = useState<TaskChecklist[]>([]);
@@ -177,6 +183,19 @@ export function TaskResourcesPanel({
     action: () => Promise<unknown>,
   ): Promise<boolean> {
     if (busy || loading || !loaded) return false;
+    if (
+      /^(delete-|remove-label-|revoke-)/.test(key) &&
+      !(await confirm({
+        title: "Confirm removal",
+        description: key.startsWith("revoke-")
+          ? "Revoke this person's shared access to the task?"
+          : key.startsWith("remove-label-")
+            ? "Remove this label from the task?"
+            : "Delete this item? Its associated checklist items or label links will also be removed. This cannot be undone.",
+        confirmLabel: "Remove",
+      }))
+    )
+      return false;
     setBusy(key);
     setMessage(null);
     try {
@@ -291,7 +310,7 @@ export function TaskResourcesPanel({
             disabled={busy !== null}
             className={
               buttonClass +
-              (tab === value ? " border-emerald-600 text-emerald-800" : "")
+              (tab === value ? " border-primary text-primary" : "")
             }
             onKeyDown={moveTab}
             onClick={() => setTab(value)}
@@ -301,19 +320,19 @@ export function TaskResourcesPanel({
               : value[0].toUpperCase() + value.slice(1)}
           </button>
         ))}
-        <button
-          className={buttonClass}
+        <IconButton
+          label="Refresh task resources"
           type="button"
           disabled={busy !== null || loading}
           onClick={() => void reload()}
         >
-          Refresh
-        </button>
+          <RefreshCcw aria-hidden="true" className="size-4" />
+        </IconButton>
       </div>
       {message ? (
         <p
           role="alert"
-          className="rounded-md bg-rose-50 p-3 text-sm text-rose-800"
+          className="rounded-ui bg-rose-50 p-3 text-sm text-rose-800"
         >
           {message}
         </p>
@@ -355,7 +374,7 @@ export function TaskResourcesPanel({
             {checklists.map((checklist) => (
               <section
                 key={checklist.id}
-                className="space-y-3 rounded-lg border border-border p-4"
+                className="space-y-3 rounded-ui border border-border p-4"
                 aria-label={checklist.title}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -427,7 +446,7 @@ export function TaskResourcesPanel({
                   {checklist.items.map((item) => (
                     <li
                       key={item.id}
-                      className="rounded-md bg-surface-muted p-3"
+                      className="rounded-ui bg-surface-muted p-3"
                     >
                       <div className="flex flex-wrap items-center gap-3">
                         <input
@@ -548,7 +567,7 @@ export function TaskResourcesPanel({
               {labels.map((label) => (
                 <span
                   key={label.id}
-                  className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm"
+                  className="inline-flex items-center gap-2 rounded-ui border border-border px-3 py-2 text-sm"
                 >
                   <span
                     aria-hidden="true"
@@ -645,7 +664,7 @@ export function TaskResourcesPanel({
                     .map((label) => (
                       <li
                         key={label.id}
-                        className="rounded-md border border-border p-3"
+                        className="rounded-ui border border-border p-3"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-sm">{label.name}</span>
@@ -734,7 +753,7 @@ export function TaskResourcesPanel({
                 .map((person) => (
                   <li
                     key={person.id}
-                    className="flex items-center justify-between gap-2 rounded-md border border-border p-3"
+                    className="flex items-center justify-between gap-2 rounded-ui border border-border p-3"
                   >
                     <span className="text-sm">
                       {person.name}
@@ -763,7 +782,7 @@ export function TaskResourcesPanel({
               {shares.map((share) => (
                 <li
                   key={share.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface-muted p-3"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-ui bg-surface-muted p-3"
                 >
                   <span className="text-sm">{share.user.name}</span>
                   <ConfirmDelete

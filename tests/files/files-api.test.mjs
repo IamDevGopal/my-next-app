@@ -20,7 +20,8 @@ function loadFilesApi(apiRequest) {
     },
   }).outputText;
   const require = (specifier) => {
-    if (specifier === "@/lib/http/api-client") return { apiRequest };
+    if (specifier === "@/features/workspaces/api/workspace-request")
+      return { workspaceApiRequest: apiRequest };
     if (!specifier.startsWith(".")) return dependency(specifier);
     throw new Error(
       `Unexpected runtime import in Files API adapter: ${specifier}`,

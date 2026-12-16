@@ -246,7 +246,7 @@ export function ProfileForm({
         aria-label="Profile photo"
       >
         <div className="mb-5 flex items-start gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-ui bg-primary-soft text-primary">
             <Camera aria-hidden="true" className="size-5" />
           </span>
           <div className="min-w-0">
@@ -418,7 +418,7 @@ export function ProfileForm({
             </div>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-b-2xl border-t border-border bg-surface-muted/40 px-5 py-4 sm:px-7">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-b-ui border-t border-border bg-surface-muted/40 px-5 py-4 sm:px-7">
             <p
               className="flex min-w-0 items-center gap-2 text-xs font-medium text-muted"
               role="status"
@@ -478,7 +478,7 @@ function ProfileSection({
     <fieldset className="min-w-0 border-0 py-6">
       <legend className="float-left mb-5 w-full p-0">
         <span className="flex items-start gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-primary">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-ui bg-surface-muted text-primary">
             <Icon aria-hidden="true" className="size-5" />
           </span>
           <span className="min-w-0">

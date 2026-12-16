@@ -51,7 +51,7 @@ export function WorkspaceTabs({
             ) : null}
             {item.label}
             {item.count !== undefined && item.count > 0 ? (
-              <span className="rounded-md bg-surface-muted px-1.5 py-0.5 text-xs tabular-nums">
+              <span className="rounded-ui bg-surface-muted px-1.5 py-0.5 text-xs tabular-nums">
                 {item.count}
               </span>
             ) : null}

@@ -28,6 +28,8 @@ export interface LoginData {
     email: string;
     name: string;
     role: UserRole;
+    accountKind: "PERSONAL" | "COMPANY_MANAGED";
+    companyId: string | null;
   };
 }
 
@@ -65,4 +67,5 @@ export interface SessionData {
 
 export interface SessionsListData {
   sessions: SessionData[];
+  pageInfo: { nextCursor: string | null; hasNextPage: boolean };
 }

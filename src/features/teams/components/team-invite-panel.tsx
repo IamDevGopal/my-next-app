@@ -1,13 +1,31 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirmation-provider";
+import { IconButton } from "@/components/ui/icon-button";
+import {
+  hasTableFilters,
+  defaultTableQuery,
+  TableToolbar,
+  TablePagination,
+} from "@/components/ui/table-controls";
+import { EmptyState } from "@/components/ui/empty-state";
 
-import { Loader2, Search, UserPlus, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useWorkspace } from "@/features/workspaces/providers/workspace-provider";
+import { useCursorList } from "@/lib/hooks/use-cursor-list";
+import {
+  listTeamInvites,
+  createTeamInvite,
+  revokeTeamInvite,
+} from "../api/teams.api";
+
+import { SearchButton } from "@/components/ui/search-button";
+
+import { Loader2, UserPlus, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { searchUsers } from "@/features/users/api/users.api";
 import { UserAvatar } from "@/features/users/components/user-avatar";
 import type { PublicUserData } from "@/features/users/types/user.type";
 import { getErrorMessage } from "@/lib/http/get-error-message";
-import { createTeamInvite, revokeTeamInvite } from "../api/teams.api";
-import type { TeamInviteData } from "../types/team.type";
+
 import { TeamInvitesTable } from "./team-invites-table";
 import { RoleBadge } from "./role-badge";
 import { isInviteExpired } from "../helpers/team-display.helper";
@@ -17,9 +35,6 @@ export interface TeamInvitePanelProps {
   canInvite: boolean;
   canRevoke: boolean;
   currentTime: number;
-  invites: TeamInviteData[];
-  onInviteCreated: (invite: TeamInviteData) => void;
-  onInviteRevoked: (inviteId: string) => void;
   teamId: string;
 }
 
@@ -28,11 +43,40 @@ export function TeamInvitePanel({
   canInvite,
   canRevoke,
   currentTime,
-  invites,
-  onInviteCreated,
-  onInviteRevoked,
   teamId,
 }: TeamInvitePanelProps) {
+  const confirm = useConfirm();
+  const workspace = useWorkspace();
+  const [tableQuery, setTableQuery] = useState({
+    ...defaultTableQuery,
+    filters: { status: "PENDING" },
+  } as import("@/components/ui/table-controls").TableQuery);
+  const list = useCursorList(
+    JSON.stringify([accessToken, workspace.id, teamId, tableQuery]),
+    async (cursor, signal) => {
+      const response = await listTeamInvites(
+        accessToken,
+        teamId,
+        {
+          cursor,
+          limit: tableQuery.limit,
+          q: tableQuery.q || undefined,
+          sortOrder: tableQuery.sortOrder,
+          status: (tableQuery.filters.status || undefined) as
+            | import("../types/team.type").InviteStatus
+            | undefined,
+        },
+        signal,
+      );
+      return {
+        items: response.data.invites,
+        nextCursor: response.data.pageInfo.nextCursor,
+      };
+    },
+    (item) => item.id,
+  );
+  const invites = list.items;
+
   const [query, setQuery] = useState("");
   const [users, setUsers] = useState<PublicUserData[]>([]);
   const [selectedUser, setSelectedUser] = useState<PublicUserData | null>(null);
@@ -102,11 +146,11 @@ export function TeamInvitePanel({
     setMessage(null);
 
     try {
-      const response = await createTeamInvite(accessToken, teamId, {
+      await createTeamInvite(accessToken, teamId, {
         inviteeUserId: selectedUser.id,
         role: "VIEWER",
       });
-      onInviteCreated(response.data.invite);
+      await list.reload();
       setSelectedUser(null);
       setUsers([]);
       setQuery("");
@@ -126,7 +170,7 @@ export function TeamInvitePanel({
       return;
     }
 
-    const confirmed = window.confirm(
+    const confirmed = await confirm(
       "Revoke this invite? The invited user will no longer be able to accept it.",
     );
 
@@ -138,7 +182,7 @@ export function TeamInvitePanel({
 
     try {
       await revokeTeamInvite(accessToken, teamId, inviteId);
-      onInviteRevoked(inviteId);
+      await list.reload();
     } catch (error) {
       setMessage(getErrorMessage(error));
     } finally {
@@ -146,52 +190,44 @@ export function TeamInvitePanel({
     }
   }
 
-  const expiredInvites = useMemo(
-    () => invites.filter((invite) => isInviteExpired(invite, currentTime)),
-    [currentTime, invites],
-  );
-  const pendingInvites = useMemo(
-    () =>
-      invites.filter(
-        (invite) =>
-          invite.status === "PENDING" && !isInviteExpired(invite, currentTime),
-      ),
-    [currentTime, invites],
-  );
-
   return (
-    <section className="min-w-0 rounded-lg border border-border p-3 sm:p-4">
+    <section className="min-w-0 space-y-3 rounded-ui border border-border p-3 sm:p-4">
+      {list.error && (
+        <p role="alert" className="text-sm text-danger">
+          {list.error}
+        </p>
+      )}
+      {list.loading && !list.items.length && (
+        <p role="status" className="text-sm text-muted">
+          Loading records…
+        </p>
+      )}
+
       <div className="flex items-center justify-between">
         <h3 className="text-base font-semibold text-foreground">Invites</h3>
         <UserPlus className="size-5 text-slate-400" />
       </div>
 
       {canInvite ? (
-        <div className="mt-4 rounded-md bg-surface-muted p-3">
+        <div className="mt-4 rounded-ui bg-surface-muted p-3">
           <form className="flex gap-2" onSubmit={handleSearch}>
             <input
-              className="h-10 min-w-0 flex-1 rounded-md border border-border bg-surface px-3 text-sm outline-none focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100"
+              className="workspace-field search-field min-w-0 flex-1"
               maxLength={80}
               onChange={(event) => {
                 searchControllerRef.current?.abort();
                 setQuery(event.target.value);
               }}
+              aria-label="Search people to invite"
               placeholder="Search by name or username"
               value={query}
             />
-            <button
-              className="inline-flex size-10 items-center justify-center rounded-md bg-slate-950 text-white disabled:opacity-70"
-              disabled={isBusy}
-              type="submit"
-              title="Search"
-            >
-              <Search className="size-4" />
-            </button>
+            <SearchButton label="Search people to invite" loading={isBusy} />
           </form>
           <div className="mt-3 space-y-2">
             {users.map((user) => (
               <button
-                className={`flex w-full min-w-0 items-center gap-2 rounded-md border p-2 text-left ${
+                className={`flex w-full min-w-0 items-center gap-2 rounded-ui border p-2 text-left ${
                   selectedUser?.id === user.id
                     ? "border-emerald-300 bg-primary-soft"
                     : "border-border bg-surface"
@@ -216,7 +252,7 @@ export function TeamInvitePanel({
               <RoleBadge role="VIEWER" size="md" />
             </div>
             <button
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-70"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-ui bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-70"
               disabled={isBusy}
               onClick={() => void handleInvite()}
               type="button"
@@ -236,66 +272,86 @@ export function TeamInvitePanel({
           Only the team owner can revoke pending invites.
         </p>
       ) : null}
+      <TableToolbar
+        onRefresh={() => void list.reload()}
+        refreshing={list.loading}
+        label="Invitations"
+        value={tableQuery}
+        onChange={setTableQuery}
+        sorts={[{ value: "createdAt", label: "Created" }]}
+        filters={[
+          {
+            key: "status",
+            label: "Status",
+            options: [
+              { value: "PENDING", label: "Pending" },
+              { value: "EXPIRED", label: "Expired" },
+              { value: "ACCEPTED", label: "Accepted" },
+              { value: "REJECTED", label: "Rejected" },
+              { value: "REVOKED", label: "Revoked" },
+            ],
+          },
+        ]}
+      />
       <div className="mt-4">
         <TeamInvitesTable
-          label="Pending team invitations"
-          invites={pendingInvites}
+          label="Team invitations"
+          currentTime={currentTime}
+          sort={{
+            key: tableQuery.sortBy,
+            direction: tableQuery.sortOrder,
+            columns: { Timeline: "createdAt" },
+            onChange: (sortBy, sortOrder) =>
+              setTableQuery((value) => ({ ...value, sortBy, sortOrder })),
+          }}
+          invites={invites}
           renderActions={
             canRevoke
-              ? (invite) => (
-                  <button
-                    type="button"
-                    className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-rose-200 bg-surface px-3 text-xs font-semibold text-danger hover:bg-danger-surface disabled:opacity-60"
-                    disabled={
-                      revokingInviteId !== null ||
-                      isInviteExpired(invite, currentTime)
-                    }
-                    onClick={() => void handleRevoke(invite.id)}
-                    aria-label={`Revoke invite for ${invite.inviteeUser?.name ?? "invited user"}`}
-                  >
-                    {revokingInviteId === invite.id ? (
-                      <Loader2
-                        aria-hidden="true"
-                        className="size-4 animate-spin"
-                      />
-                    ) : (
-                      <X aria-hidden="true" className="size-4" />
-                    )}
-                    Revoke
-                  </button>
-                )
+              ? (invite) =>
+                  invite.status !== "PENDING" ? (
+                    <span className="text-xs text-muted">
+                      No actions available
+                    </span>
+                  ) : (
+                    <IconButton
+                      type="button"
+                      disabled={
+                        revokingInviteId !== null ||
+                        isInviteExpired(invite, currentTime)
+                      }
+                      onClick={() => void handleRevoke(invite.id)}
+                      label={`Revoke invite for ${invite.inviteeUser?.name ?? "invited user"}`}
+                    >
+                      {revokingInviteId === invite.id ? (
+                        <Loader2
+                          aria-hidden="true"
+                          className="size-4 animate-spin"
+                        />
+                      ) : (
+                        <X aria-hidden="true" className="size-4" />
+                      )}
+                    </IconButton>
+                  )
               : undefined
           }
         />
-        {pendingInvites.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border p-6 text-center">
-            <UserPlus
-              aria-hidden="true"
-              className="mx-auto size-8 text-slate-300"
-            />
-            <p className="mt-2 text-sm font-medium text-muted">
-              No pending invites
-            </p>
-            {canInvite ? (
-              <p className="mt-1 text-xs text-muted">
-                Search for a user above to send an invite.
-              </p>
-            ) : null}
-          </div>
+        {!list.loading && !list.error && invites.length === 0 ? (
+          <EmptyState
+            filtered={hasTableFilters(tableQuery)}
+            title="No invitations yet"
+            description="Invitations sent to join this team will appear here."
+          />
         ) : null}
       </div>
-      {expiredInvites.length > 0 ? (
-        <div className="mt-6">
-          <h4 className="mb-3 text-sm font-semibold text-muted">
-            Expired invites
-          </h4>
-          <TeamInvitesTable
-            label="Expired sent invitations"
-            invites={expiredInvites}
-            expired
-          />
-        </div>
-      ) : null}
+
+      <TablePagination
+        count={list.items.length}
+        hasMore={Boolean(list.nextCursor)}
+        loading={list.loading}
+        onRetry={() => void list.reload()}
+        onLoadMore={() => void list.more()}
+        error={list.error}
+      />
     </section>
   );
 }

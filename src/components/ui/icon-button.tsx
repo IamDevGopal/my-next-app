@@ -1,15 +1,10 @@
+"use client";
 import type { ComponentPropsWithRef } from "react";
 import { Button } from "./button";
-
 type IconButtonProps = Omit<
   ComponentPropsWithRef<"button">,
   "aria-label" | "title"
-> & {
-  label: string;
-  danger?: boolean;
-  inverse?: boolean;
-};
-
+> & { label: string; danger?: boolean; inverse?: boolean };
 export function IconButton({
   label,
   className = "",
@@ -22,9 +17,9 @@ export function IconButton({
       {...props}
       variant={inverse ? "inverse" : danger ? "danger" : "ghost"}
       aria-label={label}
-      title={label}
+      data-tooltip={label}
       className={
-        "size-10 px-0 " +
+        "size-9 min-h-9 px-0 " +
         (!danger && !inverse ? "bg-primary-soft/60 " : "") +
         className
       }

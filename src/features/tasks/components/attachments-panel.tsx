@@ -1,4 +1,6 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirmation-provider";
+import { EmptyState } from "@/components/ui/empty-state";
 
 import { Download, Loader2, Paperclip, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -28,6 +30,7 @@ export function AttachmentsPanel({
   permissions,
   onUpdated,
 }: AttachmentsPanelProps) {
+  const confirm = useConfirm();
   const [attachments, setAttachments] = useState<AttachmentData[]>([]);
   const [pageInfo, setPageInfo] = useState<PageInfoData | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
@@ -104,6 +107,8 @@ export function AttachmentsPanel({
   }, [accessToken, taskId, onUpdated]);
 
   async function handleDelete(attachmentId: string) {
+    if (!(await confirm("Remove this task attachment? This cannot be undone.")))
+      return;
     if (!canAttach || deleteLock.current) return;
     deleteLock.current = true;
     setDeletingId(attachmentId);
@@ -133,7 +138,7 @@ export function AttachmentsPanel({
   }
 
   return (
-    <section className="min-w-0 rounded-lg border border-border bg-surface">
+    <section className="min-w-0 rounded-ui border border-border bg-surface">
       <div className="border-b border-border px-4 py-3">
         <div className="flex items-center gap-2">
           <Paperclip className="size-4 text-muted" />
@@ -148,7 +153,7 @@ export function AttachmentsPanel({
 
       <div className="space-y-4 px-4 py-4">
         {message ? (
-          <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+          <div className="rounded-ui border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
             {message}
           </div>
         ) : null}
@@ -160,7 +165,7 @@ export function AttachmentsPanel({
             onUploaded={handleUploaded}
           />
         ) : (
-          <div className="rounded-lg border border-dashed border-border bg-surface-muted px-4 py-3 text-center">
+          <div className="rounded-ui border border-dashed border-border bg-surface-muted px-4 py-3 text-center">
             <Paperclip className="mx-auto size-5 text-slate-400" />
             <p className="mt-1 text-xs font-medium text-muted">
               {permissions.canRead
@@ -171,12 +176,12 @@ export function AttachmentsPanel({
         )}
 
         {status === "error" ? (
-          <div className="rounded-lg border border-dashed border-rose-200 bg-rose-50 px-4 py-6 text-center">
+          <div className="rounded-ui border border-dashed border-rose-200 bg-rose-50 px-4 py-6 text-center">
             <p className="text-sm font-medium text-rose-700">
               Could not load attachments.
             </p>
             <button
-              className="mt-2 inline-flex h-8 items-center justify-center rounded-md border border-rose-200 bg-surface px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-50"
+              className="mt-2 inline-flex h-8 items-center justify-center rounded-ui border border-rose-200 bg-surface px-3 text-xs font-semibold text-rose-700 transition hover:bg-rose-50"
               onClick={() => void loadAttachments()}
               type="button"
             >
@@ -184,27 +189,25 @@ export function AttachmentsPanel({
             </button>
           </div>
         ) : status === "ready" && attachments.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-border bg-surface-muted px-4 py-6 text-center">
-            <Paperclip className="mx-auto size-5 text-slate-400" />
-            <p className="mt-1 text-sm font-medium text-muted">
-              No attachments yet
-            </p>
-            <p className="mt-0.5 text-xs text-slate-400">
-              {canAttach
+          <EmptyState
+            icon={<Paperclip />}
+            title="No attachments yet"
+            description={
+              canAttach
                 ? "Upload files to attach them to this task."
-                : "Files will appear here once attached."}
-            </p>
-          </div>
+                : "Files will appear here once attached."
+            }
+          />
         ) : null}
 
         {status === "ready" && attachments.length > 0 ? (
           <div className="space-y-2">
             {attachments.map((attachment) => (
               <div
-                className="group flex items-center gap-3 rounded-lg border border-slate-100 bg-surface px-3 py-2.5 transition hover:border-border hover:shadow-xs"
+                className="group flex items-center gap-3 rounded-ui border border-slate-100 bg-surface px-3 py-2.5 transition hover:border-border hover:shadow-xs"
                 key={attachment.id}
               >
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface-muted">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-ui border border-border bg-surface-muted">
                   <Paperclip className="size-4 text-muted" />
                 </div>
 
@@ -222,24 +225,24 @@ export function AttachmentsPanel({
 
                 <div className="flex shrink-0 items-center gap-1">
                   <button
-                    className="inline-flex size-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                    className="inline-flex size-7 items-center justify-center rounded-ui text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                     onClick={() =>
                       void handleDownload(
                         attachment.id,
                         attachment.file.originalName,
                       )
                     }
-                    title="Download"
+                    data-tooltip="Download"
                     type="button"
                   >
                     <Download className="size-3.5" />
                   </button>
                   {canAttach ? (
                     <button
-                      className="inline-flex size-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                      className="inline-flex size-7 items-center justify-center rounded-ui text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                       disabled={deletingId === attachment.id}
                       onClick={() => void handleDelete(attachment.id)}
-                      title="Delete"
+                      data-tooltip="Delete"
                       type="button"
                     >
                       {deletingId === attachment.id ? (
@@ -256,7 +259,7 @@ export function AttachmentsPanel({
             {pageInfo?.hasNextPage ? (
               <div className="flex justify-center pt-1">
                 <button
-                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-3 text-xs font-semibold text-slate-700 transition hover:bg-surface-muted disabled:opacity-70"
+                  className="inline-flex h-8 items-center justify-center gap-1.5 rounded-ui border border-border bg-surface px-3 text-xs font-semibold text-slate-700 transition hover:bg-surface-muted disabled:opacity-70"
                   disabled={isLoadMore}
                   onClick={() => void loadAttachments(pageInfo.nextCursor)}
                   type="button"

@@ -1,15 +1,20 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirmation-provider";
+
+import { IconButton } from "@/components/ui/icon-button";
 
 import Link from "next/link";
-import { ListChecks, MessageSquare, Paperclip } from "lucide-react";
+import { RefreshCcw, ListChecks, MessageSquare, Paperclip } from "lucide-react";
 import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
 import { useWorkspaceLocation } from "@/lib/navigation/use-workspace-location";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
 import { useSession } from "@/features/auth/providers/session-provider";
+import { useWorkspace } from "@/features/workspaces/providers/workspace-provider";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 import {
   archiveTask,
+  restoreTask,
   getTask,
   updateTask,
   updateTaskStatus,
@@ -27,6 +32,7 @@ import {
 import { InlineSelect } from "./task-controls";
 
 export function TaskDetailScreen({ taskId }: { taskId: string }) {
+  const workspace = useWorkspace();
   const { accessToken, currentUser, sessionVersion, getRequestToken } =
     useSession();
   const location = useWorkspaceLocation();
@@ -55,7 +61,7 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
   const [busy, setBusy] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [assignmentsOpen, setAssignmentsOpen] = useState(false);
-  const [confirmArchive, setConfirmArchive] = useState(false);
+  const confirm = useConfirm();
   const requestSequence = useRef(0);
 
   useEffect(() => {
@@ -153,24 +159,24 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          className="text-sm font-semibold text-emerald-800 underline"
-          href="/dashboard/tasks"
+          className="text-sm font-semibold text-primary underline"
+          href={`/dashboard/workspaces/${workspace.id}/tasks`}
         >
           Back to tasks
         </Link>
-        <button
+        <IconButton
+          label="Refresh task"
           type="button"
-          className="rounded-md border border-slate-300 px-3 py-2 text-sm"
           disabled={loading || busy}
           onClick={() => setAttempt((value) => value + 1)}
         >
-          Refresh task
-        </button>
+          <RefreshCcw aria-hidden="true" className="size-4" />
+        </IconButton>
       </div>
       {message ? (
         <p
           role="alert"
-          className="rounded-md bg-rose-50 p-4 text-sm text-rose-800"
+          className="rounded-ui bg-rose-50 p-4 text-sm text-rose-800"
         >
           {message}
         </p>
@@ -178,7 +184,7 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
       {loading ? <p role="status">Loading task...</p> : null}
       {task ? (
         <>
-          <section className="space-y-4 rounded-xl border border-border bg-surface p-5">
+          <section className="space-y-4 rounded-ui border border-border bg-surface p-5">
             <h2 className="break-words text-2xl font-semibold text-foreground">
               {task.title}
             </h2>
@@ -238,7 +244,7 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
               />
               <button
                 type="button"
-                className="rounded-md border border-slate-300 px-3 py-2 text-sm"
+                className="rounded-ui border border-slate-300 px-3 py-2 text-sm"
                 disabled={busy}
                 onClick={() => setAssignmentsOpen(true)}
               >
@@ -247,37 +253,45 @@ export function TaskDetailScreen({ taskId }: { taskId: string }) {
               {task.permissions.canUpdate ? (
                 <button
                   type="button"
-                  className="rounded-md border border-slate-300 px-3 py-2 text-sm"
+                  className="rounded-ui border border-slate-300 px-3 py-2 text-sm"
                   disabled={busy}
                   onClick={() => setEditOpen(true)}
                 >
                   Edit task
                 </button>
               ) : null}
-              {task.permissions.canArchive ? (
+              {task.permissions.canArchive && (
                 <button
                   type="button"
-                  className="rounded-md border border-rose-300 px-3 py-2 text-sm text-rose-700"
+                  className="rounded-ui border border-rose-200 bg-danger-surface px-3 py-2 text-sm text-danger"
+                  disabled={busy}
+                  onClick={async () => {
+                    if (
+                      await confirm({
+                        title: "Archive task?",
+                        description:
+                          "This task will become read-only until restored. You can restore it from archived tasks.",
+                        confirmLabel: "Archive task",
+                      })
+                    )
+                      await change(() => archiveTask(accessToken, task.id));
+                  }}
+                >
+                  Archive task
+                </button>
+              )}
+              {task.permissions.canRestore && (
+                <button
+                  type="button"
+                  className="rounded-ui border border-border px-3 py-2 text-sm text-primary"
                   disabled={busy}
                   onClick={() =>
-                    confirmArchive
-                      ? void change(() => archiveTask(accessToken, task.id))
-                      : setConfirmArchive(true)
+                    void change(() => restoreTask(accessToken, task.id))
                   }
                 >
-                  {confirmArchive ? "Confirm archive" : "Archive task"}
+                  Restore task
                 </button>
-              ) : null}
-              {confirmArchive && task.permissions.canArchive ? (
-                <button
-                  type="button"
-                  className="text-sm underline"
-                  disabled={busy}
-                  onClick={() => setConfirmArchive(false)}
-                >
-                  Cancel archive
-                </button>
-              ) : null}
+              )}
             </div>
           </section>
           <section className="workspace-panel overflow-hidden">

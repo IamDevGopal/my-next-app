@@ -1,16 +1,34 @@
 "use client";
 
-import { Bell, Settings2, Trash2, X } from "lucide-react";
+import { IconButton } from "@/components/ui/icon-button";
+
+import {
+  RefreshCcw,
+  ArrowLeft,
+  Bell,
+  Settings2,
+  Trash2,
+  X,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { useNotifications } from "../hooks/use-notifications";
 import { notificationLink } from "../helpers/notification-link.helper";
+import { useWorkspace } from "@/features/workspaces/providers/workspace-provider";
 import { NotificationSettings } from "./notification-settings";
 
-export function NotificationBell({ accessToken }: { accessToken: string }) {
-  const [open, setOpen] = useState(false);
+export function NotificationBell({
+  accessToken,
+  open,
+  onOpenChange: setOpen,
+}: {
+  accessToken: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const workspace = useWorkspace();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -55,7 +73,7 @@ export function NotificationBell({ accessToken }: { accessToken: string }) {
       document.removeEventListener("focusin", outside);
       document.removeEventListener("keydown", escape);
     };
-  }, [open]);
+  }, [open, setOpen]);
   return (
     <div className="relative" ref={container}>
       <Button
@@ -65,13 +83,16 @@ export function NotificationBell({ accessToken }: { accessToken: string }) {
         aria-expanded={open}
         aria-controls={panelId}
         className="relative px-2"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          if (!open) setSettingsOpen(false);
+          setOpen(!open);
+        }}
       >
         <Bell className="size-5" />
         {unreadCount ? (
           <span
             aria-hidden="true"
-            className="absolute -right-1 -top-1 rounded-full bg-rose-600 px-1.5 text-xs text-white"
+            className="absolute -right-1 -top-1 rounded-ui bg-rose-600 px-1.5 text-xs text-white"
           >
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
@@ -84,17 +105,28 @@ export function NotificationBell({ accessToken }: { accessToken: string }) {
           role="region"
           aria-label="Notifications"
           tabIndex={-1}
-          className="fixed inset-x-3 top-20 z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-lg border border-border bg-surface shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96"
+          className="fixed inset-x-3 top-20 z-50 max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-ui border border-border bg-surface shadow-lg sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-3">
-            <h2 className="font-semibold">Notifications</h2>
+            <h2 className="font-semibold">
+              {settingsOpen ? "Notification settings" : "Notifications"}
+            </h2>
             <div className="flex gap-1">
               <Button
                 variant="ghost"
-                aria-label="Notification settings"
+                aria-label={
+                  settingsOpen
+                    ? "Back to notifications"
+                    : "Notification settings"
+                }
+                aria-pressed={settingsOpen}
                 onClick={() => setSettingsOpen((value) => !value)}
               >
-                <Settings2 className="size-4" />
+                {settingsOpen ? (
+                  <ArrowLeft aria-hidden="true" className="size-4" />
+                ) : (
+                  <Settings2 aria-hidden="true" className="size-4" />
+                )}
               </Button>
               <Button
                 variant="ghost"
@@ -109,19 +141,28 @@ export function NotificationBell({ accessToken }: { accessToken: string }) {
             </div>
           </div>
           {settingsOpen ? (
-            <NotificationSettings
-              accessToken={accessToken}
-              onBack={() => setSettingsOpen(false)}
-            />
+            <>
+              <div className="border-b border-border px-4 py-3">
+                <Link
+                  href={`/dashboard/workspaces/${workspace.id}/settings/notifications`}
+                  onClick={() => setOpen(false)}
+                  className="text-sm font-medium text-primary hover:underline"
+                >
+                  Open full settings page
+                </Link>
+              </div>
+              <NotificationSettings accessToken={accessToken} compact />
+            </>
           ) : (
             <>
               <div className="flex flex-wrap gap-2 p-3">
-                <Button
+                <IconButton
+                  label="Refresh notifications"
                   disabled={isLoading || busy}
                   onClick={() => void refresh()}
                 >
-                  Refresh
-                </Button>
+                  <RefreshCcw aria-hidden="true" className="size-4" />
+                </IconButton>
                 <Button
                   disabled={!unreadCount || busy || isLoading || !canChange}
                   onClick={() => void markAllRead()}

@@ -1,13 +1,29 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, CheckCheck, FileText, Paperclip, RefreshCcw, SendHorizontal, Trash2 } from "lucide-react";
+import {
+  Reply,
+  X,
+  ArrowLeft,
+  Check,
+  CheckCheck,
+  FileText,
+  Paperclip,
+  RefreshCcw,
+  SendHorizontal,
+  Trash2,
+} from "lucide-react";
+import { useConfirm } from "@/components/ui/confirmation-provider";
+import type { ConversationMessage } from "../helpers/merge-messages.helper";
 import { IconButton } from "@/components/ui/icon-button";
 import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
+import { EmptyState } from "@/components/ui/empty-state";
 import { UserAvatar } from "@/features/users/components/user-avatar";
+import { getPublicUser } from "@/features/users/api/users.api";
 import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
-import { downloadApiBlob } from "@/lib/http/api-blob-client";
+import { downloadWorkspaceBlob } from "@/features/workspaces/api/workspace-request";
+import { useWorkspace } from "@/features/workspaces/providers/workspace-provider";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 import { isUncertainWrite } from "@/lib/http/request-deadline";
 import { formatFileSize } from "@/lib/format-file-size";
@@ -39,6 +55,7 @@ export interface ConversationPanelProps {
   currentUserId: string;
   name: string;
   avatar?: string | null;
+  participantId?: string;
   online?: boolean;
   canSend?: boolean;
   onActivity?: () => void;
@@ -52,11 +69,19 @@ export function ConversationPanel({
   currentUserId,
   name,
   avatar,
+  participantId,
   online,
   onBack,
-  canSend = true,
+  canSend: conversationActive = true,
   onActivity,
 }: ConversationPanelProps) {
+  const confirm = useConfirm();
+  const [reply, setReply] = useState<ConversationMessage | null>(null);
+  const olderLock = useRef(false);
+  const previousScrollTop = useRef(0);
+  const composer = useRef<HTMLInputElement>(null);
+  const canWrite = useWorkspace().role !== "WORKSPACE_VIEWER";
+  const canSend = canWrite && conversationActive;
   const load = useCallback(
     (cursor?: string, signal?: AbortSignal) =>
       kind === "direct"
@@ -81,6 +106,10 @@ export function ConversationPanel({
   const [uncertain, setUncertain] = useState(false);
   const [revoked, setRevoked] = useState(false);
   const [typingUsers, setTypingUsers] = useState<string[]>([]);
+  const [typingNames, setTypingNames] = useState<Record<string, string>>({});
+  const knownTypingNames = useRef(
+    new Map<string, { name: string | null; expiresAt: number }>(),
+  );
   const [visible, setVisible] = useState(true);
   const [downloadId, setDownloadId] = useState<string | null>(null);
   const lock = useRef(false);
@@ -92,6 +121,7 @@ export function ConversationPanel({
   const remoteTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const readIds = useRef(new Set<string>());
   const viewport = useRef<HTMLDivElement>(null);
+  const historyContent = useRef<HTMLOListElement>(null);
   const nearBottom = useRef(true);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -146,7 +176,8 @@ export function ConversationPanel({
           "Chat connection could not complete the action. Refresh the conversation to check access.",
         ),
       onTyping: (event) => {
-        if (event.chatId !== id || event.userId === currentUserId) return;
+        if (revoked || event.chatId !== id || event.userId === currentUserId)
+          return;
         const timers = remoteTimers.current;
         clearTimeout(timers.get(event.userId));
         const remove = () => {
@@ -250,6 +281,70 @@ export function ConversationPanel({
   ]);
 
   const lastId = messages.at(-1)?.id;
+  const unresolvedTypists = typingUsers
+    .slice(0, 3)
+    .filter(
+      (userId) => !messages.some((message) => message.sender.id === userId),
+    )
+    .join(",");
+  useEffect(() => {
+    if (kind !== "team" || revoked || !visible || !unresolvedTypists) return;
+    const controller = new AbortController();
+    const version = getAuthSessionVersion();
+    const current = () =>
+      !controller.signal.aborted && version === getAuthSessionVersion();
+    /* Resolve only the visible typists through the existing workspace-scoped public profile API. */
+    const missing = unresolvedTypists
+      .split(",")
+      .filter(
+        (userId) =>
+          (knownTypingNames.current.get(userId)?.expiresAt ?? 0) <= Date.now(),
+      );
+    function remember(userId: string, name: string | null) {
+      knownTypingNames.current.set(userId, {
+        name,
+        expiresAt: Date.now() + (name ? 300_000 : 30_000),
+      });
+      if (knownTypingNames.current.size > 100) {
+        const oldest = knownTypingNames.current.keys().next().value;
+        if (oldest) knownTypingNames.current.delete(oldest);
+      }
+      setTypingNames(
+        Object.fromEntries(
+          [...knownTypingNames.current].flatMap(([id, entry]) =>
+            entry.name ? [[id, entry.name]] : [],
+          ),
+        ),
+      );
+    }
+    void Promise.all(
+      missing.map(async (userId) => {
+        try {
+          const response = await getPublicUser(
+            accessToken,
+            userId,
+            controller.signal,
+          );
+          if (current()) remember(userId, response.data.user.name);
+        } catch {
+          /* Cache failures briefly so typing pulses cannot repeatedly hit a denied profile. */
+          if (current()) remember(userId, null);
+        }
+      }),
+    );
+    return () => controller.abort();
+  }, [accessToken, kind, revoked, unresolvedTypists, visible]);
+  useEffect(() => {
+    const node = viewport.current;
+    const content = historyContent.current;
+    if (!node || !content) return;
+    const observer = new ResizeObserver(() => {
+      if (nearBottom.current) node.scrollTop = node.scrollHeight;
+    });
+    observer.observe(node);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, [status, revoked]);
   useEffect(() => {
     if (nearBottom.current && viewport.current)
       viewport.current.scrollTop = viewport.current.scrollHeight;
@@ -281,6 +376,15 @@ export function ConversationPanel({
   async function send(file?: File) {
     const body = draft.trim();
     if (!file && !body) return;
+    if (
+      reply &&
+      messages.find((message) => message.id === reply.id)?.deletedAt
+    ) {
+      setActionError(
+        "The original message was deleted. Cancel this reply and try again.",
+      );
+      return;
+    }
     if (file) {
       const invalid = validateChatAttachment(file);
       if (invalid) {
@@ -296,15 +400,27 @@ export function ConversationPanel({
             ? uploadChatAttachment(accessToken, id, file)
             : uploadTeamChatAttachment(accessToken, id, file))
         : await (kind === "direct"
-            ? sendDirectMessage(accessToken, id, body)
-            : sendTeamChatMessage(accessToken, id, body));
+            ? sendDirectMessage(accessToken, id, body, reply?.id)
+            : sendTeamChatMessage(accessToken, id, body, reply?.id));
       if (!current(version)) return;
       nearBottom.current = true;
       upsert([response.data.message]);
-      if (!file) setDraft("");
+      if (!file) {
+        setDraft("");
+        setReply(null);
+      }
     });
   }
   async function remove(messageId: string) {
+    if (
+      !(await confirm({
+        title: "Delete message?",
+        description:
+          "The message will be removed for everyone in this conversation. This cannot be undone.",
+        confirmLabel: "Delete message",
+      }))
+    )
+      return;
     const version = getAuthSessionVersion();
     await act(async () => {
       await (kind === "direct"
@@ -322,7 +438,11 @@ export function ConversationPanel({
     const version = getAuthSessionVersion();
     setDownloadId(file.id);
     try {
-      await downloadApiBlob(file.downloadUrl, accessToken, file.originalName);
+      await downloadWorkspaceBlob(
+        `/files/${file.id}/download`,
+        accessToken,
+        file.originalName,
+      );
     } catch (cause) {
       if (current(version)) setActionError(getErrorMessage(cause));
     } finally {
@@ -338,16 +458,20 @@ export function ConversationPanel({
     }
   }
   async function older() {
-    if (loadingMore || !pageInfo?.nextCursor) return;
+    if (olderLock.current || loadingMore || !pageInfo?.nextCursor) return;
+    olderLock.current = true;
     const container = viewport.current;
     const height = container?.scrollHeight ?? 0;
     const top = container?.scrollTop ?? 0;
     nearBottom.current = false;
-    if (await refresh(pageInfo.nextCursor))
+    const loaded = await refresh(pageInfo.nextCursor);
+    if (loaded)
       requestAnimationFrame(() => {
         if (container?.isConnected)
           container.scrollTop = top + container.scrollHeight - height;
+        olderLock.current = false;
       });
+    else olderLock.current = false;
   }
   const peer =
     kind === "direct"
@@ -355,8 +479,8 @@ export function ConversationPanel({
       : undefined;
   const title = name === "Conversation" && peer ? peer.name : name;
   return (
-    <section className="flex min-h-136 min-w-0 flex-col bg-surface text-foreground">
-      <header className="flex items-center gap-3 border-b border-border p-3 sm:p-4">
+    <section className="flex h-[clamp(22rem,calc(100dvh-15rem),44rem)] min-h-0 min-w-0 flex-col overflow-hidden rounded-ui border border-border bg-surface text-foreground">
+      <header className="flex shrink-0 items-center gap-3 border-b border-border p-3">
         {onBack ? (
           <Button
             variant="ghost"
@@ -385,12 +509,20 @@ export function ConversationPanel({
                   : "Direct conversation"}
           </p>
         </div>
-        <IconButton label="Refresh conversation" disabled={busy || revoked} onClick={() => void reload()}><RefreshCcw className="size-4" /></IconButton>
+        <IconButton
+          label="Refresh conversation"
+          disabled={busy || revoked}
+          onClick={() => void reload()}
+        >
+          <RefreshCcw className="size-4" />
+        </IconButton>
       </header>
-      <div className="space-y-2 px-3 pt-3">
+      <div className="max-h-28 shrink-0 space-y-2 overflow-y-auto px-3">
         {!canSend ? (
           <Feedback tone="neutral">
-            This conversation is inactive. Messaging is unavailable.
+            {canWrite
+              ? "This conversation is inactive. Messaging is unavailable."
+              : "Your workspace role allows you to read this conversation."}
           </Feedback>
         ) : null}
         <Feedback>{actionError || error}</Feedback>
@@ -403,9 +535,21 @@ export function ConversationPanel({
       </div>
       <div
         ref={viewport}
-        className="max-h-[60dvh] min-h-80 flex-1 overflow-y-auto overscroll-contain bg-surface-muted/50 p-4 sm:p-6"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-slate-100/80 p-3 sm:p-4 [background-image:radial-gradient(#cbd5e166_1px,transparent_1px)] [background-size:18px_18px]"
+        tabIndex={0}
+        role="region"
         onScroll={(event) => {
           const node = event.currentTarget;
+          const scrollingUp = node.scrollTop < previousScrollTop.current;
+          previousScrollTop.current = node.scrollTop;
+          if (
+            event.isTrusted &&
+            scrollingUp &&
+            node.scrollTop < 60 &&
+            status === "ready" &&
+            !error
+          )
+            void older();
           nearBottom.current =
             node.scrollHeight - node.scrollTop - node.clientHeight < 80;
         }}
@@ -430,110 +574,224 @@ export function ConversationPanel({
                 Loading messages…
               </p>
             ) : !messages.length && status === "ready" ? (
-              <p className="py-12 text-center text-sm text-muted">
-                No messages yet. Start the conversation.
-              </p>
+              <EmptyState
+                title="No messages yet"
+                description={
+                  canSend
+                    ? "Send a message to start the conversation."
+                    : "Messages in this conversation will appear here."
+                }
+              />
             ) : null}
-            <ol className="space-y-3">
-              {messages.map((message) => {
+            <ol ref={historyContent} className="space-y-1.5">
+              {messages.map((message, index) => {
                 const mine = message.sender.id === currentUserId;
                 return (
                   <li
                     key={message.id}
-                    className={
-                      "flex " + (mine ? "justify-end" : "justify-start")
-                    }
+                    id={"chat-message-" + message.id}
+                    className="scroll-mt-4"
                   >
+                    {(!index ||
+                      new Date(messages[index - 1].createdAt).toDateString() !==
+                        new Date(message.createdAt).toDateString()) && (
+                      <div className="my-3 text-center">
+                        <span className="rounded-full bg-surface px-3 py-1 text-[11px] text-muted shadow-sm">
+                          {new Date(message.createdAt).toLocaleDateString([], {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </span>
+                      </div>
+                    )}
                     <div
                       className={
-                        "max-w-[90%] rounded-2xl px-4 py-3 shadow-sm sm:max-w-[75%] " +
-                        (message.deletedAt
-                          ? "bg-surface-muted text-muted"
-                          : mine
-                            ? "bg-primary text-on-primary"
-                            : "border border-border bg-surface")
+                        "flex " + (mine ? "justify-end" : "justify-start")
                       }
                     >
-                      {kind === "team" && !mine ? (
-                        <p className="mb-1 text-xs font-semibold">
-                          {message.sender.name}
-                        </p>
-                      ) : null}
-                      {message.deletedAt ? (
-                        <p className="text-sm italic">
-                          This message was deleted
-                        </p>
-                      ) : (
-                        <>
-                          {message.attachments.map((file) => (
-                            <button
-                              key={file.id}
-                              type="button"
-                              disabled={Boolean(downloadId)}
-                              onClick={() => void download(file)}
-                              className="my-1 flex max-w-full items-center gap-2 rounded-md border border-current/30 p-2 text-left text-sm disabled:opacity-60"
-                            >
-                              <FileText className="size-4 shrink-0" />
-                              <span className="min-w-0">
-                                <span className="block break-all">
-                                  {file.originalName}
-                                </span>
-                                <span className="text-xs">
-                                  {formatFileSize(file.sizeBytes)}
-                                  {downloadId === file.id
-                                    ? " · Downloading…"
-                                    : ""}
-                                </span>
-                              </span>
-                            </button>
-                          ))}
-                          {message.messageType === "FILE" &&
-                          !message.attachments.length ? (
-                            <p className="text-sm">Attachment removed</p>
-                          ) : null}
-                          {message.body ? (
-                            <p className="whitespace-pre-wrap break-words text-sm [overflow-wrap:anywhere]">
-                              {message.body}
-                            </p>
-                          ) : null}
-                        </>
-                      )}
-                      <div className="mt-1 flex flex-wrap items-center gap-3 text-xs">
-                        <time dateTime={message.createdAt}>
-                          {new Date(message.createdAt).toLocaleString([], {
-                            month: "short",
-                            day: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </time>
-                        {mine && !message.deletedAt ? <span role="img" aria-label={message.isRead ? "Read" : "Sent"} title={message.isRead ? "Read" : "Sent"}>{message.isRead ? <CheckCheck aria-hidden="true" className="size-3.5" /> : <Check aria-hidden="true" className="size-3.5" />}</span> : null}
-                        {mine && !message.deletedAt ? (
-<IconButton label={"Delete message from " + new Date(message.createdAt).toLocaleString()} inverse={mine} danger={!mine} className="size-8 min-h-8" disabled={busy || uncertain} onClick={() => void remove(message.id)}><Trash2 aria-hidden="true" className="size-3.5" /></IconButton>
+                      <div
+                        className={
+                          "group max-w-[90%] rounded-ui px-3 py-2 shadow-sm sm:max-w-[75%] " +
+                          (message.deletedAt
+                            ? "bg-surface-muted text-muted"
+                            : mine
+                              ? "bg-indigo-100 text-foreground"
+                              : "border border-border bg-surface")
+                        }
+                      >
+                        {kind === "team" && !mine ? (
+                          <p className="mb-1 text-xs font-semibold">
+                            {message.sender.name}
+                          </p>
                         ) : null}
+                        {!message.deletedAt && message.replyTo && (
+                          <div className="mb-1.5 rounded-ui border-l-2 border-primary bg-primary/5 px-2 py-1.5 text-xs">
+                            <p className="font-semibold text-primary">
+                              {message.replyTo.sender.name}
+                            </p>
+                            <p className="line-clamp-2 break-words text-muted">
+                              {message.replyTo.deletedAt
+                                ? "This message was deleted"
+                                : message.replyTo.body || "Attachment"}
+                            </p>
+                          </div>
+                        )}
+                        {message.deletedAt ? (
+                          <p className="text-sm italic">
+                            This message was deleted
+                          </p>
+                        ) : (
+                          <>
+                            {message.attachments.map((file) => (
+                              <button
+                                key={file.id}
+                                type="button"
+                                disabled={Boolean(downloadId)}
+                                onClick={() => void download(file)}
+                                className="my-1 flex max-w-full items-center gap-2 rounded-ui border border-current/30 p-2 text-left text-sm disabled:opacity-60"
+                              >
+                                <FileText className="size-4 shrink-0" />
+                                <span className="min-w-0">
+                                  <span className="block break-all">
+                                    {file.originalName}
+                                  </span>
+                                  <span className="text-xs">
+                                    {formatFileSize(file.sizeBytes)}
+                                    {downloadId === file.id
+                                      ? " · Downloading…"
+                                      : ""}
+                                  </span>
+                                </span>
+                              </button>
+                            ))}
+                            {message.messageType === "FILE" &&
+                            !message.attachments.length ? (
+                              <p className="text-sm">Attachment removed</p>
+                            ) : null}
+                            {message.body ? (
+                              <p className="whitespace-pre-wrap break-words text-sm [overflow-wrap:anywhere]">
+                                {message.body}
+                              </p>
+                            ) : null}
+                          </>
+                        )}
+                        <div className="mt-0.5 flex items-center justify-end gap-1 text-[10px] leading-4 text-muted">
+                          <time dateTime={message.createdAt}>
+                            {new Date(message.createdAt).toLocaleString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </time>
+                          {canWrite && mine && !message.deletedAt ? (
+                            <span
+                              role="img"
+                              aria-label={message.isRead ? "Read" : "Sent"}
+                              data-tooltip={message.isRead ? "Read" : "Sent"}
+                            >
+                              {message.isRead ? (
+                                <CheckCheck
+                                  aria-hidden="true"
+                                  className="size-3.5"
+                                />
+                              ) : (
+                                <Check
+                                  aria-hidden="true"
+                                  className="size-3.5"
+                                />
+                              )}
+                            </span>
+                          ) : null}
+                          {canSend && !message.deletedAt && (
+                            <IconButton
+                              label={"Reply to " + message.sender.name}
+                              className="size-6! min-h-6! bg-transparent!"
+                              disabled={busy || uncertain || revoked}
+                              onClick={() => {
+                                setReply(message);
+                                composer.current?.focus();
+                              }}
+                            >
+                              <Reply className="size-3.5" />
+                            </IconButton>
+                          )}
+                          {mine && !message.deletedAt ? (
+                            <IconButton
+                              label={
+                                "Delete message from " +
+                                new Date(message.createdAt).toLocaleString()
+                              }
+                              danger
+                              className="size-6! min-h-6! border-transparent! bg-transparent!"
+                              disabled={busy || uncertain}
+                              onClick={() => void remove(message.id)}
+                            >
+                              <Trash2 aria-hidden="true" className="size-3.5" />
+                            </IconButton>
+                          ) : null}
+                        </div>
                       </div>
                     </div>
                   </li>
                 );
               })}
             </ol>
-            {typingUsers.length ? (
-              <p role="status" className="mt-3 text-sm text-muted">
-                {typingUsers
-                  .map(
-                    (userId) =>
-                      messages.find((row) => row.sender.id === userId)?.sender
-                        .name ?? "Someone",
-                  )
-                  .join(", ")}{" "}
-                {typingUsers.length === 1 ? "is" : "are"} typing…
-              </p>
-            ) : null}
           </>
         )}
       </div>
+      <div
+        className="flex min-h-8 shrink-0 items-center border-t border-border bg-surface px-3 py-1 text-xs leading-5 text-primary"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {!revoked && typingUsers.length > 0 && (
+          <span className="flex min-w-0 items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="size-1.5 shrink-0 animate-pulse rounded-full bg-primary"
+            />
+            <span className="line-clamp-2 break-words">
+              {typingUsers
+                .slice(0, 3)
+                .map(
+                  (userId) =>
+                    (kind === "direct" && userId === participantId
+                      ? name
+                      : undefined) ??
+                    messages.find((row) => row.sender.id === userId)?.sender
+                      .name ??
+                    typingNames[userId] ??
+                    (kind === "direct" ? "Your contact" : "A team member"),
+                )
+                .join(", ")}
+              {typingUsers.length > 3
+                ? ` and ${typingUsers.length - 3} others`
+                : ""}{" "}
+              {typingUsers.length === 1 ? "is" : "are"} typing…
+            </span>
+          </span>
+        )}
+      </div>
+      {reply && (
+        <div className="flex shrink-0 items-center gap-2 border-t border-border bg-primary-soft px-3 py-2">
+          <div className="min-w-0 flex-1 border-l-2 border-primary pl-2">
+            <p className="text-xs font-semibold text-primary">
+              Replying to {reply.sender.name}
+            </p>
+            <p className="line-clamp-2 text-xs text-muted">
+              {messages.find((message) => message.id === reply.id)?.deletedAt
+                ? "This message was deleted. Choose another message."
+                : reply.body || "Attachment"}
+            </p>
+          </div>
+          <IconButton label="Cancel reply" onClick={() => setReply(null)}>
+            <X className="size-4" />
+          </IconButton>
+        </div>
+      )}
       <form
-        className="flex flex-wrap gap-2 border-t border-border p-3 sm:p-4"
+        className="flex shrink-0 flex-wrap gap-2 border-t border-border p-3"
         onSubmit={(event) => {
           event.preventDefault();
           void send();
@@ -543,6 +801,7 @@ export function ConversationPanel({
           Message
         </label>
         <input
+          ref={composer}
           id={"message-" + kind + "-" + id}
           className="workspace-field min-w-0 flex-1"
           disabled={
@@ -586,7 +845,15 @@ export function ConversationPanel({
           disabled={
             busy || uncertain || revoked || !canSend || status !== "ready"
           }
-          onClick={() => fileInput.current?.click()}
+          onClick={() => {
+            if (reply) {
+              setActionError(
+                "Send or cancel your text reply before attaching a file.",
+              );
+              return;
+            }
+            fileInput.current?.click();
+          }}
         >
           <Paperclip className="size-4" />
         </Button>

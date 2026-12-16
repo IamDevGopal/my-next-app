@@ -18,6 +18,8 @@ interface CursorQuery {
 }
 
 export interface ListTasksQuery extends CursorQuery {
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
   q?: string;
   scope?: TaskScope;
   teamId?: string;
@@ -143,4 +145,11 @@ export function deleteTaskAssignment(
       accessToken,
     },
   );
+}
+
+export function restoreTask(accessToken: string, taskId: string) {
+  return apiRequest<TaskResponseData>(`/tasks/${taskId}/restore`, {
+    method: "POST",
+    accessToken,
+  });
 }

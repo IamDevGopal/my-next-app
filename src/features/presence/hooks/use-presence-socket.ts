@@ -4,10 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 import { env } from "@/config/env";
 import { bindAuthenticatedSocket } from "@/features/auth/realtime/bind-authenticated-socket";
+import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
 
 export type PresenceStatus = "ONLINE" | "AWAY" | "BUSY" | "OFFLINE";
 
 interface UsePresenceSocketOptions {
+  workspaceId: string;
   accessToken: string;
   enabled?: boolean;
 }
@@ -24,6 +26,7 @@ interface OnlineUsersEvent {
 export function usePresenceSocket({
   accessToken,
   enabled = true,
+  workspaceId,
 }: UsePresenceSocketOptions) {
   const socketRef = useRef<Socket | null>(null);
   const [connected, setConnected] = useState(false);
@@ -34,9 +37,12 @@ export function usePresenceSocket({
 
   useEffect(() => {
     if (!accessToken || !enabled) return;
+    const version = getAuthSessionVersion();
+    let live = true;
+    const current = () => live && getAuthSessionVersion() === version;
 
     const socket: Socket = io(`${env.NEXT_PUBLIC_WS_URL}/realtime`, {
-      auth: { token: `Bearer ${accessToken}` },
+      auth: { token: `Bearer ${accessToken}`, workspaceId },
       transports: ["websocket", "polling"],
       reconnection: true,
       reconnectionAttempts: Infinity,
@@ -44,20 +50,28 @@ export function usePresenceSocket({
       reconnectionDelayMax: 5000,
     });
 
-    const unbindAuth = bindAuthenticatedSocket(socket, accessToken);
+    const unbindAuth = bindAuthenticatedSocket(
+      socket,
+      accessToken,
+      workspaceId,
+    );
     socket.on("connect", () => {
       setConnected(true);
     });
 
     socket.on("disconnect", () => {
-      setConnected(false);
+      if (current()) {
+        setConnected(false);
+        setOnlineUsers(new Set());
+      }
     });
 
     socket.on("presence:online_users", (event: OnlineUsersEvent) => {
-      setOnlineUsers(new Set(event.userIds));
+      if (current()) setOnlineUsers(new Set(event.userIds));
     });
 
     socket.on("presence:changed", (event: PresenceChangedEvent) => {
+      if (!current()) return;
       setOnlineUsers((prev) => {
         const next = new Set(prev);
         if (event.status === "OFFLINE") {
@@ -76,13 +90,14 @@ export function usePresenceSocket({
     socketRef.current = socket;
 
     return () => {
+      live = false;
       unbindAuth();
       socket.removeAllListeners();
       socket.disconnect();
       socketRef.current = null;
       setConnected(false);
     };
-  }, [accessToken, enabled]);
+  }, [accessToken, enabled, workspaceId]);
 
   const updateStatus = useCallback((status: PresenceStatus) => {
     socketRef.current?.emit("presence:update", { status });

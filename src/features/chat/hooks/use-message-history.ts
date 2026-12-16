@@ -37,6 +37,15 @@ export function useMessageHistory(load: Loader) {
   const normalize = useCallback(
     (row: ConversationMessage): ConversationMessage => ({
       ...row,
+      ...(row.replyTo && deleted.current.has(row.replyTo.id)
+        ? {
+            replyTo: {
+              ...row.replyTo,
+              body: null,
+              deletedAt: deleted.current.get(row.replyTo.id)!,
+            },
+          }
+        : {}),
       ...(deleted.current.has(row.id)
         ? {
             deletedAt: deleted.current.get(row.id)!,

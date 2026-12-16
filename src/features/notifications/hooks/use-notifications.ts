@@ -5,6 +5,7 @@ import { io } from "socket.io-client";
 import { env } from "@/config/env";
 import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
 import { bindAuthenticatedSocket } from "@/features/auth/realtime/bind-authenticated-socket";
+import { useWorkspace } from "@/features/workspaces/providers/workspace-provider";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 import {
   listNotifications,
@@ -28,6 +29,7 @@ export function useNotifications({
   accessToken: string;
   enabled?: boolean;
 }) {
+  const { id: workspaceId } = useWorkspace();
   const [inbox, setInbox] = useState(emptyInbox);
   const [isLoading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -109,13 +111,13 @@ export function useNotifications({
     };
     void load();
     const socket = io(env.NEXT_PUBLIC_WS_URL + "/realtime", {
-      auth: { token: "Bearer " + accessToken },
+      auth: { token: "Bearer " + accessToken, workspaceId },
       transports: ["websocket", "polling"],
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 5000,
     });
-    const unbind = bindAuthenticatedSocket(socket, accessToken);
+    const unbind = bindAuthenticatedSocket(socket, accessToken, workspaceId);
     socket.on("connect", reconcile);
     socket.on("notification:new", reconcile);
     socket.on("notification:updated", reconcile);
@@ -134,7 +136,7 @@ export function useNotifications({
       socket.removeAllListeners();
       socket.disconnect();
     };
-  }, [accessToken, enabled, load]);
+  }, [accessToken, enabled, load, workspaceId]);
 
   const refresh = useCallback(async () => {
     if (mutation.current) return;

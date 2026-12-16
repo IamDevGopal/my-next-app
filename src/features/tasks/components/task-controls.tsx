@@ -69,9 +69,9 @@ export function ToggleButton({
 }) {
   return (
     <button
-      className={`inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition ${
+      className={`inline-flex h-10 items-center justify-center gap-2 rounded-ui px-4 text-sm font-semibold transition ${
         active
-          ? "bg-primary-soft text-emerald-800"
+          ? "bg-primary-soft text-primary"
           : "border border-slate-300 bg-surface text-slate-700 hover:bg-surface-muted"
       }`}
       onClick={onClick}
@@ -84,6 +84,7 @@ export function ToggleButton({
 }
 
 export function InlineSelect({
+  compact = false,
   disabled,
   label,
   onChange,
@@ -99,11 +100,13 @@ export function InlineSelect({
   options: string[];
   value: string;
   wrapperClassName?: string;
+  compact?: boolean;
 }) {
   return (
     <Select
       label={label}
       className={wrapperClassName}
+      size={compact ? "compact" : "default"}
       disabled={disabled}
       onChange={onChange}
       value={value}

@@ -1,4 +1,5 @@
 import { apiRequest } from "@/lib/http/api-client";
+import { workspaceApiRequest } from "@/features/workspaces/api/workspace-request";
 import type {
   CurrentUserResponseData,
   PublicUserResponseData,
@@ -68,7 +69,10 @@ function requestUsersApi<TData>(
     controller.abort();
     rejectTimeout(new UsersRequestTimeoutError(outcomeMayBeUnknown));
   }, timeoutMs);
-  const request = apiRequest<TData>(path, {
+  const transport = path.startsWith("/users/me")
+    ? apiRequest
+    : workspaceApiRequest;
+  const request = transport<TData>(path, {
     ...requestOptions,
     signal: controller.signal,
   });

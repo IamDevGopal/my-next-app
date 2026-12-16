@@ -1,4 +1,5 @@
 "use client";
+import { EmptyState } from "@/components/ui/empty-state";
 
 import { activityLabel } from "../helpers/task-activity.helper";
 import { formatTaskTime } from "../helpers/task-time.helper";
@@ -17,14 +18,17 @@ export function TaskActivityFeed({
 }) {
   return (
     <div className="space-y-4">
-      {!activity.activities.length ? (
-        <p className="text-sm text-muted">No recorded activity yet.</p>
+      {!busy && !activity.activities.length ? (
+        <EmptyState
+          title="No recorded activity yet"
+          description="Changes to this task will appear here."
+        />
       ) : null}
       <ol className="space-y-3">
         {activity.activities.map((row) => (
           <li
             key={row.id}
-            className="rounded-md border border-border p-3 text-sm"
+            className="rounded-ui border border-border p-3 text-sm"
           >
             <p>
               <strong>{row.actor?.name ?? "System"}</strong> ·{" "}

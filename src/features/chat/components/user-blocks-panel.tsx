@@ -1,7 +1,11 @@
 "use client";
+import { EmptyState } from "@/components/ui/empty-state";
+
+import { RefreshCcw, UserRoundCheck } from "lucide-react";
+
+import { IconButton } from "@/components/ui/icon-button";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Feedback } from "@/components/ui/feedback";
 import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
 import { getErrorMessage } from "@/lib/http/get-error-message";
@@ -79,19 +83,24 @@ export function UserBlocksPanel({
     }
   }
   return (
-    <section className="min-w-0 rounded-lg border border-border p-3">
+    <section className="min-w-0 rounded-ui border border-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">Blocked users</h3>
-        <Button
+        <IconButton
+          label="Refresh blocked users"
           disabled={busy || loading}
           onClick={() => {
             setError(null);
             void load();
           }}
         >
-          Refresh
-        </Button>
+          <RefreshCcw aria-hidden="true" className="size-4" />
+        </IconButton>
       </div>
+      <p className="mt-2 text-xs leading-5 text-muted">
+        These blocks apply to direct communication in this workspace. Workspace
+        and team memberships are managed separately.
+      </p>
       <Feedback>{error}</Feedback>
       {loading ? (
         <p role="status" className="mt-3 text-sm text-muted">
@@ -99,23 +108,27 @@ export function UserBlocksPanel({
         </p>
       ) : null}
       {!loading && !error && !users.length ? (
-        <p className="mt-3 text-sm text-muted">No blocked users.</p>
+        <EmptyState
+          title="No blocked users"
+          description="People you block in this workspace appear here."
+        />
       ) : null}
       <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto">
         {users.map((block) => (
           <li
             key={block.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-surface-muted p-2"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-ui bg-surface-muted p-2"
           >
             <span className="min-w-0 break-words text-sm">
               {block.blockedUser.name}
             </span>
-            <Button
+            <IconButton
+              label={"Unblock " + block.blockedUser.name}
               disabled={busy || loading || !reliable}
               onClick={() => void unblock(block.blockedUser.id)}
             >
-              Unblock<span className="sr-only"> {block.blockedUser.name}</span>
-            </Button>
+              <UserRoundCheck aria-hidden="true" className="size-4" />
+            </IconButton>
           </li>
         ))}
       </ul>

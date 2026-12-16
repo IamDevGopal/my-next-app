@@ -16,6 +16,7 @@ import { AUTH_SOCKET, authSocketEndedSchema } from "./auth-socket.contract";
 export function bindAuthenticatedSocket(
   socket: Socket,
   initialToken: string,
+  workspaceId: string,
 ): () => void {
   if (getAccessToken() !== initialToken) {
     socket.disconnect();
@@ -40,7 +41,7 @@ export function bindAuthenticatedSocket(
         getAuthSessionVersion() === version &&
         getAccessToken() === token
       ) {
-        socket.auth = { token: `Bearer ${token}` };
+        socket.auth = { token: `Bearer ${token}`, workspaceId };
         socket.connect();
       }
     }, AUTH_SOCKET.RETRY_DELAY_MS);
@@ -53,7 +54,7 @@ export function bindAuthenticatedSocket(
     }
     if (nextToken !== token) {
       token = nextToken;
-      socket.auth = { token: `Bearer ${nextToken}` };
+      socket.auth = { token: `Bearer ${nextToken}`, workspaceId };
       socket.disconnect();
       socket.connect();
     }
@@ -82,7 +83,7 @@ export function bindAuthenticatedSocket(
           getAccessToken() === fresh
         ) {
           token = fresh;
-          socket.auth = { token: `Bearer ${fresh}` };
+          socket.auth = { token: `Bearer ${fresh}`, workspaceId };
           socket.connect();
         }
       })
@@ -98,10 +99,21 @@ export function bindAuthenticatedSocket(
       });
   };
   socket.on(AUTH_SOCKET.ENDED_EVENT, ended);
+  const workspaceLost = () => {
+    if (disposed || getAuthSessionVersion() !== version) return;
+    window.dispatchEvent(
+      new CustomEvent("taskflow:workspace-access-lost", {
+        detail: { workspaceId },
+      }),
+    );
+    socket.disconnect();
+  };
+  socket.on("workspace:access_lost", workspaceLost);
   return () => {
     disposed = true;
     window.clearTimeout(retryTimer);
     unsubscribe();
     socket.off(AUTH_SOCKET.ENDED_EVENT, ended);
+    socket.off("workspace:access_lost", workspaceLost);
   };
 }

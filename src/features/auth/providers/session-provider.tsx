@@ -178,7 +178,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-8">
         {state.status === "error" ? (
-          <section className="w-full max-w-md rounded-lg border border-border bg-surface p-6 shadow-sm">
+          <section className="w-full max-w-md rounded-ui border border-border bg-surface p-6 shadow-sm">
             <h1 className="text-xl font-semibold text-foreground">
               Unable to load your workspace
             </h1>
@@ -187,18 +187,25 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             </p>
             <button
               type="button"
-              className="mt-5 h-11 w-full rounded-md bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover"
+              className="mt-5 h-11 w-full rounded-ui bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover"
               onClick={() => setAttempt((previous) => previous + 1)}
             >
               Try again
             </button>
           </section>
         ) : (
-          <div className="flex flex-col items-center gap-6"><Brand /><Loader2 aria-hidden="true" className="size-6 animate-spin text-primary" /><p role="status" className="text-sm text-muted">
-            {state.status === "anonymous"
-              ? "Returning to sign in…"
-              : "Loading your workspace…"}
-          </p></div>
+          <div className="flex flex-col items-center gap-6">
+            <Brand />
+            <Loader2
+              aria-hidden="true"
+              className="size-6 animate-spin text-primary"
+            />
+            <p role="status" className="text-sm text-muted">
+              {state.status === "anonymous"
+                ? "Returning to sign in…"
+                : "Loading your workspace…"}
+            </p>
+          </div>
         )}
       </main>
     );

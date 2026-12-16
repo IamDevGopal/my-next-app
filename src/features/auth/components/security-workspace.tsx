@@ -19,7 +19,7 @@ export function SecurityWorkspace() {
         title="Your account security"
         description="Manage your password, review signed-in devices and stay in control of account access."
       >
-        <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-3 py-2 text-xs font-medium text-primary">
+        <span className="inline-flex items-center gap-2 rounded-ui border border-emerald-200 bg-white/80 px-3 py-2 text-xs font-medium text-primary">
           <ShieldCheck aria-hidden="true" className="size-5" />
           Account access
         </span>

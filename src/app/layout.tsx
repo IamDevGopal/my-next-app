@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ApiActivityIndicator } from "@/lib/http/api-activity-indicator";
+import { TooltipProvider } from "@/components/ui/tooltip-provider";
+import { ConfirmationProvider } from "@/components/ui/confirmation-provider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,8 +16,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TaskFlow",
-  description: "TaskFlow collaboration frontend",
+  title: "Cohespace",
+  description:
+    "People, work and conversations. Together. Organize tasks, teams and collaboration in personal and company workspaces.",
 };
 
 /**
@@ -37,7 +40,10 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <ApiActivityIndicator />
-        {children}
+        <ConfirmationProvider>
+          {children}
+          <TooltipProvider />
+        </ConfirmationProvider>
       </body>
     </html>
   );

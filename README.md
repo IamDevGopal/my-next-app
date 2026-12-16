@@ -1,6 +1,10 @@
-# TaskFlow Web
+# Cohespace Web
 
-Frontend application for TaskFlow, built with Next.js.
+Frontend application for Cohespace, built with Next.js.
+
+The product was previously named TaskFlow. Existing browser storage keys and repository/service names remain stable. The interface uses Indigo/Slate with Teal accents, shared filter controls, themed tooltips and destructive-action confirmations.
+
+Use the matching API revision for quoted chat replies and task/team restore. Direct conversations still require an accepted chat request within the selected workspace; workspace invitations do not create chats. Chat history loads 20 direct or 30 team messages per page, with upward loading and an explicit load/retry control.
 
 ## Stack
 
@@ -38,7 +42,7 @@ npm run start
 
 ## Repository Role
 
-This repository owns the frontend application, browser-facing user flows, UI composition, and the frontend release image consumed by the parent TaskFlow deployment flow.
+This repository owns the frontend application, browser-facing user flows, UI composition, and the frontend release image consumed by the parent Cohespace deployment flow.
 
 ## Documentation Map
 

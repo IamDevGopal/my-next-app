@@ -1,6 +1,9 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirmation-provider";
 
-import { Loader2, Plus, UsersRound, X } from "lucide-react";
+import { IconButton } from "@/components/ui/icon-button";
+
+import { RefreshCcw, Loader2, Plus, UsersRound, X } from "lucide-react";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -61,6 +64,7 @@ function TaskAssignmentsDialogContent({
   onUpdated,
   task,
 }: Omit<TaskAssignmentsDialogProps, "isOpen" | "task"> & { task: TaskData }) {
+  const confirm = useConfirm();
   const [status, setStatus] = useState<CollectionStatus>("loading");
   const [message, setMessage] = useState<string | null>(null);
   const [selectedUserId, setSelectedUserId] = useState("");
@@ -228,6 +232,7 @@ function TaskAssignmentsDialogContent({
   }
 
   async function handleRemoveAssignment(assignmentId: string) {
+    if (!(await confirm("Remove this assignment from the task?"))) return;
     if (
       !canAssign ||
       status !== "ready" ||
@@ -257,7 +262,7 @@ function TaskAssignmentsDialogContent({
 
   return (
     <TaskDialogShell label="Manage task assignments" onClose={onClose}>
-      <section className="w-full max-w-2xl rounded-lg bg-surface shadow-xl">
+      <section className="w-full max-w-2xl rounded-ui bg-surface shadow-xl">
         <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-4 sm:px-5">
           <div>
             <h3 className="text-lg font-semibold text-foreground">
@@ -266,9 +271,9 @@ function TaskAssignmentsDialogContent({
             <p className="mt-1 text-sm text-muted">{task.title}</p>
           </div>
           <button
-            className="inline-flex size-9 items-center justify-center rounded-md border border-border text-muted transition hover:bg-surface-muted"
+            className="inline-flex size-9 items-center justify-center rounded-ui border border-border text-muted transition hover:bg-surface-muted"
             onClick={onClose}
-            title="Close"
+            data-tooltip="Close"
             type="button"
           >
             <X className="size-4" />
@@ -277,24 +282,24 @@ function TaskAssignmentsDialogContent({
 
         <div className="space-y-4 px-4 py-5 sm:px-5">
           {message ? (
-            <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+            <div className="rounded-ui border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
               {message}
             </div>
           ) : null}
           {reviewRequired ? (
-            <button
+            <IconButton
+              label="Refresh assignments to confirm the saved state"
               type="button"
-              className="text-sm text-emerald-800 underline"
               onClick={() => setReloadAttempt((previous) => previous + 1)}
             >
-              Refresh assignments to confirm the saved state
-            </button>
+              <RefreshCcw aria-hidden="true" className="size-4" />
+            </IconButton>
           ) : null}
 
           {status === "loading" ? (
             <div className="space-y-3">
-              <div className="h-11 animate-pulse rounded-md bg-slate-100" />
-              <div className="h-28 animate-pulse rounded-md bg-slate-100" />
+              <div className="h-11 animate-pulse rounded-ui bg-slate-100" />
+              <div className="h-28 animate-pulse rounded-ui bg-slate-100" />
             </div>
           ) : status === "error" ? (
             <EmptyState
@@ -304,12 +309,12 @@ function TaskAssignmentsDialogContent({
             />
           ) : (
             <>
-              <div className="rounded-lg border border-border bg-surface-muted p-4">
+              <div className="rounded-ui border border-border bg-surface-muted p-4">
                 <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
                   {canAssign ? (
                     <input
                       aria-label="Search active team members"
-                      className="h-11 min-w-0 flex-1 rounded-md border border-slate-300 bg-surface px-3 text-sm text-slate-800 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-100"
+                      className="h-11 min-w-0 flex-1 rounded-ui border border-slate-300 bg-surface px-3 text-sm text-slate-800 outline-none focus:border-primary focus:ring-2 focus:ring-indigo-100"
                       onChange={(event) =>
                         setEligibleSearch(event.target.value)
                       }
@@ -350,7 +355,7 @@ function TaskAssignmentsDialogContent({
                     wrapperClassName="min-w-0 flex-1"
                   />
                   <button
-                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
+                    className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-ui bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
                     disabled={
                       !canAssign ||
                       !selectedUserId ||
@@ -373,7 +378,7 @@ function TaskAssignmentsDialogContent({
                 {canAssign &&
                 assignmentsData?.eligibleUsersPageInfo.hasNextPage ? (
                   <button
-                    className="mt-3 text-sm font-semibold text-emerald-800 underline underline-offset-2 disabled:opacity-60"
+                    className="mt-3 text-sm font-semibold text-primary underline underline-offset-2 disabled:opacity-60"
                     disabled={
                       isLoadingMoreEligible ||
                       isSubmitting ||
@@ -401,7 +406,7 @@ function TaskAssignmentsDialogContent({
                 <div className="space-y-3">
                   {assignments.map((assignment) => (
                     <div
-                      className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-3 rounded-ui border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between"
                       key={assignment.id}
                     >
                       <div className="min-w-0">
@@ -413,7 +418,7 @@ function TaskAssignmentsDialogContent({
                       </div>
                       {canAssign ? (
                         <button
-                          className="inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-rose-200 bg-surface px-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-70"
+                          className="inline-flex h-9 shrink-0 items-center justify-center rounded-ui border border-rose-200 bg-surface px-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:opacity-70"
                           disabled={
                             isSubmitting ||
                             busyAssignmentId !== null ||

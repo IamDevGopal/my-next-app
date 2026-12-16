@@ -1,4 +1,7 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirmation-provider";
+
+import { OwnerLabel } from "@/components/ui/owner-label";
 
 import { Edit3, Loader2, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -39,6 +42,7 @@ export function TeamOverview({
   onUpdated,
   team,
 }: TeamOverviewProps) {
+  const confirm = useConfirm();
   const [name, setName] = useState(team.name);
   const [description, setDescription] = useState(team.description ?? "");
   const [visibility, setVisibility] = useState<TeamVisibility>(team.visibility);
@@ -80,9 +84,12 @@ export function TeamOverview({
       return;
     }
 
-    const confirmed = window.confirm(
-      "Archive this team? It will disappear from normal team lists.",
-    );
+    const confirmed = await confirm({
+      title: "Archive team?",
+      description:
+        "Team work and chat will become unavailable. The owner can restore this team from the Archived filter.",
+      confirmLabel: "Archive team",
+    });
 
     if (!confirmed) {
       return;
@@ -142,7 +149,7 @@ export function TeamOverview({
 
   return (
     <form
-      className="min-w-0 rounded-lg border border-border p-3 sm:p-4"
+      className="min-w-0 rounded-ui border border-border p-3 sm:p-4"
       onSubmit={handleSubmit}
     >
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -152,7 +159,8 @@ export function TeamOverview({
             {team.name}
           </h3>
           <p className="mt-1 text-sm text-muted">
-            Owned by {team.owner.name} · {team.membersCount} active members
+            <OwnerLabel>Owned by {team.owner.name}</OwnerLabel> ·{" "}
+            {team.membersCount} active members
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -199,7 +207,7 @@ export function TeamOverview({
       <label className="mt-3 block text-sm font-semibold text-slate-800">
         Description
         <textarea
-          className="mt-2 min-h-24 w-full resize-y rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100 disabled:bg-surface-muted disabled:text-muted"
+          className="mt-2 min-h-24 w-full resize-y rounded-ui border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-3 focus:ring-indigo-100 disabled:bg-surface-muted disabled:text-muted"
           disabled={!canEdit}
           onChange={(event) => setDescription(event.target.value)}
           placeholder="What this team is responsible for"
@@ -211,7 +219,7 @@ export function TeamOverview({
         <div className="flex w-full flex-col gap-2 min-[360px]:flex-row min-[360px]:justify-end sm:w-auto">
           {canDelete ? (
             <button
-              className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-md border border-rose-200 bg-surface px-4 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-ui border border-rose-200 bg-surface px-4 text-sm font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-70"
               disabled={isDeleting || isSaving}
               onClick={() => void handleDelete()}
               type="button"
@@ -226,7 +234,7 @@ export function TeamOverview({
           ) : null}
           {canEdit ? (
             <button
-              className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-ui bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
               disabled={isSaving || isDeleting}
               type="submit"
             >

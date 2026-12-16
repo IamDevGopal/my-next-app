@@ -6,6 +6,7 @@ import { WorkspaceTabs } from "@/components/ui/workspace-tabs";
 import { useWorkspaceLocation } from "@/lib/navigation/use-workspace-location";
 import { readWorkspaceId } from "@/lib/navigation/workspace-id";
 import { Feedback } from "@/components/ui/feedback";
+import { EmptyState } from "@/components/ui/empty-state";
 import { getAuthSessionVersion } from "@/features/auth/utils/auth-storage";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 import { listDirectChats } from "../api/chat.api";
@@ -21,7 +22,6 @@ interface ChatWorkspaceProps {
   isUserOnline: (userId: string) => boolean;
 }
 
-
 export function ChatWorkspace({
   accessToken,
   currentUserId,
@@ -33,7 +33,10 @@ export function ChatWorkspace({
   const location = useWorkspaceLocation();
   const selectedChatId = readWorkspaceId(location.params?.get("chat") ?? null);
   const requestedView = location.params?.get("view");
-  const activeView = requestedView === "requests" || requestedView === "blocked" ? requestedView : "messages";
+  const activeView =
+    requestedView === "requests" || requestedView === "blocked"
+      ? requestedView
+      : "messages";
   const [message, setMessage] = useState<string | null>(null);
   const requests = useRef(0);
   const abort = useRef<AbortController | null>(null);
@@ -117,23 +120,126 @@ export function ChatWorkspace({
     location.update({ chat: null, view: null });
   }
 
-  const selectedChat = chats.find(chat => chat.id === selectedChatId) ?? (selectedSummary?.id === selectedChatId ? selectedSummary : null);
+  const selectedChat =
+    chats.find((chat) => chat.id === selectedChatId) ??
+    (selectedSummary?.id === selectedChatId ? selectedSummary : null);
 
-
-  return <section className="workspace-panel min-w-0 overflow-hidden">
-    <div className="workspace-toolbar"><div><h2 className="workspace-title">Your conversations</h2><p className="workspace-description">The right conversation, without the noise.</p></div></div>
-    <WorkspaceTabs label="Messaging sections" active={activeView} items={[
-      { value: "messages", label: "Messages", icon: MessageSquare, href: location.href({ view: null }) },
-      { value: "requests", label: "Chat requests", icon: Inbox, href: location.href({ view: "requests" }) },
-      { value: "blocked", label: "Blocked people", icon: ShieldOff, href: location.href({ view: "blocked" }) },
-    ]} />
-    {message ? <div className="p-4"><Feedback>{message}</Feedback></div> : null}
-    {activeView === "requests" ? <div className="p-4 sm:p-6"><ChatRequestPanel accessToken={accessToken} onChatCreated={handleChatCreated} onError={setMessage} /></div> : activeView === "blocked" ? <div className="p-4 sm:p-6"><UserBlocksPanel accessToken={accessToken} onError={setMessage} /></div> :
-    <div className="grid min-w-0 lg:grid-cols-[19rem_minmax(0,1fr)]">
-      <aside aria-label="Conversation list" className={(selectedChatId ? "hidden lg:block " : "block ") + "min-w-0 border-r border-border bg-surface-muted/30 p-4"}><DirectChatList chats={chats} hasMore={pageInfo?.hasNextPage ?? false} isLoading={isLoading} isRequestsLoading={false} selectedChatId={selectedChatId} isUserOnline={isUserOnline} onLoadMore={() => loadChats({ append: true, cursor: pageInfo?.nextCursor })} onRefresh={() => loadChats()} onSelect={handleSelectChat} /></aside>
-      <div className={(selectedChatId ? "block " : "hidden lg:block ") + "min-w-0"}>
-        {selectedChatId ? <MessageWindow key={selectedChatId} accessToken={accessToken} chatId={selectedChatId} currentUserId={currentUserId} participantName={selectedChat?.participant.name ?? "Conversation"} participantAvatar={selectedChat?.participant.avatarUrl ?? null} participantId={selectedChat?.participant.id ?? ""} canSend={!selectedChat || selectedChat.status === "ACTIVE"} onActivity={handleChatCreated} isUserOnline={isUserOnline} onBack={handleBack} onError={setMessage} /> : <div className="workspace-empty min-h-[32rem]"><span className="flex size-16 items-center justify-center rounded-2xl bg-primary-soft text-primary"><MessageCircle className="size-7" /></span><h3 className="mt-2 text-lg font-semibold">Make room for a conversation</h3><p className="max-w-sm text-sm leading-6 text-muted">Choose a conversation to pick up where you left off, or connect with someone new.</p><a href={location.href({ view: "requests" })} className="mt-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white">Start a conversation</a></div>}
+  return (
+    <section className="workspace-panel min-w-0 overflow-hidden">
+      <div className="workspace-toolbar">
+        <div>
+          <h2 className="workspace-title">Direct conversations</h2>
+          <p className="workspace-description">
+            One-to-one conversations with people in this workspace.
+          </p>
+        </div>
       </div>
-    </div>}
-  </section>;
+      <WorkspaceTabs
+        label="Messaging sections"
+        active={activeView}
+        items={[
+          {
+            value: "messages",
+            label: "Messages",
+            icon: MessageSquare,
+            href: location.href({ view: null }),
+          },
+          {
+            value: "requests",
+            label: "Chat requests",
+            icon: Inbox,
+            href: location.href({ view: "requests" }),
+          },
+          {
+            value: "blocked",
+            label: "Blocked users",
+            icon: ShieldOff,
+            href: location.href({ view: "blocked" }),
+          },
+        ]}
+      />
+      {message ? (
+        <div className="p-4">
+          <Feedback>{message}</Feedback>
+        </div>
+      ) : null}
+      {activeView === "requests" ? (
+        <div className="p-4 sm:p-6">
+          <ChatRequestPanel
+            accessToken={accessToken}
+            onChatCreated={handleChatCreated}
+            onError={setMessage}
+          />
+        </div>
+      ) : activeView === "blocked" ? (
+        <div className="p-4 sm:p-6">
+          <UserBlocksPanel accessToken={accessToken} onError={setMessage} />
+        </div>
+      ) : (
+        <div className="grid min-w-0 lg:grid-cols-[19rem_minmax(0,1fr)]">
+          <aside
+            aria-label="Conversation list"
+            className={
+              (selectedChatId ? "hidden lg:block " : "block ") +
+              "min-w-0 border-r border-border bg-surface-muted/30 p-4"
+            }
+          >
+            <DirectChatList
+              chats={chats}
+              hasError={Boolean(message)}
+              hasMore={pageInfo?.hasNextPage ?? false}
+              isLoading={isLoading}
+              isRequestsLoading={false}
+              selectedChatId={selectedChatId}
+              isUserOnline={isUserOnline}
+              onLoadMore={() =>
+                loadChats({ append: true, cursor: pageInfo?.nextCursor })
+              }
+              onRefresh={() => loadChats()}
+              onSelect={handleSelectChat}
+            />
+          </aside>
+          <div
+            className={
+              (selectedChatId ? "block " : "hidden lg:block ") + "min-w-0"
+            }
+          >
+            {selectedChatId ? (
+              <MessageWindow
+                key={selectedChatId}
+                accessToken={accessToken}
+                chatId={selectedChatId}
+                currentUserId={currentUserId}
+                participantName={
+                  selectedChat?.participant.name ?? "Conversation"
+                }
+                participantAvatar={selectedChat?.participant.avatarUrl ?? null}
+                participantId={selectedChat?.participant.id ?? ""}
+                canSend={!selectedChat || selectedChat.status === "ACTIVE"}
+                onActivity={handleChatCreated}
+                isUserOnline={isUserOnline}
+                onBack={handleBack}
+                onError={setMessage}
+              />
+            ) : (
+              <div className="p-4">
+                <EmptyState
+                  icon={<MessageCircle />}
+                  title="Choose a conversation"
+                  description="Pick a conversation to continue, or use Chat requests to connect with someone new."
+                >
+                  <a
+                    href={location.href({ view: "requests" })}
+                    className="rounded-ui bg-primary px-4 py-2.5 text-sm font-semibold text-white"
+                  >
+                    Start a conversation
+                  </a>
+                </EmptyState>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  );
 }

@@ -25,6 +25,7 @@ export function MessageWindow(props: MessageWindowProps) {
       accessToken={props.accessToken}
       currentUserId={props.currentUserId}
       name={props.participantName}
+      participantId={props.participantId}
       avatar={props.participantAvatar}
       online={props.isUserOnline(props.participantId)}
       onBack={props.onBack}

@@ -44,7 +44,7 @@ export function OnlineIndicator({
   return (
     <span
       className="inline-flex items-center gap-1.5"
-      title={STATUS_LABELS[displayStatus]}
+      data-tooltip={STATUS_LABELS[displayStatus]}
     >
       <span
         className={`inline-block rounded-full ${SIZE_MAP[size]} ring-white ${STATUS_COLORS[displayStatus]} ${

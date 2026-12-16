@@ -1,4 +1,4 @@
-import { apiRequest as requestApi } from "@/lib/http/api-client";
+import { workspaceApiRequest as requestApi } from "@/features/workspaces/api/workspace-request";
 import type {
   NotificationPageData,
   NotificationData,

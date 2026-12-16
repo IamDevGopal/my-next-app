@@ -8,12 +8,14 @@ export function Dialog({
   onClose,
   open = true,
   dismissible = true,
+  descriptionId,
 }: {
   children: ReactNode;
   label: string;
   onClose: () => void | Promise<void>;
   open?: boolean;
   dismissible?: boolean;
+  descriptionId?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -32,8 +34,11 @@ export function Dialog({
     <dialog
       ref={ref}
       aria-label={label}
+      aria-describedby={descriptionId}
       className="fixed inset-0 m-0 hidden h-dvh w-screen max-h-none max-w-none items-center justify-center overflow-y-auto border-0 bg-transparent p-4 open:flex backdrop:bg-slate-950/40"
-      onClick={(event) => { if (event.target === event.currentTarget && dismissible) void onClose(); }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget && dismissible) void onClose();
+      }}
       onCancel={(event) => {
         event.preventDefault();
         if (dismissible) void onClose();

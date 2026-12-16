@@ -7,6 +7,6 @@
  *
  * Admin-platform roles (SUPER_ADMIN / MANAGER) will NEVER appear in this
  * type — they belong to a separate identity domain. See
- * docs/architecture/access-control.md in the parent TaskFlow repository.
+ * docs/architecture/access-control.md in the parent Cohespace repository.
  */
 export type UserRole = "USER";

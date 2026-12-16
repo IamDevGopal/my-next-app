@@ -3,7 +3,7 @@
 import { Dialog } from "@headlessui/react";
 import { Download, Paperclip, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { requestApiBlob } from "@/lib/http/api-blob-client";
+import { workspaceApiBlob as requestApiBlob } from "@/features/workspaces/api/workspace-request";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 import type { FileRecord } from "../types/files.type";
 import { formatFileSize } from "@/lib/format-file-size";
@@ -65,7 +65,7 @@ export function FilePreview({ file, accessToken, onClose }: FilePreviewProps) {
 
       {/* Panel */}
       <div className="fixed inset-0 flex items-center justify-center p-4">
-        <Dialog.Panel className="relative flex max-h-[90vh] w-full max-w-3xl flex-col rounded-2xl bg-surface shadow-2xl">
+        <Dialog.Panel className="relative flex max-h-[90vh] w-full max-w-3xl flex-col rounded-ui bg-surface shadow-2xl">
           {/* Header */}
           <div className="flex items-center gap-3 border-b border-neutral-200 px-6 py-4">
             <div className="min-w-0 flex-1">
@@ -78,16 +78,17 @@ export function FilePreview({ file, accessToken, onClose }: FilePreviewProps) {
             </div>
             <a
               aria-disabled={!previewUrl}
-              className="inline-flex h-9 items-center rounded-lg bg-emerald-600 px-4 text-xs font-semibold text-white transition hover:bg-primary aria-disabled:pointer-events-none aria-disabled:opacity-60"
+              className="inline-flex h-9 items-center rounded-ui bg-primary px-4 text-xs font-semibold text-white transition hover:bg-primary aria-disabled:pointer-events-none aria-disabled:opacity-60"
               download={file.originalName}
               href={previewUrl ?? undefined}
             >
-              <Download aria-hidden="true" className="mr-2 size-4" />{isLoading ? "Loading" : "Download"}
+              <Download aria-hidden="true" className="mr-2 size-4" />
+              {isLoading ? "Loading" : "Download"}
             </a>
             <button
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-700"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-ui text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-700"
               aria-label="Close file preview"
-              title="Close preview"
+              data-tooltip="Close preview"
               onClick={onClose}
               type="button"
             >
@@ -108,18 +109,18 @@ export function FilePreview({ file, accessToken, onClose }: FilePreviewProps) {
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 alt={file.originalName}
-                className="mx-auto max-h-[65vh] rounded-lg object-contain"
+                className="mx-auto max-h-[65vh] rounded-ui object-contain"
                 src={previewUrl}
               />
             ) : previewUrl && isPdf ? (
               <iframe
-                className="h-[65vh] w-full rounded-lg"
+                className="h-[65vh] w-full rounded-ui"
                 src={previewUrl}
                 title={file.originalName}
               />
             ) : previewUrl && isText ? (
               <iframe
-                className="h-[65vh] w-full rounded-lg bg-neutral-50"
+                className="h-[65vh] w-full rounded-ui bg-neutral-50"
                 src={previewUrl}
                 title={file.originalName}
               />
@@ -129,7 +130,7 @@ export function FilePreview({ file, accessToken, onClose }: FilePreviewProps) {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-16 text-neutral-500">
-                <div className="mb-3 flex size-16 items-center justify-center rounded-2xl bg-neutral-100 text-3xl">
+                <div className="mb-3 flex size-16 items-center justify-center rounded-ui bg-neutral-100 text-3xl">
                   <Paperclip aria-hidden="true" className="size-7" />
                 </div>
                 <p className="text-sm font-medium">Preview not available</p>

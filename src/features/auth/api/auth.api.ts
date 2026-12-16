@@ -71,8 +71,22 @@ export function me(accessToken: string) {
   });
 }
 
-export function listSessions(accessToken: string) {
-  return apiRequest<SessionsListData>("/auth/sessions", {
+export function listSessions(
+  accessToken: string,
+  query: {
+    cursor?: string;
+    search?: string;
+    limit?: number;
+    sortBy?: string;
+    sortOrder?: string;
+  } = {},
+  signal?: AbortSignal,
+) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query))
+    if (value !== undefined && value !== "") params.set(key, String(value));
+  return apiRequest<SessionsListData>(`/auth/sessions?${params}`, {
+    signal,
     method: "GET",
     accessToken,
   });

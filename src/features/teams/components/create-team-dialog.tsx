@@ -77,7 +77,7 @@ export function CreateTeamDialog({
   return (
     <Dialog label="Create a team" onClose={onClose} dismissible={!isSubmitting}>
       <form
-        className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-surface shadow-xl"
+        className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-ui bg-surface shadow-xl"
         onSubmit={handleSubmit}
       >
         <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-4 sm:px-5">
@@ -90,11 +90,11 @@ export function CreateTeamDialog({
             </p>
           </div>
           <button
-            className="inline-flex size-9 items-center justify-center rounded-md border border-border text-muted transition hover:bg-surface-muted"
+            className="inline-flex size-9 items-center justify-center rounded-ui border border-border text-muted transition hover:bg-surface-muted"
             disabled={isSubmitting}
             onClick={onClose}
             type="button"
-            title="Close"
+            data-tooltip="Close"
           >
             <X className="size-4" />
           </button>
@@ -105,7 +105,7 @@ export function CreateTeamDialog({
           <label className="block text-sm font-semibold text-slate-800">
             Description
             <textarea
-              className="mt-2 min-h-24 w-full resize-y rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-3 focus:ring-emerald-100"
+              className="mt-2 min-h-24 w-full resize-y rounded-ui border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none transition placeholder:text-slate-400 focus:border-primary focus:ring-3 focus:ring-indigo-100"
               onChange={(event) => setDescription(event.target.value)}
               placeholder="What this team will coordinate"
               value={description}
@@ -131,7 +131,7 @@ export function CreateTeamDialog({
           {outcomeUnknown ? (
             <button
               type="button"
-              className="text-sm text-emerald-800 underline"
+              className="text-sm text-primary underline"
               onClick={() => window.location.reload()}
             >
               Reload to review teams before retrying
@@ -141,7 +141,7 @@ export function CreateTeamDialog({
 
         <div className="flex flex-col-reverse gap-2 border-t border-border px-4 py-4 sm:flex-row sm:justify-end sm:px-5">
           <button
-            className="inline-flex h-10 items-center justify-center rounded-md border border-slate-300 bg-surface px-4 text-sm font-semibold text-slate-800 transition hover:bg-surface-muted"
+            className="inline-flex h-10 items-center justify-center rounded-ui border border-slate-300 bg-surface px-4 text-sm font-semibold text-slate-800 transition hover:bg-surface-muted"
             disabled={isSubmitting}
             onClick={onClose}
             type="button"
@@ -149,7 +149,7 @@ export function CreateTeamDialog({
             Cancel
           </button>
           <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-ui bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
             disabled={isSubmitting || outcomeUnknown}
             type="submit"
           >

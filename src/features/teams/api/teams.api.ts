@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/http/api-client";
+import { workspaceApiRequest as apiRequest } from "@/features/workspaces/api/workspace-request";
 import type {
   CreateTeamInvitePayload,
   CreateTeamPayload,
@@ -19,11 +19,16 @@ import type {
 } from "../types/team.type";
 
 interface CursorQuery {
+  q?: string;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+  role?: import("../types/team.type").TeamMemberRole;
   limit?: number;
   cursor?: string | null;
 }
 
 interface TeamListQuery extends CursorQuery {
+  status?: "ACTIVE" | "ARCHIVED";
   q?: string;
 }
 
@@ -62,7 +67,11 @@ export function createTeam(accessToken: string, payload: CreateTeamPayload) {
   });
 }
 
-export function listTeams(accessToken: string, query: TeamListQuery = {}, signal?: AbortSignal) {
+export function listTeams(
+  accessToken: string,
+  query: TeamListQuery = {},
+  signal?: AbortSignal,
+) {
   const params = toSearchParams({ limit: 20, ...query });
 
   return apiRequest<TeamsResponseData>(`/teams?${params}`, {
@@ -75,12 +84,14 @@ export function listTeams(accessToken: string, query: TeamListQuery = {}, signal
 export function discoverTeams(
   accessToken: string,
   query: TeamDiscoveryQuery = {},
+  signal?: AbortSignal,
 ) {
   const params = toSearchParams({ limit: 10, ...query });
 
   return apiRequest<TeamDiscoveryResponseData>(`/teams/discover?${params}`, {
     method: "GET",
     accessToken,
+    signal,
   });
 }
 
@@ -141,6 +152,7 @@ export function listTeamMembers(
   accessToken: string,
   teamId: string,
   query: CursorQuery = {},
+  signal?: AbortSignal,
 ) {
   const params = toSearchParams({ limit: 20, ...query });
 
@@ -149,6 +161,7 @@ export function listTeamMembers(
     {
       method: "GET",
       accessToken,
+      signal,
     },
   );
 }
@@ -218,6 +231,7 @@ export function listTeamInvites(
   accessToken: string,
   teamId: string,
   query: TeamInviteListQuery = {},
+  signal?: AbortSignal,
 ) {
   const params = toSearchParams({ limit: 20, ...query });
 
@@ -226,6 +240,7 @@ export function listTeamInvites(
     {
       method: "GET",
       accessToken,
+      signal,
     },
   );
 }
@@ -233,12 +248,14 @@ export function listTeamInvites(
 export function listReceivedTeamInvites(
   accessToken: string,
   query: TeamInviteListQuery = {},
+  signal?: AbortSignal,
 ) {
   const params = toSearchParams({ limit: 20, ...query });
 
   return apiRequest<TeamInvitesResponseData>(`/team-invites?${params}`, {
     method: "GET",
     accessToken,
+    signal,
   });
 }
 
@@ -295,6 +312,7 @@ export function listTeamJoinRequests(
   accessToken: string,
   teamId: string,
   query: TeamJoinRequestListQuery = {},
+  signal?: AbortSignal,
 ) {
   const params = toSearchParams({ limit: 20, ...query });
 
@@ -303,6 +321,7 @@ export function listTeamJoinRequests(
     {
       method: "GET",
       accessToken,
+      signal,
     },
   );
 }
@@ -310,6 +329,7 @@ export function listTeamJoinRequests(
 export function listMyJoinRequests(
   accessToken: string,
   query: TeamJoinRequestListQuery = {},
+  signal?: AbortSignal,
 ) {
   const params = toSearchParams({ limit: 20, ...query });
 
@@ -318,6 +338,7 @@ export function listMyJoinRequests(
     {
       method: "GET",
       accessToken,
+      signal,
     },
   );
 }
@@ -358,4 +379,11 @@ export function rejectJoinRequest(
       accessToken,
     },
   );
+}
+
+export function restoreTeam(accessToken: string, teamId: string) {
+  return apiRequest<TeamResponseData>(`/teams/${teamId}/restore`, {
+    method: "POST",
+    accessToken,
+  });
 }

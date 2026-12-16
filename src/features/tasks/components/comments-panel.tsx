@@ -1,4 +1,9 @@
 "use client";
+import { EmptyState } from "@/components/ui/empty-state";
+
+import { RefreshCcw } from "lucide-react";
+
+import { IconButton } from "@/components/ui/icon-button";
 
 import { useCallback, useEffect, useState } from "react";
 import { getErrorMessage } from "@/lib/http/get-error-message";
@@ -101,19 +106,19 @@ function CommentsPanelContent({
 
   return (
     <section
-      className="min-w-0 space-y-4 rounded-lg border border-border bg-surface p-4"
+      className="min-w-0 space-y-4 rounded-ui border border-border bg-surface p-4"
       aria-label="Task comments"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold text-slate-900">Comments</h3>
-        <button
+        <IconButton
+          label="Refresh comments"
           type="button"
           disabled={loading}
-          className="text-xs text-emerald-800 underline"
           onClick={() => void page.load()}
         >
-          Refresh comments
-        </button>
+          <RefreshCcw aria-hidden="true" className="size-4" />
+        </IconButton>
         <span className="text-xs text-muted">
           {page.comments.length} discussions loaded
         </span>
@@ -130,14 +135,14 @@ function CommentsPanelContent({
       {page.error || linkError ? (
         <div role="alert" className="space-y-2 text-sm text-rose-700">
           <p>{page.error ?? linkError}</p>
-          <button
+          <IconButton
+            label="Refresh comments"
             type="button"
             disabled={loading}
-            className="underline"
             onClick={() => void page.load()}
           >
-            Refresh comments
-          </button>
+            <RefreshCcw aria-hidden="true" className="size-4" />
+          </IconButton>
         </div>
       ) : null}
       {loading && !page.comments.length ? (
@@ -146,7 +151,10 @@ function CommentsPanelContent({
         </p>
       ) : null}
       {!loading && !page.error && !page.comments.length ? (
-        <p className="text-sm text-muted">No comments yet.</p>
+        <EmptyState
+          title="No comments yet"
+          description="Task discussions will appear here."
+        />
       ) : null}
       {focusedComment ? (
         <p className="text-xs text-muted">
@@ -172,7 +180,7 @@ function CommentsPanelContent({
         <button
           type="button"
           disabled={loading}
-          className="text-sm text-emerald-800 underline"
+          className="text-sm text-primary underline"
           onClick={() => void page.load(page.pageInfo.nextCursor)}
         >
           {loading ? "Loading..." : "Load older discussions"}

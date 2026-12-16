@@ -63,7 +63,7 @@ export function RoleChangeDialog({
       dismissible={!isBusy}
       onClose={onClose}
     >
-      <div className="w-full max-w-md rounded-lg bg-surface shadow-xl">
+      <div className="w-full max-w-md rounded-ui bg-surface shadow-xl">
         <div className="flex items-start justify-between gap-4 border-b border-border px-4 py-4">
           <div className="flex items-center gap-3">
             <UserAvatar
@@ -83,10 +83,10 @@ export function RoleChangeDialog({
             </div>
           </div>
           <button
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-border text-muted transition hover:bg-surface-muted"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-ui border border-border text-muted transition hover:bg-surface-muted"
             disabled={isBusy}
             onClick={onClose}
-            title="Close"
+            data-tooltip="Close"
             type="button"
           >
             <X className="size-4" />
@@ -114,7 +114,7 @@ export function RoleChangeDialog({
 
               return (
                 <button
-                  className={`flex w-full min-w-0 items-start gap-3 rounded-md border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                  className={`flex w-full min-w-0 items-start gap-3 rounded-ui border p-3 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
                     isSelected
                       ? "border-emerald-300 bg-primary-soft"
                       : "border-border bg-surface hover:bg-surface-muted"
@@ -126,7 +126,7 @@ export function RoleChangeDialog({
                   type="button"
                 >
                   <div
-                    className={`flex size-9 shrink-0 items-center justify-center rounded-md ${
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-ui ${
                       isSelected
                         ? "bg-emerald-100 text-primary"
                         : "bg-slate-100 text-muted"
@@ -140,7 +140,7 @@ export function RoleChangeDialog({
                         {option.label}
                       </span>
                       {isCurrent ? (
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-muted">
+                        <span className="rounded-ui bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-muted">
                           Current
                         </span>
                       ) : null}
@@ -157,7 +157,7 @@ export function RoleChangeDialog({
 
         <div className="flex flex-col-reverse gap-2 border-t border-border px-4 py-4 sm:flex-row sm:justify-end">
           <button
-            className="inline-flex h-10 items-center justify-center rounded-md border border-slate-300 bg-surface px-4 text-sm font-semibold text-slate-800 transition hover:bg-surface-muted"
+            className="inline-flex h-10 items-center justify-center rounded-ui border border-slate-300 bg-surface px-4 text-sm font-semibold text-slate-800 transition hover:bg-surface-muted"
             disabled={isBusy}
             onClick={onClose}
             type="button"
@@ -165,7 +165,7 @@ export function RoleChangeDialog({
             Cancel
           </button>
           <button
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-ui bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
             disabled={isBusy || selectedRole === member.role}
             onClick={() => void onConfirm(member.id, selectedRole)}
             type="button"

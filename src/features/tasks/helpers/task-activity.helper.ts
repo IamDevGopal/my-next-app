@@ -3,6 +3,7 @@ const labels: Readonly<Record<string, string>> = {
   "task.updated": "updated the task",
   "task.status_updated": "changed the task status",
   "task.archived": "archived the task",
+  "task.restored": "restored the task",
   "task.reminder_queued": "queued reminder notifications",
   "assignment.created": "assigned a teammate",
   "assignment.removed": "removed an assignment",

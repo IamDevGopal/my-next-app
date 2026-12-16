@@ -1,5 +1,5 @@
-import { OverviewWorkspace } from "@/features/overview/components/overview-workspace";
+import { WorkspaceList } from "@/features/workspaces/components/workspace-list";
 
 export default function DashboardPage() {
-  return <OverviewWorkspace />;
+  return <WorkspaceList />;
 }

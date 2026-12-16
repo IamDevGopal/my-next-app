@@ -55,6 +55,7 @@ export interface TaskPermissionsData {
   canRead: boolean;
   canUpdate: boolean;
   canArchive: boolean;
+  canRestore: boolean;
   canAssign: boolean;
   canComment: boolean;
   canAttach: boolean;

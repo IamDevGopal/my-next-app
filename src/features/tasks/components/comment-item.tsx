@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirmation-provider";
 
 import { Edit3, Reply, Trash2 } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
@@ -35,12 +36,18 @@ export function CommentItem({
   onDelete,
   onReply,
 }: CommentItemProps) {
+  const confirm = useConfirm();
   const [editing, setEditing] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function remove() {
+    if (
+      !(await confirm(
+        "Delete this comment and its replies and attachments? This cannot be undone.",
+      ))
+    )
+      return;
     setDeleting(true);
     setError(null);
     try {
@@ -59,7 +66,7 @@ export function CommentItem({
   return (
     <article
       id={"comment-" + comment.id}
-      className="scroll-mt-24 rounded-lg border border-border bg-surface p-3"
+      className="scroll-mt-24 rounded-ui border border-border bg-surface p-3"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
@@ -70,10 +77,7 @@ export function CommentItem({
           />
           <div>
             <p className="text-sm font-semibold">{comment.author.name}</p>
-            <time
-              dateTime={comment.createdAt}
-              className="text-xs text-muted"
-            >
+            <time dateTime={comment.createdAt} className="text-xs text-muted">
               {formatTaskTime(comment.createdAt)}
               {comment.editedAt ? " (edited)" : ""}
             </time>
@@ -82,13 +86,33 @@ export function CommentItem({
         {canWrite && !editing ? (
           <div className="flex gap-1 text-xs">
             {onReply ? (
-<IconButton label="Reply to comment" className="size-9 min-h-9" onClick={onReply}><Reply className="size-4" /></IconButton>
+              <IconButton
+                label="Reply to comment"
+                className="size-9 min-h-9"
+                onClick={onReply}
+              >
+                <Reply className="size-4" />
+              </IconButton>
             ) : null}
             {isOwnComment ? (
-<IconButton label="Edit comment" className="size-9 min-h-9" onClick={() => setEditing(true)}><Edit3 className="size-4" /></IconButton>
+              <IconButton
+                label="Edit comment"
+                className="size-9 min-h-9"
+                onClick={() => setEditing(true)}
+              >
+                <Edit3 className="size-4" />
+              </IconButton>
             ) : null}
             {isOwnComment || canModerate ? (
-<IconButton label="Delete comment" danger className="size-9 min-h-9" onClick={() => setConfirmDelete(true)}><Trash2 className="size-4" /></IconButton>
+              <IconButton
+                label="Delete comment"
+                danger
+                className="size-9 min-h-9"
+                disabled={deleting}
+                onClick={() => void remove()}
+              >
+                <Trash2 className="size-4" />
+              </IconButton>
             ) : null}
           </div>
         ) : null}
@@ -118,30 +142,6 @@ export function CommentItem({
         <p role="alert" className="mt-2 text-sm text-rose-700">
           {error}
         </p>
-      ) : null}
-      {confirmDelete && canWrite ? (
-        <div className="mt-3 flex flex-wrap items-center gap-3 rounded bg-rose-50 p-3 text-sm">
-          <p>
-            {comment.parentId
-              ? "Delete this reply and its attachments?"
-              : "Delete this discussion, replies and attachments?"}
-          </p>
-          <button
-            type="button"
-            disabled={deleting}
-            className="text-rose-800 underline"
-            onClick={() => void remove()}
-          >
-            {deleting ? "Deleting..." : "Confirm delete"}
-          </button>
-          <button
-            type="button"
-            disabled={deleting}
-            onClick={() => setConfirmDelete(false)}
-          >
-            Cancel
-          </button>
-        </div>
       ) : null}
     </article>
   );

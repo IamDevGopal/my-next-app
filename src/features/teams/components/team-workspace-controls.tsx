@@ -1,6 +1,8 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { EmptyState as SharedEmptyState } from "@/components/ui/empty-state";
+import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { formatEnum } from "../helpers/team-display.helper";
 
@@ -60,8 +62,17 @@ export function SelectField({
 }
 
 export function StatusPill({ value }: { value: string }) {
+  const tone = ["REJECTED", "REVOKED", "CANCELLED", "EXPIRED"].includes(value)
+    ? "bg-rose-50 text-rose-700"
+    : value === "PENDING"
+      ? "bg-amber-50 text-amber-800"
+      : ["ACCEPTED", "APPROVED", "ACTIVE"].includes(value)
+        ? "bg-primary-soft text-primary"
+        : "bg-surface-muted text-muted";
   return (
-    <span className="shrink-0 rounded-md bg-primary-soft px-2 py-1 text-xs font-semibold text-primary">
+    <span
+      className={"shrink-0 rounded-ui px-2 py-1 text-xs font-semibold " + tone}
+    >
       {formatEnum(value)}
     </span>
   );
@@ -83,26 +94,13 @@ export function EmptyState({
   title,
 }: EmptyStateProps) {
   return (
-    <div className="flex min-h-96 items-center justify-center rounded-lg border border-dashed border-slate-300 bg-surface-muted p-6 text-center">
-      <div>
-        <div className="mx-auto flex size-11 items-center justify-center rounded-md bg-surface text-muted">
-          {icon}
-        </div>
-        <h3 className="mt-3 text-base font-semibold text-foreground">
-          {title}
-        </h3>
-        <p className="mt-1 max-w-sm text-sm text-muted">{text}</p>
-        {actionLabel && onAction ? (
-          <button
-            className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-semibold text-white transition hover:bg-primary-hover"
-            onClick={onAction}
-            type="button"
-          >
-            <Plus className="size-4" />
-            {actionLabel}
-          </button>
-        ) : null}
-      </div>
-    </div>
+    <SharedEmptyState icon={icon} title={title} description={text}>
+      {actionLabel && onAction && (
+        <Button variant="primary" onClick={onAction}>
+          <Plus aria-hidden="true" className="size-4" />
+          {actionLabel}
+        </Button>
+      )}
+    </SharedEmptyState>
   );
 }

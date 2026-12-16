@@ -9,7 +9,7 @@ import type { ApiResponse, ApiSuccessResponse } from "./api-response.type";
 import { parseApiResponse } from "./parse-api-response";
 import { withRequestDeadline } from "./request-deadline";
 
-interface ApiRequestOptions extends Omit<RequestInit, "body"> {
+export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
   body?: FormData | unknown;
   accessToken?: string;
   timeoutMs?: number;

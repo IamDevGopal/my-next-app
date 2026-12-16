@@ -39,13 +39,13 @@ export default function Error({ statusCode }: { statusCode?: number }) {
             padding: "0.5rem 1rem",
             background: "#020617",
             color: "white",
-            borderRadius: "0.375rem",
+            borderRadius: "var(--radius-ui, 6px)",
             textDecoration: "none",
             fontSize: "0.875rem",
             fontWeight: 600,
           }}
         >
-          Back to TaskFlow
+          Back to Cohespace
         </a>
       </div>
     </main>

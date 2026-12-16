@@ -4,7 +4,9 @@ import { ImageIcon, Trash2, Upload } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { FormMessage } from "@/features/auth/components/form-message";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirmation-provider";
 import { AVATAR_UPLOAD_RULES } from "../types/media.type";
+import { usePrivateAvatar } from "../hooks/use-private-avatar";
 import {
   createImagePreviewUrl,
   validateAvatarImage,
@@ -33,11 +35,13 @@ export function AvatarUploadControl({
   onRemove,
   onUpload,
 }: AvatarUploadControlProps) {
+  const confirm = useConfirm();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
-  const displayUrl = previewUrl ?? avatarUrl;
+  const privateUrl = usePrivateAvatar(avatarUrl);
+  const displayUrl = previewUrl ?? privateUrl;
   const errorId = `${inputId}-error`;
   const messageId = `${inputId}-message`;
   const hintId = `${inputId}-hint`;
@@ -91,6 +95,15 @@ export function AvatarUploadControl({
   }
 
   async function handleRemove() {
+    if (
+      !(await confirm({
+        title: "Remove photo?",
+        description:
+          "Your initials will appear in place of this photo. You can upload a new photo later.",
+        confirmLabel: "Remove photo",
+      }))
+    )
+      return;
     setLocalError(null);
 
     if (previewUrl) {
@@ -112,7 +125,7 @@ export function AvatarUploadControl({
       >
         <div
           aria-label={name}
-          className={`flex shrink-0 items-center justify-center bg-primary bg-cover bg-center font-semibold text-white shadow-sm ${size === "lg" ? "avatar-upload-image rounded-2xl text-4xl ring-4 ring-white" : "size-16 rounded-md text-lg"}`}
+          className={`flex shrink-0 items-center justify-center bg-primary bg-cover bg-center font-semibold text-white shadow-sm ${size === "lg" ? "avatar-upload-image rounded-full text-4xl ring-4 ring-white" : "size-16 rounded-full text-lg"}`}
           role="img"
           style={
             displayUrl ? { backgroundImage: `url("${displayUrl}")` } : undefined

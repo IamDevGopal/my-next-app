@@ -28,7 +28,10 @@ export function TasksWorkspace({
   const [isTeamsLoading, setIsTeamsLoading] = useState(true);
   const location = useWorkspaceLocation();
   const requestedView = location.params?.get("view");
-  const activeView = requestedView === "team" || requestedView === "shared" ? requestedView : "personal";
+  const activeView =
+    requestedView === "team" || requestedView === "shared"
+      ? requestedView
+      : "personal";
   const requestedTeam = readWorkspaceId(location.params?.get("team") ?? null);
   const [fallbackTeamId, setSelectedTeamId] = useState("");
   const selectedTeamId = requestedTeam ?? fallbackTeamId;
@@ -105,13 +108,25 @@ export function TasksWorkspace({
   }
 
   useEffect(() => {
-    if (!requestedTeam || isTeamsLoading || teams.some(team => team.id === requestedTeam)) return;
+    if (
+      !requestedTeam ||
+      isTeamsLoading ||
+      teams.some((team) => team.id === requestedTeam)
+    )
+      return;
     const controller = new AbortController();
-    void getTeam(accessToken, requestedTeam, controller.signal).then(response => {
-      if (!controller.signal.aborted) setTeams(current => current.some(team => team.id === response.data.team.id) ? current : [...current, response.data.team]);
-    }).catch(cause => {
-      if (!controller.signal.aborted) setTeamsMessage(getErrorMessage(cause));
-    });
+    void getTeam(accessToken, requestedTeam, controller.signal)
+      .then((response) => {
+        if (!controller.signal.aborted)
+          setTeams((current) =>
+            current.some((team) => team.id === response.data.team.id)
+              ? current
+              : [...current, response.data.team],
+          );
+      })
+      .catch((cause) => {
+        if (!controller.signal.aborted) setTeamsMessage(getErrorMessage(cause));
+      });
     return () => controller.abort();
   }, [accessToken, isTeamsLoading, requestedTeam, teams]);
 
@@ -120,15 +135,39 @@ export function TasksWorkspace({
     [selectedTeamId, teams],
   );
 
-
   return (
     <section className="workspace-panel min-w-0 overflow-hidden">
-      <WorkspaceTabs label="Task workspaces" active={activeView} items={[
-        { value: "personal", label: "My tasks", icon: UserRound, href: location.href({ view: null, team: null }) },
-        { value: "team", label: "Team tasks", icon: ShieldCheck, href: location.href({ view: "team" }) },
-        { value: "shared", label: "Shared with me", icon: UsersRound, href: location.href({ view: "shared", team: null }) },
-      ]} />
-      <div className={activeView === "team" || teamsMessage ? "border-b border-border px-4 py-4 sm:px-6" : ""}>
+      <WorkspaceTabs
+        label="Task workspaces"
+        active={activeView}
+        items={[
+          {
+            value: "personal",
+            label: "My tasks",
+            icon: UserRound,
+            href: location.href({ view: null, team: null }),
+          },
+          {
+            value: "team",
+            label: "Team tasks",
+            icon: ShieldCheck,
+            href: location.href({ view: "team" }),
+          },
+          {
+            value: "shared",
+            label: "Shared with me",
+            icon: UsersRound,
+            href: location.href({ view: "shared", team: null }),
+          },
+        ]}
+      />
+      <div
+        className={
+          activeView === "team" || teamsMessage
+            ? "border-b border-border px-4 py-4 sm:px-6"
+            : ""
+        }
+      >
         {activeView === "team" ? (
           <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
@@ -141,7 +180,10 @@ export function TasksWorkspace({
             <InlineSelect
               disabled={isTeamsLoading || teams.length === 0}
               label="Team workspace"
-              onChange={teamId => { setSelectedTeamId(teamId); location.update({ team: teamId }); }}
+              onChange={(teamId) => {
+                setSelectedTeamId(teamId);
+                location.update({ team: teamId });
+              }}
               options={
                 teams.length === 0
                   ? [isTeamsLoading ? "Loading teams" : "No teams yet"]
@@ -164,7 +206,7 @@ export function TasksWorkspace({
               <button
                 type="button"
                 disabled={isTeamsLoading}
-                className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-50"
+                className="rounded-ui border border-slate-300 px-3 py-2 text-sm font-semibold disabled:opacity-50"
                 onClick={() => void loadMoreTeams()}
               >
                 Load more teams
@@ -174,7 +216,7 @@ export function TasksWorkspace({
         ) : null}
 
         {teamsMessage ? (
-          <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+          <div className="mt-4 rounded-ui border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
             {teamsMessage}
           </div>
         ) : null}

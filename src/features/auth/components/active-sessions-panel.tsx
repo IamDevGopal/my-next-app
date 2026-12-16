@@ -1,7 +1,17 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirmation-provider";
+import {
+  hasTableFilters,
+  defaultTableQuery,
+  TableToolbar,
+  TablePagination,
+} from "@/components/ui/table-controls";
+import { EmptyState } from "@/components/ui/empty-state";
 
-import { Laptop, LogOut, RefreshCcw } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCursorList } from "@/lib/hooks/use-cursor-list";
+
+import { Laptop, LogOut } from "lucide-react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { listSessions } from "../api/auth.api";
 import { revokeDeviceSession } from "../services/session-actions";
@@ -15,51 +25,48 @@ import {
   DataTableRow,
 } from "@/components/ui/data-table";
 
-type Status = "loading" | "ready" | "error";
-
 export function ActiveSessionsPanel() {
+  const confirm = useConfirm();
   const router = useRouter();
   const { getRequestToken, sessionVersion } = useSession();
-  const [sessions, setSessions] = useState<SessionData[]>([]);
-  const [status, setStatus] = useState<Status>("loading");
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [query, setQuery] = useState(defaultTableQuery);
+  const [revokeError, setErrorMessage] = useState<string | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
-  const requests = useRef(0);
-
-  const load = useCallback(async () => {
-    const request = ++requests.current;
-    const version = sessionVersion;
-    setStatus("loading");
-    setErrorMessage(null);
-    try {
-      const response = await listSessions(getRequestToken());
-      if (request !== requests.current || getAuthSessionVersion() !== version)
-        return;
-      setSessions(response.data.sessions);
-      setStatus("ready");
-    } catch (error) {
-      if (request !== requests.current || getAuthSessionVersion() !== version)
-        return;
-      setErrorMessage(getErrorMessage(error));
-      setStatus("error");
-    }
-  }, [getRequestToken, sessionVersion]);
-
-  useEffect(() => {
-    void load();
-    return () => {
-      requests.current += 1;
-    };
-  }, [load]);
+  const list = useCursorList(
+    JSON.stringify([sessionVersion, query]),
+    async (cursor, signal) => {
+      const response = await listSessions(
+        getRequestToken(),
+        {
+          cursor,
+          search: query.q,
+          limit: query.limit,
+          sortBy: query.sortBy,
+          sortOrder: query.sortOrder,
+        },
+        signal,
+      );
+      return {
+        items: response.data.sessions,
+        nextCursor: response.data.pageInfo.nextCursor,
+      };
+    },
+    (session) => session.id,
+  );
+  const sessions = list.items;
+  const errorMessage = list.error ?? revokeError;
+  const load = list.reload;
 
   async function handleRevoke(session: SessionData) {
     const confirmMessage = session.isCurrent
       ? "Revoking this device signs you out immediately. Continue?"
       : `Revoke "${session.deviceName ?? "Unknown device"}"?`;
-    if (!window.confirm(confirmMessage)) return;
+    if (!(await confirm(confirmMessage))) return;
 
     const version = getAuthSessionVersion();
 
+    if (revokingId) return;
+    setErrorMessage(null);
     setRevokingId(session.id);
     try {
       const result = await revokeDeviceSession(session.id, session.isCurrent);
@@ -77,14 +84,6 @@ export function ActiveSessionsPanel() {
     }
   }
 
-  if (status === "loading") {
-    return (
-      <div className="rounded-md border border-border bg-surface p-6 text-sm text-muted">
-        Loading active sessions…
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-4">
       <header className="flex flex-wrap items-start justify-between gap-4">
@@ -97,29 +96,47 @@ export function ActiveSessionsPanel() {
             access from that device immediately.
           </p>
         </div>
-        <button
-          className="rounded-md border border-border px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-surface-muted"
-          onClick={() => void load()}
-          type="button"
-        >
-          <RefreshCcw aria-hidden="true" className="mr-2 inline size-4" />
-          Refresh
-        </button>
       </header>
 
+      <TableToolbar
+        onRefresh={() => void load()}
+        refreshing={list.loading}
+        label="Active sessions"
+        value={query}
+        onChange={setQuery}
+        sorts={[
+          { value: "createdAt", label: "Signed in" },
+          { value: "deviceName", label: "Device" },
+          { value: "expiresAt", label: "Expires" },
+        ]}
+      />
+      {list.loading && (
+        <p role="status" className="text-sm text-muted">
+          Loading sessions…
+        </p>
+      )}
       {errorMessage ? (
-        <p className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+        <p className="rounded-ui border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
           {errorMessage}
         </p>
       ) : null}
 
-      {sessions.length === 0 ? (
-        <p className="rounded-md border border-border bg-surface px-4 py-6 text-center text-sm text-muted">
-          No active sessions found.
-        </p>
-      ) : (
+      {!list.loading && !errorMessage && sessions.length === 0 ? (
+        <EmptyState
+          filtered={hasTableFilters(query)}
+          title="No active sessions"
+          description="Your signed-in devices appear here."
+        />
+      ) : sessions.length > 0 ? (
         <DataTable
           label="Active device sessions"
+          sort={{
+            key: query.sortBy,
+            direction: query.sortOrder,
+            columns: { Device: "deviceName", "Signed in": "createdAt" },
+            onChange: (sortBy, sortOrder) =>
+              setQuery((value) => ({ ...value, sortBy, sortOrder })),
+          }}
           columns={["Device", "IP address", "Signed in", "Action"]}
         >
           {sessions.map((session) => (
@@ -136,7 +153,7 @@ export function ActiveSessionsPanel() {
                         {session.deviceName ?? "Unknown device"}
                       </span>
                       {session.isCurrent ? (
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-primary">
+                        <span className="rounded-ui bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-primary">
                           This device
                         </span>
                       ) : null}
@@ -164,8 +181,8 @@ export function ActiveSessionsPanel() {
               </DataTableCell>
               <DataTableCell label="Action" wide>
                 <button
-                  className="min-h-10 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
-                  disabled={revokingId === session.id}
+                  className="min-h-10 rounded-ui border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  disabled={revokingId !== null}
                   onClick={() => void handleRevoke(session)}
                   type="button"
                 >
@@ -180,7 +197,15 @@ export function ActiveSessionsPanel() {
             </DataTableRow>
           ))}
         </DataTable>
-      )}
+      ) : null}
+      <TablePagination
+        count={sessions.length}
+        hasMore={Boolean(list.nextCursor)}
+        loading={list.loading}
+        onRetry={() => void list.reload()}
+        onLoadMore={() => void list.more()}
+        error={list.error}
+      />
     </div>
   );
 }

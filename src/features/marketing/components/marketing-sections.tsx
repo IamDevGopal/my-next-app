@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { WorkspaceArtwork } from "@/components/ui/workspace-artwork";
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 
 export const primaryLinkClass =
-  "inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover";
+  "inline-flex min-h-12 items-center justify-center gap-3 rounded-ui bg-primary px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover";
 export const secondaryLinkClass =
-  "inline-flex min-h-12 items-center justify-center gap-3 rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-foreground transition hover:bg-surface-muted";
+  "inline-flex min-h-12 items-center justify-center gap-3 rounded-ui border border-border bg-surface px-5 py-3 text-sm font-semibold text-foreground transition hover:bg-surface-muted";
 
 export function PageIntro({
   eyebrow,
@@ -68,7 +68,6 @@ export function TextLink({
       className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary hover:underline"
     >
       {children}
-      <ArrowUpRight aria-hidden="true" className="size-4" />
     </Link>
   );
 }
@@ -95,31 +94,30 @@ export function BenefitList({ items }: { items: readonly string[] }) {
 export function SignupSection() {
   return (
     <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
-      <div className="relative overflow-hidden rounded-3xl bg-[#0b352d] px-6 py-12 text-center text-white sm:px-12 sm:py-16">
-        <WorkspaceArtwork className="absolute inset-y-0 right-0 h-full w-[min(80%,48rem)] text-emerald-200 opacity-10 [mask-image:linear-gradient(to_right,transparent,black_50%)] sm:opacity-20" />
-        <p className="relative text-xs font-semibold uppercase tracking-[.14em] text-emerald-300">
+      <div className="relative overflow-hidden rounded-ui bg-[#1e1b4b] px-6 py-12 text-center text-white sm:px-12 sm:py-16">
+        <WorkspaceArtwork className="absolute inset-y-0 right-0 h-full w-[min(80%,48rem)] text-indigo-200 opacity-10 [mask-image:linear-gradient(to_right,transparent,black_50%)] sm:opacity-20" />
+        <p className="relative text-xs font-semibold uppercase tracking-[.14em] text-indigo-300">
           Start with a clearer workspace
         </p>
         <h2 className="relative mx-auto mt-4 max-w-2xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
           Give your next piece of work a place to move forward.
         </h2>
-        <p className="relative mx-auto mt-5 max-w-xl text-sm leading-7 text-emerald-50/75">
-          Create your account, bring your team together and keep the
-          conversation connected to the work.
+        <p className="relative mx-auto mt-5 max-w-xl text-base leading-7 text-indigo-50/75">
+          Start with your personal workspace or set up your company. Bring the
+          right people in and keep the conversation connected to the work.
         </p>
         <div className="relative mt-8 flex flex-wrap justify-center gap-3">
           <Link
             href="/register"
-            className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-white px-5 text-sm font-semibold text-[#0b352d] transition hover:bg-emerald-50"
+            className="inline-flex min-h-12 items-center gap-3 rounded-ui bg-white px-5 text-sm font-semibold text-[#1e1b4b] transition hover:bg-indigo-50"
           >
-            Create an account
-            <ArrowRight aria-hidden="true" className="size-4" />
+            Create a personal account
           </Link>
           <Link
-            href="/login"
-            className="inline-flex min-h-12 items-center rounded-xl border border-white/25 px-5 text-sm font-semibold text-white transition hover:bg-white/10"
+            href="/company/register"
+            className="inline-flex min-h-12 items-center rounded-ui border border-white/25 px-5 text-sm font-semibold text-white transition hover:bg-white/10"
           >
-            Already a member? Sign in
+            Set up your company
           </Link>
         </div>
       </div>

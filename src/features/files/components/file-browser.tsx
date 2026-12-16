@@ -1,12 +1,14 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirmation-provider";
 
 import { FileIcon, Trash2, Eye } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 import type { FileRecord } from "../types/files.type";
 import { getFileColor } from "../types/files.type";
 import { formatFileSize } from "@/lib/format-file-size";
 import { IconButton } from "@/components/ui/icon-button";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   DataTable,
   DataTableCell,
@@ -23,6 +25,8 @@ interface FileBrowserProps {
   onFileDeleted?: (fileId: string) => void | Promise<void>;
   onRefresh?: () => Promise<void>;
   loading?: boolean;
+  filtered?: boolean;
+  sort?: ComponentProps<typeof DataTable>["sort"];
 }
 
 export function FileBrowser({
@@ -31,7 +35,10 @@ export function FileBrowser({
   onFileDeleted,
   onRefresh,
   loading = false,
+  filtered = false,
+  sort,
 }: FileBrowserProps) {
+  const confirm = useConfirm();
   const deleteLock = useRef(false);
   const live = useRef(false);
   useEffect(() => {
@@ -47,7 +54,7 @@ export function FileBrowser({
   async function handleDelete(fileId: string) {
     if (
       deleteLock.current ||
-      !window.confirm("Remove this attachment? This change cannot be undone.")
+      !(await confirm("Remove this attachment? This change cannot be undone."))
     )
       return;
     deleteLock.current = true;
@@ -72,7 +79,7 @@ export function FileBrowser({
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="h-16 animate-pulse rounded-xl bg-neutral-100"
+            className="h-16 animate-pulse rounded-ui bg-neutral-100"
           />
         ))}
       </div>
@@ -81,13 +88,15 @@ export function FileBrowser({
 
   if (files.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 text-neutral-500">
-        <FileIcon className="mb-3 size-12 opacity-30" />
-        <p className="text-sm font-medium">No files to display on this page</p>
-        <p className="mt-1 text-xs">
-          Try another page or clear the search to see more attachments.
-        </p>
-      </div>
+      <EmptyState
+        icon={<FileIcon />}
+        title={filtered ? "No matching files" : "No attachments yet"}
+        description={
+          filtered
+            ? "Change or clear your search and filters to see more attachments."
+            : "Files attached to tasks, comments and conversations will appear here."
+        }
+      />
     );
   }
 
@@ -95,7 +104,7 @@ export function FileBrowser({
     <>
       {deleteError ? (
         <div
-          className="mb-3 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+          className="mb-3 rounded-ui border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
           role="alert"
         >
           {deleteError}
@@ -103,6 +112,7 @@ export function FileBrowser({
       ) : null}
       <DataTable
         label="Your attachments"
+        sort={sort}
         columns={["File name & context", "Size", "Added", "Actions"]}
       >
         {files.map((file) => {
@@ -117,7 +127,7 @@ export function FileBrowser({
                 >
                   <span
                     className={
-                      "flex size-11 shrink-0 items-center justify-center rounded-xl " +
+                      "flex size-11 shrink-0 items-center justify-center rounded-ui " +
                       getFileColor(file.mimeType)
                     }
                   >
@@ -169,11 +179,11 @@ export function FileBrowser({
                   file.source.type === "direct_message" ||
                   file.source.type === "team_message" ? (
                     <button
-                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-danger-surface text-danger transition hover:bg-rose-100 disabled:opacity-30"
+                      className="inline-flex size-10 shrink-0 items-center justify-center rounded-ui bg-danger-surface text-danger transition hover:bg-rose-100 disabled:opacity-30"
                       disabled={deletingId !== null}
                       onClick={() => handleDelete(file.id)}
                       aria-label={`Remove ${file.originalName}`}
-                      title="Remove attachment"
+                      data-tooltip="Remove attachment"
                       type="button"
                     >
                       {deletingId === file.id ? (

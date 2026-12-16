@@ -94,6 +94,13 @@ export interface MessageData {
   id: string;
   sender: PublicUserData;
   body: string | null;
+  replyTo?: {
+    id: string;
+    body: string | null;
+    messageType: MessageType;
+    deletedAt: string | null;
+    sender: { id: string; name: string };
+  } | null;
   messageType: MessageType;
   attachments: AttachmentData[];
   isRead: boolean;
@@ -123,6 +130,13 @@ export interface TeamChatMessageData {
   id: string;
   sender: PublicUserData;
   body: string | null;
+  replyTo?: {
+    id: string;
+    body: string | null;
+    messageType: MessageType;
+    deletedAt: string | null;
+    sender: { id: string; name: string };
+  } | null;
   messageType: MessageType;
   attachments: AttachmentData[];
   createdAt: string;

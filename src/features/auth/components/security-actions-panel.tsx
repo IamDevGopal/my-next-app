@@ -1,4 +1,5 @@
 "use client";
+import { useConfirm } from "@/components/ui/confirmation-provider";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -18,6 +19,7 @@ import { PasswordGuidance } from "./password-guidance";
 import { SubmitButton } from "./submit-button";
 
 export function SecurityActionsPanel() {
+  const confirm = useConfirm();
   const router = useRouter();
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [logoutError, setLogoutError] = useState<string | null>(null);
@@ -52,6 +54,7 @@ export function SecurityActionsPanel() {
   }
 
   async function submitLogout(values: z.infer<typeof logoutAllSchema>) {
+    if (!(await confirm("Sign out every device, including this one?"))) return;
     const version = getAuthSessionVersion();
     setLogoutError(null);
     try {
@@ -66,7 +69,7 @@ export function SecurityActionsPanel() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-xl border border-border bg-surface p-5 sm:p-6">
+      <section className="rounded-ui border border-border bg-surface p-5 sm:p-6">
         <h2 className="text-lg font-semibold text-foreground">
           Change password
         </h2>
@@ -111,7 +114,7 @@ export function SecurityActionsPanel() {
           </SubmitButton>
         </form>
       </section>
-      <section className="rounded-md border border-border bg-surface p-6">
+      <section className="rounded-ui border border-border bg-surface p-6">
         <h2 className="text-lg font-semibold text-danger">
           Sign out all devices
         </h2>
