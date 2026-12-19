@@ -35,6 +35,7 @@ export interface RequestStatusEvent {
   status: string;
 }
 export interface ChatSocketHandlers {
+  onMessageUpdated?: (event: NewMessageEvent) => void;
   onNewMessage?: (event: NewMessageEvent) => void;
   onMessageDeleted?: (event: MessageDeletedEvent) => void;
   onTyping?: (event: TypingEvent) => void;
@@ -92,6 +93,9 @@ export function useChatSocket({
     });
     socket.on("message:deleted", (event: MessageDeletedEvent) => {
       if (current()) handlersRef.current?.onMessageDeleted?.(event);
+    });
+    socket.on("message:updated", (event: NewMessageEvent) => {
+      if (current()) handlersRef.current?.onMessageUpdated?.(event);
     });
     socket.on("chat:typing", (event: TypingEvent) => {
       if (current()) handlersRef.current?.onTyping?.(event);

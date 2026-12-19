@@ -26,7 +26,7 @@ export function PlatformConsole() {
   useEffect(() => {
     const controller = new AbortController();
     active.current = controller;
-    return () => controller.abort();
+    return () => active.current?.abort();
   }, []);
   useEffect(() => {
     if (!session) return;
@@ -34,9 +34,14 @@ export function PlatformConsole() {
       () => {
         active.current?.abort();
         active.current = new AbortController();
+        lock.current = false;
+        setBusy(false);
+        setPermissions([]);
         setSession(null);
         setPage({ companies: [], nextCursor: null });
-        setMessage("Administrator session expired. Sign in again.");
+        setMessage(
+          "Administrator session expired. Sign in again and check the current company state before retrying an action.",
+        );
       },
       Math.max(0, Date.parse(session.expiresAt) - Date.now()),
     );
@@ -91,8 +96,10 @@ export function PlatformConsole() {
     } catch (error) {
       if (!controller.signal.aborted) setMessage(getErrorMessage(error));
     } finally {
-      lock.current = false;
-      if (!controller.signal.aborted) setBusy(false);
+      if (active.current === controller && !controller.signal.aborted) {
+        lock.current = false;
+        setBusy(false);
+      }
     }
   }
   async function changeStatus(event: FormEvent<HTMLFormElement>) {
@@ -129,8 +136,10 @@ export function PlatformConsole() {
       } catch (error) {
         if (!controller.signal.aborted) setMessage(getErrorMessage(error));
       }
-      lock.current = false;
-      if (!controller.signal.aborted) setBusy(false);
+      if (active.current === controller && !controller.signal.aborted) {
+        lock.current = false;
+        setBusy(false);
+      }
     }
   }
   async function logout() {
@@ -143,6 +152,9 @@ export function PlatformConsole() {
       if (!controller.signal.aborted) {
         controller.abort();
         active.current = new AbortController();
+        lock.current = false;
+        setBusy(false);
+        setPermissions([]);
         setSession(null);
         setPage({ companies: [], nextCursor: null });
         setMessage("Signed out.");
@@ -150,8 +162,10 @@ export function PlatformConsole() {
     } catch (error) {
       if (!controller.signal.aborted) setMessage(getErrorMessage(error));
     } finally {
-      lock.current = false;
-      setBusy(false);
+      if (active.current === controller && !controller.signal.aborted) {
+        lock.current = false;
+        setBusy(false);
+      }
     }
   }
   const inputClass =

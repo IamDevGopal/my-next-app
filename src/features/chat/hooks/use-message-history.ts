@@ -61,8 +61,14 @@ export function useMessageHistory(load: Loader) {
     (rows: ConversationMessage[]) => {
       if (!live.current) return;
       const incoming = rows.map(normalize);
-      for (const row of incoming)
-        updates.current.set(row.id, { row, revision: ++revision.current });
+      for (const row of incoming) {
+        const prior = updates.current.get(row.id)?.row;
+        const latest = mergeMessages(prior ? [prior] : [], [row])[0];
+        updates.current.set(row.id, {
+          row: latest,
+          revision: ++revision.current,
+        });
+      }
       setMessages((previous) => mergeMessages(previous, incoming));
     },
     [normalize],

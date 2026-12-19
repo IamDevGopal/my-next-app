@@ -11,6 +11,23 @@ interface MessagesQuery {
   before?: string;
 }
 
+export function editTeamChatMessage(
+  accessToken: string,
+  teamId: string,
+  messageId: string,
+  body: string,
+  expectedEditedAt: string | null,
+) {
+  return apiRequest<TeamChatMessageResponseData>(
+    `/teams/${teamId}/chat/messages/${messageId}`,
+    {
+      method: "PATCH",
+      accessToken,
+      body: { body, expectedEditedAt },
+    },
+  );
+}
+
 function toSearchParams(
   query: Record<string, string | number | null | undefined>,
 ) {

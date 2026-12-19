@@ -52,6 +52,7 @@ export const platformOperationsSchema = z.object({
 export const platformMfaEnrollmentSchema = z.object({
   secret: z.string(),
   uri: z.string(),
+  enrollmentToken: z.string().regex(/^[a-f0-9]{64}$/),
 });
 export const platformMfaConfirmationSchema = z.object({
   recoveryCodes: z.array(z.string()),

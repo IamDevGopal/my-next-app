@@ -15,6 +15,23 @@ interface CursorQuery {
   cursor?: string | null;
 }
 
+export function editDirectMessage(
+  accessToken: string,
+  chatId: string,
+  messageId: string,
+  body: string,
+  expectedEditedAt: string | null,
+) {
+  return apiRequest<MessageResponseData>(
+    `/direct-chats/${chatId}/messages/${messageId}`,
+    {
+      method: "PATCH",
+      accessToken,
+      body: { body, expectedEditedAt },
+    },
+  );
+}
+
 interface ChatRequestsQuery extends CursorQuery {
   status?: string;
   direction?: "sent" | "received";

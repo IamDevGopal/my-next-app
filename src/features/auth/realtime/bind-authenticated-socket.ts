@@ -25,11 +25,13 @@ export function bindAuthenticatedSocket(
   const version = getAuthSessionVersion();
   let token = initialToken;
   let disposed = false;
+  let workspaceRevoked = false;
   let refreshing = false;
   let retryTimer: number | undefined;
   const retryConnection = () => {
     if (
       disposed ||
+      workspaceRevoked ||
       getAuthSessionVersion() !== version ||
       getAccessToken() !== token
     )
@@ -38,6 +40,7 @@ export function bindAuthenticatedSocket(
     retryTimer = window.setTimeout(() => {
       if (
         !disposed &&
+        !workspaceRevoked &&
         getAuthSessionVersion() === version &&
         getAccessToken() === token
       ) {
@@ -47,12 +50,13 @@ export function bindAuthenticatedSocket(
     }, AUTH_SOCKET.RETRY_DELAY_MS);
   };
   const unsubscribe = subscribeToAuthTokenChanges((nextToken) => {
-    if (!nextToken || getAuthSessionVersion() !== version) {
+    if (!nextToken || getAuthSessionVersion() !== version || workspaceRevoked) {
       window.clearTimeout(retryTimer);
       socket.disconnect();
       return;
     }
     if (nextToken !== token) {
+      window.clearTimeout(retryTimer);
       token = nextToken;
       socket.auth = { token: `Bearer ${nextToken}`, workspaceId };
       socket.disconnect();
@@ -60,7 +64,8 @@ export function bindAuthenticatedSocket(
     }
   });
   const ended = (event: unknown) => {
-    if (disposed || getAuthSessionVersion() !== version) return;
+    if (disposed || workspaceRevoked || getAuthSessionVersion() !== version)
+      return;
     const parsed = authSocketEndedSchema.safeParse(event);
     if (!parsed.success) return;
     const { reason } = parsed.data;
@@ -78,6 +83,7 @@ export function bindAuthenticatedSocket(
       .then((fresh) => {
         if (
           !disposed &&
+          !workspaceRevoked &&
           fresh &&
           getAuthSessionVersion() === version &&
           getAccessToken() === fresh
@@ -101,6 +107,8 @@ export function bindAuthenticatedSocket(
   socket.on(AUTH_SOCKET.ENDED_EVENT, ended);
   const workspaceLost = () => {
     if (disposed || getAuthSessionVersion() !== version) return;
+    workspaceRevoked = true;
+    window.clearTimeout(retryTimer);
     window.dispatchEvent(
       new CustomEvent("taskflow:workspace-access-lost", {
         detail: { workspaceId },

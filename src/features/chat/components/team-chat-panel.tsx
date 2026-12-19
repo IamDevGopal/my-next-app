@@ -7,6 +7,7 @@ export function TeamChatPanel({
   teamId,
   currentUserId,
   teamName,
+  canModerate = false,
   expanded,
   onToggleExpanded,
 }: {
@@ -14,6 +15,7 @@ export function TeamChatPanel({
   teamId: string;
   currentUserId: string;
   teamName: string;
+  canModerate?: boolean;
   expanded?: boolean;
   onToggleExpanded?: () => void;
 }) {
@@ -25,6 +27,7 @@ export function TeamChatPanel({
       accessToken={accessToken}
       currentUserId={currentUserId}
       name={teamName}
+      canModerate={canModerate}
       expanded={expanded}
       onToggleExpanded={onToggleExpanded}
     />

@@ -91,6 +91,8 @@ export interface AttachmentData {
 }
 
 export interface MessageData {
+  editedAt: string | null;
+  editDeadline: string;
   id: string;
   sender: PublicUserData;
   body: string | null;
@@ -127,6 +129,8 @@ export interface MarkReadData {
 // ── Team Chat Types ──
 
 export interface TeamChatMessageData {
+  editedAt: string | null;
+  editDeadline: string;
   id: string;
   sender: PublicUserData;
   body: string | null;

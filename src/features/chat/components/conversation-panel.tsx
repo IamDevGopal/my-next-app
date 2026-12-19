@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Reply,
+  Pencil,
   X,
   ArrowLeft,
   Check,
@@ -30,6 +31,7 @@ import { isUncertainWrite } from "@/lib/http/request-deadline";
 import { formatFileSize } from "@/lib/format-file-size";
 import {
   deleteDirectMessage,
+  editDirectMessage,
   listDirectMessages,
   markChatRead,
   sendDirectMessage,
@@ -37,6 +39,7 @@ import {
 } from "../api/chat.api";
 import {
   deleteTeamChatMessage,
+  editTeamChatMessage,
   listTeamChatMessages,
   markTeamChatRead,
   sendTeamChatMessage,
@@ -59,6 +62,7 @@ export interface ConversationPanelProps {
   participantId?: string;
   online?: boolean;
   canSend?: boolean;
+  canModerate?: boolean;
   onActivity?: () => void;
   onBack?: () => void;
   expanded?: boolean;
@@ -76,12 +80,21 @@ export function ConversationPanel({
   online,
   onBack,
   canSend: conversationActive = true,
+  canModerate = false,
   onActivity,
   expanded = false,
   onToggleExpanded,
 }: ConversationPanelProps) {
   const confirm = useConfirm();
   const [reply, setReply] = useState<ConversationMessage | null>(null);
+  const [editing, setEditing] = useState<ConversationMessage | null>(null);
+  const [editDraft, setEditDraft] = useState("");
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   const olderLock = useRef(false);
   const previousScrollTop = useRef(0);
   const composer = useRef<HTMLInputElement>(null);
@@ -156,6 +169,12 @@ export function ConversationPanel({
       onMessageDeleted: (event) => {
         if (event.chatId === id) {
           erase(event.messageId);
+          onActivity?.();
+        }
+      },
+      onMessageUpdated: (event) => {
+        if (!revoked && event.chatId === id) {
+          upsert([event.message]);
           onActivity?.();
         }
       },
@@ -355,8 +374,8 @@ export function ConversationPanel({
       viewport.current.scrollTop = viewport.current.scrollHeight;
   }, [lastId]);
 
-  async function act(operation: () => Promise<void>) {
-    if (lock.current || uncertain || revoked || !canSend || status !== "ready")
+  async function act(operation: () => Promise<void>, allowed = canSend) {
+    if (lock.current || uncertain || revoked || !allowed || status !== "ready")
       return;
     lock.current = true;
     setBusy(true);
@@ -417,6 +436,14 @@ export function ConversationPanel({
     });
   }
   async function remove(messageId: string) {
+    const message = messages.find((row) => row.id === messageId);
+    const allowed = Boolean(
+      canWrite &&
+      message &&
+      !message.deletedAt &&
+      (message.sender.id === currentUserId || (kind === "team" && canModerate)),
+    );
+    if (!allowed) return;
     if (
       !(await confirm({
         title: "Delete message?",
@@ -432,6 +459,49 @@ export function ConversationPanel({
         ? deleteDirectMessage(accessToken, id, messageId)
         : deleteTeamChatMessage(accessToken, id, messageId));
       if (current(version)) erase(messageId);
+    }, allowed);
+  }
+  function editable(message: ConversationMessage) {
+    return (
+      canSend &&
+      message.sender.id === currentUserId &&
+      message.messageType === "TEXT" &&
+      !message.deletedAt &&
+      now > 0 &&
+      now < Date.parse(message.editDeadline)
+    );
+  }
+  async function saveEdit(event: React.FormEvent) {
+    event.preventDefault();
+    if (!editing) return;
+    const latest = messages.find((row) => row.id === editing.id);
+    if (
+      !latest ||
+      !editable(latest) ||
+      Date.now() >= Date.parse(latest.editDeadline)
+    ) {
+      setActionError(
+        "The message is no longer editable. The five-minute window may have expired.",
+      );
+      return;
+    }
+    const body = editDraft.trim();
+    if (!body || body.length > 2000) return;
+    if (latest.editedAt !== editing.editedAt) {
+      setActionError(
+        "This message changed elsewhere. Copy your draft, cancel editing and reopen the current message.",
+      );
+      return;
+    }
+    const version = getAuthSessionVersion();
+    await act(async () => {
+      const response = await (
+        kind === "direct" ? editDirectMessage : editTeamChatMessage
+      )(accessToken, id, editing.id, body, editing.editedAt);
+      if (!current(version)) return;
+      upsert([response.data.message]);
+      setEditing(null);
+      setEditDraft("");
     });
   }
   async function download(file: {
@@ -483,6 +553,11 @@ export function ConversationPanel({
       ? messages.find((row) => row.sender.id !== currentUserId)?.sender
       : undefined;
   const title = name === "Conversation" && peer ? peer.name : name;
+  const editChanged = Boolean(
+    editing &&
+    (messages.find((message) => message.id === editing.id) ?? editing)
+      .editedAt !== editing.editedAt,
+  );
   return (
     <section className="conversation-panel flex min-h-0 min-w-0 flex-col overflow-hidden rounded-ui border border-border bg-surface text-foreground">
       <header className="flex shrink-0 items-center gap-3 border-b border-border p-3">
@@ -694,6 +769,9 @@ export function ConversationPanel({
                               minute: "2-digit",
                             })}
                           </time>
+                          {message.editedAt && !message.deletedAt && (
+                            <span>Edited</span>
+                          )}
                           {canWrite && mine && !message.deletedAt ? (
                             <span
                               role="img"
@@ -726,7 +804,23 @@ export function ConversationPanel({
                               <Reply className="size-3.5" />
                             </IconButton>
                           )}
-                          {mine && !message.deletedAt ? (
+                          {editable(message) && (
+                            <IconButton
+                              label="Edit message"
+                              className="size-6! min-h-6! bg-transparent!"
+                              disabled={busy || uncertain || revoked}
+                              onClick={() => {
+                                setEditing(message);
+                                setEditDraft(message.body ?? "");
+                                stopTyping();
+                              }}
+                            >
+                              <Pencil aria-hidden="true" className="size-3.5" />
+                            </IconButton>
+                          )}
+                          {canWrite &&
+                          (mine || (kind === "team" && canModerate)) &&
+                          !message.deletedAt ? (
                             <IconButton
                               label={
                                 "Delete message from " +
@@ -734,7 +828,7 @@ export function ConversationPanel({
                               }
                               danger
                               className="size-6! min-h-6! border-transparent! bg-transparent!"
-                              disabled={busy || uncertain}
+                              disabled={busy || uncertain || revoked}
                               onClick={() => void remove(message.id)}
                             >
                               <Trash2 aria-hidden="true" className="size-3.5" />
@@ -784,6 +878,59 @@ export function ConversationPanel({
           </span>
         )}
       </div>
+      {editing && (
+        <form
+          onSubmit={(event) => void saveEdit(event)}
+          className="space-y-2 border-t border-border p-3"
+        >
+          <label className="block text-sm font-semibold">
+            Edit message · available for five minutes after sending
+            <textarea
+              autoFocus
+              className="workspace-field mt-2"
+              maxLength={2000}
+              required
+              value={editDraft}
+              onChange={(event) => setEditDraft(event.target.value)}
+              disabled={busy || uncertain}
+            />
+          </label>
+          {editChanged && (
+            <p role="status" className="text-sm text-muted">
+              This message changed elsewhere. Copy your draft, cancel editing
+              and reopen the current message.
+            </p>
+          )}
+          {!editable(
+            messages.find((row) => row.id === editing.id) ?? editing,
+          ) && (
+            <p role="status" className="text-sm text-muted">
+              This message is no longer editable. Your draft is preserved for
+              copying.
+            </p>
+          )}
+          <div className="flex gap-2">
+            <Button
+              type="submit"
+              disabled={
+                busy ||
+                uncertain ||
+                revoked ||
+                editChanged ||
+                !editable(
+                  messages.find((row) => row.id === editing.id) ?? editing,
+                ) ||
+                !editDraft.trim()
+              }
+            >
+              Save edit
+            </Button>
+            <Button disabled={busy} onClick={() => setEditing(null)}>
+              Cancel edit
+            </Button>
+          </div>
+        </form>
+      )}
       {reply && (
         <div className="flex shrink-0 items-center gap-2 border-t border-border bg-primary-soft px-3 py-2">
           <div className="min-w-0 flex-1 border-l-2 border-primary pl-2">
@@ -793,7 +940,8 @@ export function ConversationPanel({
             <p className="line-clamp-2 text-xs text-muted">
               {messages.find((message) => message.id === reply.id)?.deletedAt
                 ? "This message was deleted. Choose another message."
-                : reply.body || "Attachment"}
+                : (messages.find((message) => message.id === reply.id) ?? reply)
+                    .body || "Attachment"}
             </p>
           </div>
           <IconButton label="Cancel reply" onClick={() => setReply(null)}>

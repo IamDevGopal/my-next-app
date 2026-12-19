@@ -21,12 +21,13 @@ export async function confirmPlatformMfa(
   email: string,
   password: string,
   code: string,
+  enrollmentToken: string,
   signal: AbortSignal,
 ) {
   const response = await apiRequest<unknown>("/platform/mfa/confirm", {
     method: "POST",
     signal,
-    body: { email, password, code },
+    body: { email, password, code, enrollmentToken },
     skipAuthRefresh: true,
   });
   return platformMfaConfirmationSchema.parse(response.data);

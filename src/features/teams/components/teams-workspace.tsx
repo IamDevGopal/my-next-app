@@ -716,12 +716,15 @@ export function TeamsWorkspace({
                     {teamTab === "chat" ? (
                       selectedTeam.status === "ACTIVE" ? (
                         <TeamChatPanel
+                          canModerate={selectedTeam.currentUserRole === "OWNER"}
                           accessToken={accessToken}
                           teamId={selectedTeam.id}
                           teamName={selectedTeam.name}
                           currentUserId={currentUserId}
                           expanded={expanded}
-                          onToggleExpanded={() => setExpanded((value) => !value)}
+                          onToggleExpanded={() =>
+                            setExpanded((value) => !value)
+                          }
                         />
                       ) : (
                         <Feedback tone="neutral">

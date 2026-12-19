@@ -40,6 +40,7 @@ export function PlatformMfaEnrollment() {
           String(data.get("email")),
           String(data.get("password")),
           String(data.get("code")),
+          setup.enrollmentToken,
           controller.signal,
         );
         if (!controller.signal.aborted) {
@@ -151,6 +152,18 @@ export function PlatformMfaEnrollment() {
                     ? "Confirm MFA"
                     : "Create authenticator setup"}
               </Button>
+              {setup && (
+                <Button
+                  onClick={() => {
+                    setSetup(null);
+                    setMessage(
+                      "Setup discarded. Start again; recovery requires another saved recovery code.",
+                    );
+                  }}
+                >
+                  Discard setup
+                </Button>
+              )}
             </fieldset>
           </form>
         )}
