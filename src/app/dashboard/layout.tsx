@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { DashboardBoundary } from "@/components/shell/dashboard-boundary";
 import { TooltipProvider } from "@/components/ui/tooltip-provider";
 import { SessionProvider } from "@/features/auth/providers/session-provider";
+import { CommunicationProvider } from "@/features/communication/providers/communication-provider";
+import { MeetingCreationProvider } from "@/features/communication/providers/meeting-creation-provider";
 
 export const metadata: Metadata = {
   title: "Workspace | Cohespace",
@@ -12,8 +14,12 @@ export const metadata: Metadata = {
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <SessionProvider>
-      <DashboardBoundary>{children}</DashboardBoundary>
-      <TooltipProvider />
+      <CommunicationProvider>
+        <MeetingCreationProvider>
+          <DashboardBoundary>{children}</DashboardBoundary>
+        </MeetingCreationProvider>
+        <TooltipProvider />
+      </CommunicationProvider>
     </SessionProvider>
   );
 }

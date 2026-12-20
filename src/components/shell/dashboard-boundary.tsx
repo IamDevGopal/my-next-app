@@ -24,7 +24,11 @@ const ACCOUNT_ROUTES = [
 export function DashboardBoundary({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/dashboard";
   if (WORKSPACE_ROUTE.test(pathname)) return children;
-  const accountRoute = ACCOUNT_ROUTES.includes(pathname);
+  const accountRoute =
+    ACCOUNT_ROUTES.includes(pathname) ||
+    /^\/dashboard\/(?:meetings|communication)(?:\/[a-f0-9-]{36})?$/i.test(
+      pathname,
+    );
   if (accountRoute) return <AccountDashboard>{children}</AccountDashboard>;
 
   return (

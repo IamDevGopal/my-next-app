@@ -51,6 +51,7 @@ import {
 } from "../helpers/chat-attachment.helper";
 import { useChatSocket } from "../hooks/use-chat-socket";
 import { useMessageHistory } from "../hooks/use-message-history";
+import { ConversationCallButton } from "@/features/communication/components/conversation-call-button";
 
 export interface ConversationPanelProps {
   kind: "direct" | "team";
@@ -589,6 +590,13 @@ export function ConversationPanel({
                   : "Direct conversation"}
           </p>
         </div>
+        <ConversationCallButton
+          kind={kind}
+          id={id}
+          name={title}
+          participantId={participantId}
+          disabled={revoked || !conversationActive}
+        />
         <IconButton
           label="Refresh conversation"
           disabled={busy || revoked}

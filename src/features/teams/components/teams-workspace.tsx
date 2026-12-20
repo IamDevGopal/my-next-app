@@ -37,6 +37,8 @@ import { useWorkspaceLocation } from "@/lib/navigation/use-workspace-location";
 import { readWorkspaceId } from "@/lib/navigation/workspace-id";
 import { useEffect, useRef, useState } from "react";
 import { TeamChatPanel } from "@/features/chat/components/team-chat-panel";
+import { ScopeMeetings } from "@/features/communication/components/scope-meetings";
+import { IconButton } from "@/components/ui/icon-button";
 import { TeamTasksPanel } from "@/features/tasks/components/team-tasks-panel";
 import { getErrorMessage } from "@/lib/http/get-error-message";
 import { getTeam, listTeams, restoreTeam } from "../api/teams.api";
@@ -75,6 +77,7 @@ export function TeamsWorkspace({
   const [restoringId, setRestoringId] = useState<string | null>(null);
   const restoreLock = useRef(false);
   const workspaceCanWrite = useWorkspace().role !== "WORKSPACE_VIEWER";
+  const workspaceId = useWorkspace().id;
   const location = useWorkspaceLocation();
   const requestedTeamId = readWorkspaceId(location.params?.get("team") ?? null);
   const requestedView = location.params?.get("view");
@@ -579,22 +582,25 @@ export function TeamsWorkspace({
               className="team-working-view min-w-0 scroll-mt-24"
             >
               <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
-                <Button variant="ghost" onClick={() => selectTeam(null)}>
-                  <ArrowLeft aria-hidden="true" className="size-4" />
-                  All teams
-                </Button>
-                <Button
-                  aria-label="Refresh team"
-                  disabled={status === "loading"}
-                  onClick={() => void refreshSelectedTeam(renderScope)}
+                <IconButton
+                  label="Back to all teams"
+                  onClick={() => selectTeam(null)}
                 >
-                  <RefreshCcw aria-hidden="true" className="size-4" />
-                  <span className="hidden sm:inline">Refresh team</span>
-                </Button>
-                <WorkspaceExpandButton
-                  expanded={expanded}
-                  onToggle={() => setExpanded((value) => !value)}
-                />
+                  <ArrowLeft aria-hidden="true" className="size-4" />
+                </IconButton>
+                <div className="flex items-center gap-2">
+                  <IconButton
+                    label="Refresh team"
+                    disabled={status === "loading"}
+                    onClick={() => void refreshSelectedTeam(renderScope)}
+                  >
+                    <RefreshCcw aria-hidden="true" className="size-4" />
+                  </IconButton>
+                  <WorkspaceExpandButton
+                    expanded={expanded}
+                    onToggle={() => setExpanded((value) => !value)}
+                  />
+                </div>
               </div>
               {status === "error" ? (
                 <div className="p-6">
@@ -622,9 +628,27 @@ export function TeamsWorkspace({
                         </span>
                       </p>
                     </div>
-                    <span className="rounded-ui border border-border px-2.5 py-1 text-xs font-medium capitalize text-muted">
-                      {selectedTeam.status.toLowerCase()}
-                    </span>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      {teamTab !== "chat" &&
+                        selectedTeam.status === "ACTIVE" && (
+                          <ScopeMeetings
+                            key={selectedTeam.id}
+                            context={{ workspaceId, teamId: selectedTeam.id }}
+                            name={selectedTeam.name}
+                            presentation="inline"
+                          />
+                        )}
+                      <span
+                        className={
+                          "inline-flex min-h-10 items-center rounded-ui border px-3.5 py-2 text-sm font-semibold capitalize " +
+                          (selectedTeam.status === "ACTIVE"
+                            ? "border-success/20 bg-success-surface text-success"
+                            : "border-border bg-surface-muted text-muted")
+                        }
+                      >
+                        {selectedTeam.status.toLowerCase()}
+                      </span>
+                    </div>
                   </header>
                   <WorkspaceTabs
                     label="Selected team sections"

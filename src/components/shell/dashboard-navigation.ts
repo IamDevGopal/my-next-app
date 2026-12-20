@@ -7,6 +7,7 @@ import {
   Layers3,
   ListTodo,
   MessageSquare,
+  Video,
   ShieldCheck,
   UserRound,
   UsersRound,
@@ -16,7 +17,7 @@ import {
 export interface DashboardDestination {
   href: string;
   label: string;
-  group: "Workspaces" | "Workspace" | "Organization" | "Account";
+  group: "Workspaces" | "Workspace" | "Organization" | "Account" | "Meetings";
   description: string;
   icon: LucideIcon;
   iconClassName: string;
@@ -31,6 +32,14 @@ export function getDashboardNavigation(
   canManageCompany: boolean,
 ): DashboardDestination[] {
   const destinations: DashboardDestination[] = [
+    {
+      href: "/dashboard/meetings",
+      label: "Meetings",
+      group: "Meetings",
+      description: "Voice, video, screen sharing and meetings.",
+      icon: Video,
+      iconClassName: "bg-primary-soft text-primary",
+    },
     {
       href: "/dashboard/workspaces",
       label: "Your workspaces",

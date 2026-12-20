@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { ScopeMeetings } from "@/features/communication/components/scope-meetings";
+import { useCommunication } from "@/features/communication/providers/communication-provider";
 import {
   CalendarDays,
   Files,
@@ -27,6 +29,7 @@ import { getErrorMessage } from "@/lib/http/get-error-message";
  * each feature's existing API owner. Loaded rows are not workspace totals.
  */
 export function OverviewWorkspace() {
+  const { config: meetingConfig } = useCommunication();
   const { getRequestToken, currentUser, sessionVersion } = useSession();
   const workspace = useWorkspace();
   const base = `/dashboard/workspaces/${workspace.id}`;
@@ -106,7 +109,12 @@ export function OverviewWorkspace() {
           </IconButton>
         </div>
       </section>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div
+        className={
+          "grid gap-4 sm:grid-cols-2 " +
+          (meetingConfig?.enabled ? "xl:grid-cols-4" : "lg:grid-cols-3")
+        }
+      >
         {[
           {
             title: "Teams",
@@ -145,6 +153,14 @@ export function OverviewWorkspace() {
             </div>
           </Link>
         ))}
+        {meetingConfig?.enabled && (
+          <ScopeMeetings
+            key={workspace.id}
+            context={{ workspaceId: workspace.id }}
+            name={workspace.name}
+            presentation="card"
+          />
+        )}
       </div>
       <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(18rem,1fr)]">
         <section className="workspace-panel min-w-0 overflow-hidden">

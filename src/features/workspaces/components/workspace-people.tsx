@@ -1,4 +1,5 @@
 "use client";
+import { Select } from "@/components/ui/select";
 import {
   hasTableFilters,
   defaultTableQuery,
@@ -402,21 +403,21 @@ function MemberActionDialog({
         <form onSubmit={(event) => void save(event)} aria-busy={busy}>
           <fieldset disabled={busy} className="space-y-4">
             {action.kind === "role" && (
-              <label className="block text-sm font-medium">
-                Workspace role
-                <select
-                  name="role"
-                  defaultValue={action.member.role}
-                  className="workspace-field mt-1"
-                >
-                  <option value="WORKSPACE_MEMBER">
-                    Member — collaborate on work
-                  </option>
-                  <option value="WORKSPACE_VIEWER">
-                    Viewer — read-only access
-                  </option>
-                </select>
-              </label>
+              <Select
+                label="Workspace role"
+                name="role"
+                defaultValue={action.member.role}
+                options={[
+                  {
+                    value: "WORKSPACE_MEMBER",
+                    label: "Member — collaborate on work",
+                  },
+                  {
+                    value: "WORKSPACE_VIEWER",
+                    label: "Viewer — read-only access",
+                  },
+                ]}
+              />
             )}
             {action.kind === "remove" && (
               <p className="text-sm leading-6 text-muted">

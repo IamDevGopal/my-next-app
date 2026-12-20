@@ -1,4 +1,5 @@
 "use client";
+import { Select } from "@/components/ui/select";
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -219,21 +220,21 @@ function InvitationDialog({
             </label>
             {action === "invite" ? (
               <>
-                <label className="block text-sm font-medium">
-                  Workspace role
-                  <select
-                    name="role"
-                    defaultValue="WORKSPACE_MEMBER"
-                    className="workspace-field mt-1"
-                  >
-                    <option value="WORKSPACE_MEMBER">
-                      Member — collaborate on work
-                    </option>
-                    <option value="WORKSPACE_VIEWER">
-                      Viewer — read-only access
-                    </option>
-                  </select>
-                </label>
+                <Select
+                  label="Workspace role"
+                  name="role"
+                  defaultValue="WORKSPACE_MEMBER"
+                  options={[
+                    {
+                      value: "WORKSPACE_MEMBER",
+                      label: "Member — collaborate on work",
+                    },
+                    {
+                      value: "WORKSPACE_VIEWER",
+                      label: "Viewer — read-only access",
+                    },
+                  ]}
+                />
                 <p className="text-sm leading-6 text-muted">
                   The recipient must accept before gaining access. Sending again
                   replaces the role and expiry of a pending invitation.

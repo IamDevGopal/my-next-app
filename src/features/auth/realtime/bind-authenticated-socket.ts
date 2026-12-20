@@ -16,7 +16,7 @@ import { AUTH_SOCKET, authSocketEndedSchema } from "./auth-socket.contract";
 export function bindAuthenticatedSocket(
   socket: Socket,
   initialToken: string,
-  workspaceId: string,
+  workspaceId?: string,
 ): () => void {
   if (getAccessToken() !== initialToken) {
     socket.disconnect();

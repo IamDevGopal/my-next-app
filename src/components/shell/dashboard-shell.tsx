@@ -208,64 +208,66 @@ function DashboardShellContent({
           aria-label="Main navigation"
           className="min-w-0 space-y-5 px-4 py-5"
         >
-          {(["Organization", "Workspace", "Account"] as const).map((group) => {
-            const items = navigationItems.filter(
-              (item) =>
-                item.group === group &&
-                (group !== "Account" ||
-                  item.href === "/dashboard/settings/security"),
-            );
-            if (!items.length) return null;
-            return (
-              <div
-                key={group}
-                className={
-                  group === "Organization"
-                    ? "min-w-0 border-b border-border pb-5"
-                    : "min-w-0"
-                }
-              >
-                {group !== "Organization" ? (
-                  <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-muted">
-                    {group}
-                  </p>
-                ) : null}
-                <div className="space-y-1">
-                  {items.map((item) => {
-                    const selected =
-                      active?.href === item.href ||
-                      (item.href ===
-                        `/dashboard/workspaces/${workspace?.id}/settings` &&
-                        pathname.startsWith(item.href + "/"));
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        aria-current={selected ? "page" : undefined}
-                        onClick={() => setMobileOpen(false)}
-                        className={
-                          "flex min-h-12 min-w-0 items-center gap-3 rounded-ui border px-3 py-2 text-sm font-medium transition " +
-                          (selected
-                            ? "border-primary/20 bg-primary-soft text-primary"
-                            : "border-transparent text-muted hover:border-border hover:bg-surface-muted hover:text-foreground")
-                        }
-                      >
-                        <span
+          {(["Organization", "Workspace", "Meetings", "Account"] as const).map(
+            (group) => {
+              const items = navigationItems.filter(
+                (item) =>
+                  item.group === group &&
+                  (group !== "Account" ||
+                    item.href === "/dashboard/settings/security"),
+              );
+              if (!items.length) return null;
+              return (
+                <div
+                  key={group}
+                  className={
+                    group === "Organization"
+                      ? "min-w-0 border-b border-border pb-5"
+                      : "min-w-0"
+                  }
+                >
+                  {group !== "Organization" ? (
+                    <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-muted">
+                      {group}
+                    </p>
+                  ) : null}
+                  <div className="space-y-1">
+                    {items.map((item) => {
+                      const selected =
+                        active?.href === item.href ||
+                        (item.href ===
+                          `/dashboard/workspaces/${workspace?.id}/settings` &&
+                          pathname.startsWith(item.href + "/"));
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          aria-current={selected ? "page" : undefined}
+                          onClick={() => setMobileOpen(false)}
                           className={
-                            "flex size-8 shrink-0 items-center justify-center rounded-ui " +
-                            item.iconClassName
+                            "flex min-h-12 min-w-0 items-center gap-3 rounded-ui border px-3 py-2 text-sm font-medium transition " +
+                            (selected
+                              ? "border-primary/20 bg-primary-soft text-primary"
+                              : "border-transparent text-muted hover:border-border hover:bg-surface-muted hover:text-foreground")
                           }
                         >
-                          <item.icon aria-hidden="true" className="size-4" />
-                        </span>
-                        <span className="min-w-0 flex-1">{item.label}</span>
-                      </Link>
-                    );
-                  })}
+                          <span
+                            className={
+                              "flex size-8 shrink-0 items-center justify-center rounded-ui " +
+                              item.iconClassName
+                            }
+                          >
+                            <item.icon aria-hidden="true" className="size-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">{item.label}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            },
+          )}
         </nav>
       </div>
       <div className="shrink-0 border-t border-border p-4">
